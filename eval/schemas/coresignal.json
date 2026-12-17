@@ -1,0 +1,479 @@
+{
+ "vendor": "coresignal",
+ "schema_from": "the structure of raw member records in coresignal-draup-deliveries/linkedin/member/202612 (576 records)",
+ "columns": [
+  {
+   "name": "id",
+   "type": "string"
+  },
+  {
+   "name": "parent_id",
+   "type": "string"
+  },
+  {
+   "name": "is_parent",
+   "type": "string"
+  },
+  {
+   "name": "full_name",
+   "type": "string"
+  },
+  {
+   "name": "first_name",
+   "type": "string"
+  },
+  {
+   "name": "middle_name",
+   "type": "string"
+  },
+  {
+   "name": "last_name",
+   "type": "string"
+  },
+  {
+   "name": "headline",
+   "type": "string"
+  },
+  {
+   "name": "created_at",
+   "type": "string"
+  },
+  {
+   "name": "updated_at",
+   "type": "string"
+  },
+  {
+   "name": "processed_at",
+   "type": "string"
+  },
+  {
+   "name": "checked_at",
+   "type": "string"
+  },
+  {
+   "name": "public_profile_id",
+   "type": "string"
+  },
+  {
+   "name": "profile_url",
+   "type": "string"
+  },
+  {
+   "name": "location",
+   "type": "string"
+  },
+  {
+   "name": "city",
+   "type": "string"
+  },
+  {
+   "name": "state",
+   "type": "string"
+  },
+  {
+   "name": "industry",
+   "type": "string"
+  },
+  {
+   "name": "summary",
+   "type": "string"
+  },
+  {
+   "name": "services",
+   "type": "string"
+  },
+  {
+   "name": "profile_photo_url",
+   "type": "string"
+  },
+  {
+   "name": "deleted",
+   "type": "string"
+  },
+  {
+   "name": "country",
+   "type": "string"
+  },
+  {
+   "name": "country_iso_2",
+   "type": "string"
+  },
+  {
+   "name": "country_iso_3",
+   "type": "string"
+  },
+  {
+   "name": "regions",
+   "type": "list<struct>",
+   "fields": [
+    "region"
+   ]
+  },
+  {
+   "name": "recommendations_count",
+   "type": "string"
+  },
+  {
+   "name": "connections_count",
+   "type": "string"
+  },
+  {
+   "name": "follower_count",
+   "type": "string"
+  },
+  {
+   "name": "experience_count",
+   "type": "string"
+  },
+  {
+   "name": "shorthand_name",
+   "type": "string"
+  },
+  {
+   "name": "canonical_shorthand_name",
+   "type": "string"
+  },
+  {
+   "name": "shorthand_names",
+   "type": "list<struct>",
+   "fields": [
+    "shorthand_name"
+   ]
+  },
+  {
+   "name": "historical_ids",
+   "type": "list<struct>",
+   "fields": [
+    "id"
+   ]
+  },
+  {
+   "name": "awards",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "title",
+    "issuer",
+    "description",
+    "date",
+    "date_year",
+    "date_month",
+    "date_day",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "certifications",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "title",
+    "issuer",
+    "credential_id",
+    "certificate_url",
+    "certificate_logo_url",
+    "date_from",
+    "date_from_year",
+    "date_from_month",
+    "date_to",
+    "date_to_year",
+    "date_to_month",
+    "issuer_url",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "courses",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "organizer",
+    "title",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "education",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "institution",
+    "program",
+    "institution_id",
+    "institution_source_id",
+    "date_from",
+    "date_from_year",
+    "date_to",
+    "date_to_year",
+    "activities_and_societies",
+    "description",
+    "institution_url",
+    "institution_logo_url",
+    "institution_website",
+    "institution_shorthand_name",
+    "order_in_profile",
+    "deleted",
+    "deleted_at",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "experience",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "title",
+    "location",
+    "city",
+    "state",
+    "country",
+    "latitude",
+    "longitude",
+    "company_id",
+    "company_source_id",
+    "company_name",
+    "company_url",
+    "company_logo_url",
+    "company_website",
+    "company_shorthand_name",
+    "date_from",
+    "date_from_year",
+    "date_from_month",
+    "date_to",
+    "date_to_year",
+    "date_to_month",
+    "is_current",
+    "duration",
+    "description",
+    "order_in_profile",
+    "deleted",
+    "deleted_at",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "languages",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "language",
+    "proficiency",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "organizations",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "organization",
+    "position",
+    "description",
+    "date_from",
+    "date_from_year",
+    "date_from_month",
+    "date_to",
+    "date_to_year",
+    "date_to_month",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "patents",
+   "type": "list<string>"
+  },
+  {
+   "name": "projects",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "name",
+    "project_url",
+    "description",
+    "date_from",
+    "date_from_year",
+    "date_from_month",
+    "date_to",
+    "date_to_year",
+    "date_to_month",
+    "team_members",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at",
+    "team_members.full_name",
+    "team_members.profile_url",
+    "team_members.order_in_profile"
+   ]
+  },
+  {
+   "name": "publications",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "title",
+    "publisher",
+    "date",
+    "date_year",
+    "date_month",
+    "date_day",
+    "description",
+    "authors",
+    "authors.full_name",
+    "authors.profile_url",
+    "authors.order_in_profile",
+    "publication_url",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "recommendations",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "recommendation",
+    "full_name",
+    "referee_url",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "similar_profiles",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "profile_url",
+    "full_name",
+    "headline",
+    "location",
+    "company",
+    "followers",
+    "order_in_profile",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "others_named",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "profile_url",
+    "full_name",
+    "headline",
+    "location",
+    "order_in_profile",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "inferred_skills",
+   "type": "list<string>"
+  },
+  {
+   "name": "test_scores",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "title",
+    "date",
+    "date_year",
+    "date_month",
+    "date_day",
+    "description",
+    "score",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "volunteering_positions",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "organization",
+    "role",
+    "cause",
+    "date_from",
+    "date_from_year",
+    "date_from_month",
+    "date_to",
+    "date_to_year",
+    "date_to_month",
+    "duration",
+    "description",
+    "organization_url",
+    "organization_shorthand_name",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "websites",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "personal_website",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "course_suggestions",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "title",
+    "course_url",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  },
+  {
+   "name": "activity",
+   "type": "list<struct>",
+   "fields": [
+    "id",
+    "activity_url",
+    "title",
+    "action",
+    "order_in_profile",
+    "deleted",
+    "created_at",
+    "updated_at"
+   ]
+  }
+ ]
+}

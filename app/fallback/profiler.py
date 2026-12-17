@@ -6,10 +6,15 @@ values would silently land under the wrong column.
 
 import csv
 import io
+import sys
 import json
 import re
 from collections import Counter
 from dataclasses import dataclass, field
+
+# Real records can hold large JSON cells (job history, publications): lift csv's 128 KB limit.
+csv.field_size_limit(sys.maxsize)
+
 
 EMPTY = {"", "na", "n/a", "null", "none", "-", "nan"}
 ORG_WORDS = re.compile(

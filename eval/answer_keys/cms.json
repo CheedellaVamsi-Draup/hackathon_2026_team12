@@ -1,0 +1,169 @@
+{
+  "vendor": "cms",
+  "input": "The CMS national file (Doctors and Clinicians), as DPD stores it: etl-datahouse/prod/profiles/cms/doctors_clinicians/delta",
+  "hand_mapping": [
+    "etl-framework/etl_framework/etl_sources/profiles/cms/etl_layer.py (CmsETLLayer.transform)",
+    "etl-framework/etl_framework/etl_sources/profiles/cms/schema_correction.py (CmsSchemaCorrection.mapper_dict)"
+  ],
+  "columns": {
+    "npi": {
+      "from": [
+        "npi"
+      ],
+      "ref": "schema_correction.py mapper_dict: npi <- npi"
+    },
+    "fullName": {
+      "from": [
+        "provider_first_name",
+        "provider_middle_name",
+        "provider_last_name",
+        "suff"
+      ],
+      "ref": "etl_layer.py full_name(first, middle, last, suff)"
+    },
+    "gender": {
+      "from": [
+        "gndr"
+      ],
+      "ref": "etl_layer.py gender(gndr)"
+    },
+    "title": {
+      "from": [
+        "pri_spec"
+      ],
+      "ref": "etl_layer.py title <- specialty_case(pri_spec)"
+    },
+    "headline": {
+      "from": [
+        "pri_spec"
+      ],
+      "ref": "schema_correction.py headline <- specialty"
+    },
+    "primary_specialties": {
+      "from": [
+        "pri_spec"
+      ],
+      "ref": "etl_layer.py primary_specialty; schema_correction.py wraps it in a list"
+    },
+    "secondary_specialties": {
+      "from": [
+        "sec_spec_1",
+        "sec_spec_2",
+        "sec_spec_3",
+        "sec_spec_4"
+      ],
+      "ref": "constants.py SECONDARY_SPECIALTY_COLUMNS; sec_spec_all holds the same specialties in one column",
+      "alternatives": [
+        [
+          "sec_spec_all"
+        ]
+      ]
+    },
+    "clinician_type": {
+      "from": [
+        "cred",
+        "pri_spec"
+      ],
+      "ref": "clinician_type.py cms_clinician_type(cred, pri_spec)"
+    },
+    "location": {
+      "from": [
+        "citytown",
+        "state"
+      ],
+      "ref": "etl_layer.py place(citytown, state)"
+    },
+    "mvp_company_name": {
+      "from": [
+        "facility_name"
+      ],
+      "ref": "etl_layer.py company <- facility_name; schema_correction.py mvp_company_name <- company_name"
+    },
+    "currentPositions": {
+      "from": [
+        "facility_name",
+        "citytown",
+        "state",
+        "pri_spec"
+      ],
+      "fields": {
+        "companyName": [
+          "facility_name"
+        ],
+        "location": [
+          "citytown",
+          "state"
+        ],
+        "title": [
+          "pri_spec"
+        ],
+        "raw_title": [
+          "pri_spec"
+        ]
+      },
+      "ref": "etl_layer.py groups (company_name, location); schema_correction.py _position(company, location) with title <- specialty"
+    },
+    "skills": {
+      "from": [
+        "pri_spec",
+        "sec_spec_1",
+        "sec_spec_2",
+        "sec_spec_3",
+        "sec_spec_4"
+      ],
+      "ref": "etl_layer.py skills = specialty + secondary + procedures (procedures are not in this file)"
+    },
+    "education": {
+      "from": [
+        "med_sch",
+        "grd_yr",
+        "cred"
+      ],
+      "fields": {
+        "schoolName": [
+          "med_sch"
+        ],
+        "endDateYear": [
+          "grd_yr"
+        ],
+        "i18nEndDate": [
+          "grd_yr"
+        ],
+        "raw_degree": [
+          "cred"
+        ]
+      },
+      "ref": "etl_layer.py education(med_sch, grd_yr, cred)"
+    },
+    "profile_created_at": {
+      "from": [
+        "source_released"
+      ],
+      "ref": "etl_layer.py created_at <- the national file's release"
+    },
+    "profile_last_refreshed_date": {
+      "from": [
+        "source_released"
+      ],
+      "ref": "etl_layer.py updated_at <- the national file's release"
+    }
+  },
+  "not_mapped_by_hand": [
+    "ind_pac_id",
+    "ind_enrl_id",
+    "sec_spec_all",
+    "telehlth",
+    "org_pac_id",
+    "num_org_mem",
+    "adr_ln_1",
+    "adr_ln_2",
+    "ln_2_sprs",
+    "zip_code",
+    "telephone_number",
+    "ind_assgn",
+    "grp_assgn",
+    "adrs_id",
+    "source_modified"
+  ],
+  "fields_note": "A struct field lists every accepted source; location <- citytown or state counts as right."
+}

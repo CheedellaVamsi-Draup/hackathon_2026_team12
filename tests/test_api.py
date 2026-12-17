@@ -258,3 +258,27 @@ def test_prompt_and_schema():
     item = schema["properties"]["mappings"]["items"]
     assert item["properties"]["dpd_column"]["enum"] == list(target_columns())
     assert "synon_location" not in target_columns()
+
+
+def test_columns_only_request(client):
+    """No sample rows: names, types and nested fields alone. The rules cannot run on names."""
+    body = {"source_name": "names_only", "columns": [
+        {"name": "full_name", "type": "string"},
+        {"name": "linkedin_profile", "type": "string"},
+        {"name": "skills_csv", "type": "string"},
+        {"name": "gender", "type": "string"},
+        {"name": "jobs", "type": "list<struct>", "fields": ["employer", "role", "from", "to"]},
+        {"name": "internal_score", "type": "number"},
+    ]}
+    resp = client.post("/map", json=body)
+    assert resp.status_code == 200, resp.text
+    out = resp.json()
+    mapped = {m["dpd_column"]: m for m in out["mappings"]}
+    # nested fields declared in `fields` are valid struct sources; undeclared ones are dropped
+    subs = {s["dpd_field"] for s in mapped["currentPositions"]["sub_fields"]}
+    assert subs == {"companyName", "title", "i18nStartDate"}
+    assert out["data_checks"] is None and out["method"] == "ai"
+
+
+def test_request_needs_rows_or_columns(client):
+    assert client.post("/map", json={"source_name": "x"}).status_code == 422

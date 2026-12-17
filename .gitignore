@@ -11,3 +11,8 @@ __pycache__/
 
 # Local outputs
 out/
+
+# Real vendor records pulled for the evaluation: never commit
+eval/inputs/
+# Claude's raw evaluation answers (reasons can quote real sample values)
+eval/results/*/raw/

@@ -1,0 +1,34 @@
+{
+ "vendor": "b2b",
+ "schema_from": "The raw B2B parquet record as B2BPreProcessing and the process_b2b_* functions read it (etl_sources/dpd/dpd_profiles_processing/pre_processing_process/); types inferred from the code",
+ "columns": [
+  {"name": "link", "type": "struct", "fields": ["linkedin", "facebook", "twitter"]},
+  {"name": "profile", "type": "struct", "fields": ["full_name", "headline", "summary"]},
+  {"name": "location", "type": "struct", "fields": ["default"]},
+  {"name": "object_urn", "type": "string"},
+  {"name": "position_groups", "type": "list<struct>", "fields": [
+   "company", "company.url", "profile_positions", "profile_positions.company", "profile_positions.title",
+   "profile_positions.location", "profile_positions.description", "profile_positions.employment_type",
+   "profile_positions.date", "profile_positions.date.start", "profile_positions.date.end"]},
+  {"name": "education", "type": "list<struct>", "fields": ["date", "date.start", "date.end", "school", "school.name", "school.url", "degree_name", "field_of_study", "grade"]},
+  {"name": "certifications", "type": "list<struct>", "fields": ["name", "authority", "license_number", "url", "date", "date.start", "date.end"]},
+  {"name": "volunteer_experiences", "type": "list<struct>", "fields": ["date", "date.start", "date.end", "company", "company.name", "company.url", "role", "cause", "description"]},
+  {"name": "test_scores", "type": "list<struct>", "fields": ["name", "score", "date"]},
+  {"name": "skills", "type": "list<string>"},
+  {"name": "awards", "type": "list<struct>", "fields": ["title", "description", "issuer", "date"]},
+  {"name": "courses", "type": "list<struct>", "fields": ["name", "number"]},
+  {"name": "languages", "type": "struct", "fields": ["profile_languages", "profile_languages.name", "profile_languages.proficiency"]},
+  {"name": "organizations", "type": "list<struct>", "fields": ["name", "position", "date", "date.start", "date.end"]},
+  {"name": "patents", "type": "list<struct>", "fields": ["title", "description", "date", "inventors", "inventors.first_name", "inventors.last_name", "inventors.profile_id", "inventors.profile_picture"]},
+  {"name": "projects", "type": "list<struct>", "fields": ["title", "description", "date", "date.start", "date.end", "contributors", "contributors.first_name", "contributors.last_name", "contributors.profile_id", "contributors.type"]},
+  {"name": "publications", "type": "list<struct>", "fields": ["name", "publisher", "url", "date", "authors", "authors.first_name", "authors.last_name", "authors.profile_id", "authors.type"]},
+  {"name": "causes", "type": "list<string>"},
+  {"name": "member_badges", "type": "string"},
+  {"name": "industry", "type": "string"},
+  {"name": "identifier", "type": "string"},
+  {"name": "id", "type": "string"},
+  {"name": "entity_urn", "type": "string"},
+  {"name": "department", "type": "string"},
+  {"name": "company", "type": "string"}
+ ]
+}

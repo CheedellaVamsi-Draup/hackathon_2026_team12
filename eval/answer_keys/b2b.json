@@ -1,0 +1,364 @@
+{
+  "vendor": "b2b",
+  "input": "The raw B2B parquet record (LinkedIn vendor), names and types only",
+  "hand_mapping": [
+    "etl-framework/etl_framework/etl_sources/dpd/dpd_profiles_processing/pre_processing_process/b2b_pre_processing.py (B2BPreProcessing)",
+    "etl-framework/etl_framework/etl_sources/dpd/dpd_profiles_processing/pre_processing_process/pre_processing_constants.py (b2b_dict)",
+    "etl-framework/etl_framework/etl_sources/dpd/dpd_profiles_processing/pre_processing_process/pre_processing_column_functions.py (process_b2b_*)"
+  ],
+  "columns": {
+    "publicLink": {
+      "from": [
+        "link.linkedin"
+      ],
+      "ref": "b2b_pre_processing.py:93-103 permalink and publicLink from link.linkedin"
+    },
+    "fullName": {
+      "from": [
+        "profile.full_name"
+      ],
+      "ref": "b2b_pre_processing.py:192"
+    },
+    "raw_headline": {
+      "from": [
+        "profile.headline"
+      ],
+      "ref": "b2b_pre_processing.py:193"
+    },
+    "raw_summary": {
+      "from": [
+        "profile.summary"
+      ],
+      "ref": "b2b_pre_processing.py:194"
+    },
+    "location": {
+      "from": [
+        "location.default"
+      ],
+      "ref": "b2b_pre_processing.py:169-196 continent removed"
+    },
+    "headline_location": {
+      "from": [
+        "location.default"
+      ],
+      "ref": "b2b_pre_processing.py:195"
+    },
+    "profiles": {
+      "from": [
+        "link.facebook",
+        "link.twitter",
+        "link.linkedin"
+      ],
+      "fields": {
+        "url": [
+          "link.facebook",
+          "link.twitter",
+          "link.linkedin"
+        ]
+      },
+      "ref": "b2b_pre_processing.py:200-232 {network, url} per link"
+    },
+    "public_profile_id": {
+      "from": [
+        "object_urn"
+      ],
+      "ref": "b2b_pre_processing.py:237-240"
+    },
+    "currentPositions": {
+      "from": [
+        "position_groups"
+      ],
+      "fields": {
+        "companyName": [
+          "profile_positions.company"
+        ],
+        "title": [
+          "profile_positions.title"
+        ],
+        "raw_title": [
+          "profile_positions.title"
+        ],
+        "location": [
+          "profile_positions.location"
+        ],
+        "raw_summary": [
+          "profile_positions.description"
+        ],
+        "i18nStartDate": [
+          "profile_positions.date.start"
+        ],
+        "i18nEndDate": [
+          "profile_positions.date.end"
+        ],
+        "company_linkedin_url": [
+          "company.url"
+        ],
+        "employment_type": [
+          "profile_positions.employment_type"
+        ]
+      },
+      "ref": "pre_processing_utils.py:20-75 extract_items_from_position_groups; process_b2b_experience; get_curr_past_pos splits current/past"
+    },
+    "pastPositions": {
+      "from": [
+        "position_groups"
+      ],
+      "fields": {
+        "companyName": [
+          "profile_positions.company"
+        ],
+        "title": [
+          "profile_positions.title"
+        ],
+        "raw_title": [
+          "profile_positions.title"
+        ],
+        "location": [
+          "profile_positions.location"
+        ],
+        "raw_summary": [
+          "profile_positions.description"
+        ],
+        "i18nStartDate": [
+          "profile_positions.date.start"
+        ],
+        "i18nEndDate": [
+          "profile_positions.date.end"
+        ],
+        "company_linkedin_url": [
+          "company.url"
+        ],
+        "employment_type": [
+          "profile_positions.employment_type"
+        ]
+      },
+      "ref": "as currentPositions"
+    },
+    "education": {
+      "from": [
+        "education"
+      ],
+      "fields": {
+        "schoolName": [
+          "school.name"
+        ],
+        "website": [
+          "school.url"
+        ],
+        "degree_name": [
+          "degree_name"
+        ],
+        "field_of_study": [
+          "field_of_study"
+        ],
+        "education_grade": [
+          "grade"
+        ],
+        "i18nStartDate": [
+          "date.start"
+        ],
+        "i18nEndDate": [
+          "date.end"
+        ]
+      },
+      "ref": "process_b2b_education"
+    },
+    "certification": {
+      "from": [
+        "certifications"
+      ],
+      "fields": {
+        "name": [
+          "name"
+        ],
+        "authority": [
+          "authority"
+        ],
+        "licenseNumber": [
+          "license_number"
+        ],
+        "url": [
+          "url"
+        ],
+        "i18nStartDate": [
+          "date.start"
+        ],
+        "i18nEndDate": [
+          "date.end"
+        ]
+      },
+      "ref": "process_b2b_certification"
+    },
+    "volunteering": {
+      "from": [
+        "volunteer_experiences"
+      ],
+      "fields": {
+        "companyName": [
+          "company.name"
+        ],
+        "role": [
+          "role"
+        ],
+        "cause": [
+          "cause"
+        ],
+        "description": [
+          "description"
+        ]
+      },
+      "ref": "process_b2b_volunteering"
+    },
+    "test_scores": {
+      "from": [
+        "test_scores"
+      ],
+      "fields": {
+        "title": [
+          "name"
+        ],
+        "score": [
+          "score"
+        ],
+        "date": [
+          "date"
+        ]
+      },
+      "ref": "process_b2b_test_scores"
+    },
+    "skills": {
+      "from": [
+        "skills"
+      ],
+      "ref": "b2b_dict skills"
+    },
+    "honors": {
+      "from": [
+        "awards"
+      ],
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "issuer": [
+          "issuer"
+        ],
+        "description": [
+          "description"
+        ]
+      },
+      "ref": "process_b2b_honors"
+    },
+    "courses": {
+      "from": [
+        "courses"
+      ],
+      "fields": {
+        "name": [
+          "name"
+        ],
+        "id": [
+          "number"
+        ]
+      },
+      "ref": "process_b2b_courses"
+    },
+    "languages": {
+      "from": [
+        "languages.profile_languages"
+      ],
+      "alternatives": [
+        [
+          "languages"
+        ]
+      ],
+      "fields": {
+        "languageName": [
+          "name"
+        ],
+        "proficiency": [
+          "proficiency"
+        ]
+      },
+      "ref": "process_b2b_languages"
+    },
+    "organizations": {
+      "from": [
+        "organizations"
+      ],
+      "fields": {
+        "name": [
+          "name"
+        ],
+        "position": [
+          "position"
+        ]
+      },
+      "ref": "process_b2b_organizations"
+    },
+    "patents": {
+      "from": [
+        "patents"
+      ],
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "summary": [
+          "description"
+        ]
+      },
+      "ref": "process_b2b_patents"
+    },
+    "projects": {
+      "from": [
+        "projects"
+      ],
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "description": [
+          "description"
+        ]
+      },
+      "ref": "process_b2b_projects"
+    },
+    "publications": {
+      "from": [
+        "publications"
+      ],
+      "fields": {
+        "title": [
+          "name"
+        ],
+        "publisher": [
+          "publisher"
+        ],
+        "url": [
+          "url"
+        ],
+        "i18nPublicationDate": [
+          "date"
+        ]
+      },
+      "ref": "process_b2b_publications"
+    },
+    "causes": {
+      "from": [
+        "causes"
+      ],
+      "ref": "b2b_dict causes"
+    }
+  },
+  "not_mapped_by_hand": [
+    "member_badges",
+    "industry",
+    "identifier",
+    "id",
+    "entity_urn",
+    "department",
+    "company"
+  ],
+  "fields_note": "Fields the pipeline derives from fields already scored are not scored: year and month from the dates, raw_degree from degree_name + field_of_study."
+}

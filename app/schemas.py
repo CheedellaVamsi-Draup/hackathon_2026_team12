@@ -23,20 +23,27 @@ class SourceColumn(BaseModel):
     name: str
     type: Optional[str] = None
     description: Optional[str] = None
+    fields: Optional[List[str]] = Field(
+        None, description="For a list or object column: the field names inside it, dotted for deeper "
+                          "levels (e.g. company_name, date.start). Needed when no sample rows are sent."
+    )
 
 
 class MapRequest(BaseModel):
     source_name: str = Field(..., description="Name of the new source, e.g. zoominfo")
     sample_rows: List[Dict[str, Any]] = Field(
-        ..., min_length=1, max_length=MAX_SAMPLE_ROWS,
-        description=f"1 to {MAX_SAMPLE_ROWS} raw records from the source",
+        default_factory=list, max_length=MAX_SAMPLE_ROWS,
+        description=f"Up to {MAX_SAMPLE_ROWS} raw records from the source. May be empty when `columns` "
+                    "is given: the mapping is then made from names and types only.",
     )
     columns: Optional[List[SourceColumn]] = Field(
-        None, description="Optional column list; worked out from sample_rows when left out"
+        None, description="Column list; worked out from sample_rows when left out"
     )
 
     @model_validator(mode="after")
     def fill_columns(self):
+        if not self.sample_rows and not self.columns:
+            raise ValueError("Send sample_rows, or columns (names and types), or both")
         if not self.columns:
             names: List[str] = []
             for row in self.sample_rows:
@@ -45,6 +52,17 @@ class MapRequest(BaseModel):
                         names.append(key)
             self.columns = [SourceColumn(name=n) for n in names]
         return self
+
+    def declared_paths(self) -> set:
+        """Column names and the dotted paths of the fields declared inside them."""
+        paths = set()
+        for c in self.columns or []:
+            paths.add(c.name)
+            for f in c.fields or []:
+                parts = f.split(".")
+                for i in range(1, len(parts) + 1):
+                    paths.add(c.name + "." + ".".join(parts[:i]))
+        return paths
 
 
 class SubFieldMapping(BaseModel):

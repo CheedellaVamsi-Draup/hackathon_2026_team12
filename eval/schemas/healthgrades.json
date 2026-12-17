@@ -1,0 +1,21 @@
+{
+ "vendor": "healthgrades",
+ "schema_from": "The read schema of the raw harvest (Mongo executives.healthgrades_v1): etl-framework profiles/healthgrades/constants.py:19-69",
+ "columns": [
+  {"name": "profile_link", "type": "string"},
+  {"name": "profile_name", "type": "string"},
+  {"name": "primary_specialty", "type": "string"},
+  {"name": "profile_type", "type": "string"},
+  {"name": "image_url", "type": "string"},
+  {"name": "created_at", "type": "timestamp"},
+  {"name": "updated_at", "type": "timestamp"},
+  {"name": "details", "type": "struct", "fields": [
+   "npi_number", "bio", "language_spoken", "education",
+   "office_locations", "office_locations.practice_address_street", "office_locations.practice_address_city",
+   "office_locations.practice_address_state", "office_locations.practice_address_postal_code",
+   "office_locations.practice_address_phone_number",
+   "affiliated_hospitals", "affiliated_hospitals.hospital_name",
+   "procedures_list", "procedures_list.procedure"
+  ]}
+ ]
+}

@@ -211,6 +211,43 @@ Prints the mapping as a table and writes the full JSON response to `out/<csv nam
 
 Tests (fake model, no AWS, no cost): `.venv/bin/python -m pytest -q`
 
+### Accuracy against the existing vendors
+
+`eval/` scores the mapper against the mappings engineers wrote by hand in `Draup/draup_etl`,
+on real rows of each vendor's raw input.
+
+```bash
+.venv/bin/python eval/run_eval.py --input schema --seen-as hide   # all 7 vendors, names and types only
+.venv/bin/python eval/fetch_samples.py      # real sample rows from S3 -> eval/inputs/ (git-ignored)
+.venv/bin/python eval/run_eval.py --input rows                    # CMS and CoreSignal on real rows
+.venv/bin/python eval/run_eval.py cms --runs 1 --seen-as hide
+.venv/bin/python eval/run_eval.py --rescore eval/results/<time>   # score saved answers again, no Claude calls
+```
+
+Two kinds of input:
+- `schema` (`eval/schemas/<vendor>.json`): each vendor's column names, types and the fields inside
+  its list and object columns, taken from the vendor's code (and, for CMS and CoreSignal, from the
+  structure of their real files). No data. All 7 vendors: CMS, CoreSignal, B2B, Crunchbase,
+  Doximity, Google Scholar, Healthgrades.
+- `rows` (`eval/inputs/<vendor>.csv`): real sample rows, so Claude also sees values and the
+  fallback rules can run. CMS and CoreSignal only (the others are read from Mongo).
+
+The API accepts the same thing: `POST /map` with `columns` (each with `name`, `type`, and
+`fields` for nested ones) and no `sample_rows` maps from names and types alone.
+
+- `eval/answer_keys/<vendor>.json`: the hand mapping, written from the vendor's code, with the
+  line it comes from.
+- Scored as (DPD column, source column) pairs (precision, recall, F1) and as fields inside
+  structs, for Claude alone, Claude + rules (what the API returns) and the rules alone.
+- `seen_as` examples in the catalog were written from these same mappings, so `hide` removes
+  the vendor's own names from the prompt (the honest number); `keep` leaves them in.
+- `eval/inputs/` holds real records (names, LinkedIn data): it is git-ignored, never commit it.
+
+Real rows are available here for CMS (the national file) and CoreSignal (raw member records).
+Doximity, Healthgrades and Google Scholar are read from Mongo harvests, Crunchbase's S3 copies are
+archived, and B2B's dump path is set in the Airflow DAG: to score them on rows too, put a CSV of
+their raw records at `eval/inputs/<vendor>.csv`.
+
 ---
 
 ## 4. How it works

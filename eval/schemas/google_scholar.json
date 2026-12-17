@@ -1,0 +1,21 @@
+{
+ "vendor": "google_scholar",
+ "schema_from": "The raw author record (Mongo executives.google_scholar) as GoogleScholarPreProcessing reads it (google_scholar/transformation/preprocessing.py:97-110, custom_function.py), plus `papers`: the author's records from executives.google_scholar_papers, joined on meta_id = _id",
+ "columns": [
+  {"name": "_id", "type": "struct", "fields": ["oid"]},
+  {"name": "google_author_name", "type": "string"},
+  {"name": "designation", "type": "string"},
+  {"name": "organization", "type": "string"},
+  {"name": "organization_link", "type": "string"},
+  {"name": "google_scholar_link", "type": "string"},
+  {"name": "author_areas", "type": "list<struct>", "fields": ["field"]},
+  {"name": "citations", "type": "list<struct>", "fields": ["category", "overall_count", "count_last_5_years"]},
+  {"name": "citation_year_distribution", "type": "struct"},
+  {"name": "email_pattern", "type": "string"},
+  {"name": "created_at", "type": "timestamp"},
+  {"name": "updated_at", "type": "timestamp"},
+  {"name": "papers", "type": "list<struct>", "description": "The author's papers (separate collection, joined)",
+   "fields": ["detail_url", "title", "details", "details.description", "details.detailed_info", "details.detailed_info.field",
+              "details.detailed_info.value", "meta_id", "updated_at"]}
+ ]
+}

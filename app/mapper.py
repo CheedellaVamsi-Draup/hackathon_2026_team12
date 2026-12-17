@@ -61,7 +61,8 @@ def check_mappings(mappings: List[ColumnMapping], request: MapRequest) -> Tuple[
     """Keeps the mappings that name a real DPD column and source fields that exist in the
     data; removes struct fields that don't exist. Returns (kept, why each removal)."""
     columns = target_columns()
-    known_paths = field_paths(request.sample_rows) | {c.name for c in request.columns}
+    declared = request.declared_paths()
+    known_paths = field_paths(request.sample_rows) | declared
     kept: List[ColumnMapping] = []
     dropped: List[str] = []
     for m in mappings:
@@ -77,6 +78,7 @@ def check_mappings(mappings: List[ColumnMapping], request: MapRequest) -> Tuple[
             inner: Set[str] = set()
             for f in m.source_fields:
                 inner |= element_keys(request.sample_rows, f)
+                inner |= {p[len(f) + 1:] for p in declared if p.startswith(f + ".")}
             subs = []
             for sf in m.sub_fields:
                 if allowed and sf.dpd_field not in allowed:

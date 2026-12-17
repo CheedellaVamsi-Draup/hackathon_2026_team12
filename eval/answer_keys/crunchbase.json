@@ -1,0 +1,178 @@
+{
+  "vendor": "crunchbase",
+  "input": "The merged Crunchbase people record (Mongo crunchbase_daily_sample.executive_merged_collection), names and types only",
+  "hand_mapping": [
+    "etl-framework/etl_framework/etl_sources/crunchbase_pce/transformations/crunchbase_pce.py (CrunchbaseEMCTransformations)",
+    "etl-framework/etl_framework/etl_sources/crunchbase_pce/utils/custom_utils.py"
+  ],
+  "columns": {
+    "cb_url": {
+      "from": [
+        "cb_url"
+      ],
+      "ref": "crunchbase_pce.py:72,326"
+    },
+    "fullName": {
+      "from": [
+        "person_overview.name"
+      ],
+      "ref": "crunchbase_pce.py:190; the record's top-level name holds the same",
+      "alternatives": [
+        [
+          "name"
+        ]
+      ]
+    },
+    "location": {
+      "from": [
+        "person_overview.city",
+        "person_overview.region",
+        "person_overview.country_code"
+      ],
+      "ref": "crunchbase_pce.py:39-54,124-140"
+    },
+    "crunchbase_description": {
+      "from": [
+        "person_overview.description"
+      ],
+      "ref": "crunchbase_pce.py:177"
+    },
+    "crunchbase_information": {
+      "from": [
+        "person_overview"
+      ],
+      "ref": "crunchbase_pce.py:174-175; custom_utils.py:49-99"
+    },
+    "gender": {
+      "from": [
+        "person_overview.gender"
+      ],
+      "ref": "crunchbase_pce.py:178-179"
+    },
+    "publicLink": {
+      "from": [
+        "person_overview.linkedin_url"
+      ],
+      "ref": "crunchbase_pce.py:236,250-252"
+    },
+    "logo_url": {
+      "from": [
+        "person_overview.logo_url"
+      ],
+      "ref": "crunchbase_pce.py:238,253-258"
+    },
+    "twitter_handle": {
+      "from": [
+        "person_overview.twitter_url"
+      ],
+      "ref": "crunchbase_pce.py:239,247-249"
+    },
+    "profile_last_refreshed_date": {
+      "from": [
+        "person_overview.updated_at"
+      ],
+      "ref": "crunchbase_pce.py:240,243-246"
+    },
+    "events_data": {
+      "from": [
+        "Events"
+      ],
+      "ref": "crunchbase_pce.py:237,260"
+    },
+    "crunchbase_investment": {
+      "from": [
+        "investments",
+        "investment_partners"
+      ],
+      "ref": "crunchbase_pce.py:192-225"
+    },
+    "title": {
+      "from": [
+        "person_jobs"
+      ],
+      "alternatives": [
+        [
+          "person_overview.featured_job_title"
+        ]
+      ],
+      "ref": "crunchbase_pce.py:355 title of the first current job; featured_job_title holds the same"
+    },
+    "currentPositions": {
+      "from": [
+        "person_jobs"
+      ],
+      "fields": {
+        "companyName": [
+          "org_name"
+        ],
+        "title": [
+          "title"
+        ],
+        "raw_title": [
+          "title"
+        ],
+        "i18nStartDate": [
+          "started_on"
+        ],
+        "i18nEndDate": [
+          "ended_on"
+        ]
+      },
+      "ref": "custom_utils.py:260-316 is_current jobs"
+    },
+    "pastPositions": {
+      "from": [
+        "person_jobs"
+      ],
+      "fields": {
+        "companyName": [
+          "org_name"
+        ],
+        "title": [
+          "title"
+        ],
+        "raw_title": [
+          "title"
+        ],
+        "i18nStartDate": [
+          "started_on"
+        ],
+        "i18nEndDate": [
+          "ended_on"
+        ]
+      },
+      "ref": "custom_utils.py:274-302 jobs that are not current"
+    },
+    "education": {
+      "from": [
+        "Degrees"
+      ],
+      "fields": {
+        "schoolName": [
+          "institution_name"
+        ],
+        "field_of_study": [
+          "subject"
+        ],
+        "raw_degree": [
+          "subject"
+        ],
+        "i18nEndDate": [
+          "completed_on"
+        ]
+      },
+      "ref": "custom_utils.py:386-421 completed degrees"
+    }
+  },
+  "not_mapped_by_hand": [
+    "_id",
+    "uuid",
+    "name",
+    "permalink",
+    "loaded_at",
+    "updated_at",
+    "person_overview.facebook_url (only inside crunchbase_information)",
+    "mvp_company_name: read from a synon field this step never fills"
+  ],
+  "fields_note": "Year and month fields the pipeline derives from the same date as i18nStartDate / i18nEndDate are not scored."
+}

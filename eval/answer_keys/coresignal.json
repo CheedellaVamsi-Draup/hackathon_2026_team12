@@ -1,0 +1,430 @@
+{
+  "vendor": "coresignal",
+  "input": "Raw CoreSignal member records: coresignal-draup-deliveries/linkedin/member/<month>/*.json.gz",
+  "hand_mapping": [
+    "etl-framework/etl_framework/etl_sources/dpd/dpd_profiles_processing/pre_processing_process/coresignal_pre_processing.py (CoreSignalPreProcessing)",
+    "etl-framework/etl_framework/etl_sources/dpd/dpd_profiles_processing/pre_processing_process/pre_processing_constants.py (coresignal_dict)",
+    "etl-framework/etl_framework/etl_sources/dpd/dpd_profiles_processing/pre_processing_process/pre_processing_column_functions.py (process_coresignal_*)"
+  ],
+  "columns": {
+    "publicLink": {
+      "from": [
+        "profile_url"
+      ],
+      "ref": "field_correction: permalink and publicLink <- profile_url"
+    },
+    "public_profile_id": {
+      "from": [
+        "public_profile_id"
+      ],
+      "ref": "linkedin_alias/constants.py VENDOR_MEMBER_ID_COLUMN: the column CoreSignal already carries"
+    },
+    "fullName": {
+      "from": [
+        "full_name"
+      ],
+      "ref": "formatting_otherfields: fullName <- full_name"
+    },
+    "raw_headline": {
+      "from": [
+        "headline"
+      ],
+      "ref": "formatting_otherfields: raw_headline <- headline"
+    },
+    "raw_summary": {
+      "from": [
+        "summary"
+      ],
+      "ref": "formatting_otherfields: raw_summary <- summary"
+    },
+    "location": {
+      "from": [
+        "location"
+      ],
+      "ref": "formatting_otherfields: location <- location"
+    },
+    "headline_location": {
+      "from": [
+        "location"
+      ],
+      "ref": "formatting_otherfields: headline_location <- location"
+    },
+    "country": {
+      "from": [
+        "country"
+      ],
+      "ref": "formatting_otherfields: country <- udf_get_coresignal_country(country)"
+    },
+    "linkedin_connections": {
+      "from": [
+        "connections_count"
+      ],
+      "ref": "formatting_otherfields: linkedin_connections <- connections_count"
+    },
+    "profile_created_at": {
+      "from": [
+        "created_at"
+      ],
+      "ref": "apply_schema_corrections: profile_created_at <- created_at"
+    },
+    "profile_last_refreshed_date": {
+      "from": [
+        "updated_at"
+      ],
+      "ref": "apply_schema_corrections: last_updated <- updated_at (DPD's refresh date)"
+    },
+    "currentPositions": {
+      "from": [
+        "experience"
+      ],
+      "fields": {
+        "companyName": [
+          "company_name"
+        ],
+        "title": [
+          "title"
+        ],
+        "raw_title": [
+          "title"
+        ],
+        "location": [
+          "location"
+        ],
+        "i18nStartDate": [
+          "date_from"
+        ],
+        "i18nEndDate": [
+          "date_to"
+        ],
+        "raw_summary": [
+          "description"
+        ],
+        "startDateYear": [
+          "date_from",
+          "date_from_year"
+        ],
+        "startDateMonth": [
+          "date_from",
+          "date_from_month"
+        ],
+        "endDateYear": [
+          "date_to",
+          "date_to_year"
+        ],
+        "endDateMonth": [
+          "date_to",
+          "date_to_month"
+        ]
+      },
+      "ref": "coresignal_dict experience -> process_coresignal_experience; get_curr_past_pos splits current/past"
+    },
+    "pastPositions": {
+      "from": [
+        "experience"
+      ],
+      "fields": {
+        "companyName": [
+          "company_name"
+        ],
+        "title": [
+          "title"
+        ],
+        "raw_title": [
+          "title"
+        ],
+        "location": [
+          "location"
+        ],
+        "i18nStartDate": [
+          "date_from"
+        ],
+        "i18nEndDate": [
+          "date_to"
+        ],
+        "raw_summary": [
+          "description"
+        ],
+        "startDateYear": [
+          "date_from",
+          "date_from_year"
+        ],
+        "startDateMonth": [
+          "date_from",
+          "date_from_month"
+        ],
+        "endDateYear": [
+          "date_to",
+          "date_to_year"
+        ],
+        "endDateMonth": [
+          "date_to",
+          "date_to_month"
+        ]
+      },
+      "ref": "as currentPositions"
+    },
+    "education": {
+      "from": [
+        "education"
+      ],
+      "fields": {
+        "schoolName": [
+          "institution"
+        ],
+        "degree_name": [
+          "program"
+        ],
+        "field_of_study": [
+          "program"
+        ],
+        "raw_degree": [
+          "program"
+        ],
+        "i18nStartDate": [
+          "date_from"
+        ],
+        "i18nEndDate": [
+          "date_to"
+        ],
+        "summary": [
+          "description"
+        ],
+        "website": [
+          "institution_url"
+        ],
+        "activities_and_societies": [
+          "activities_and_societies"
+        ],
+        "startDateYear": [
+          "date_from",
+          "date_from_year"
+        ],
+        "endDateYear": [
+          "date_to",
+          "date_to_year"
+        ]
+      },
+      "ref": "process_coresignal_education"
+    },
+    "certification": {
+      "from": [
+        "certifications"
+      ],
+      "fields": {
+        "name": [
+          "title"
+        ],
+        "authority": [
+          "issuer"
+        ],
+        "url": [
+          "issuer_url"
+        ],
+        "i18nStartDate": [
+          "date_from"
+        ],
+        "i18nEndDate": [
+          "date_to"
+        ]
+      },
+      "ref": "process_coresignal_certification"
+    },
+    "honors": {
+      "from": [
+        "awards"
+      ],
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "issuer": [
+          "issuer"
+        ],
+        "description": [
+          "description"
+        ]
+      },
+      "ref": "coresignal_dict honors <- awards; process_coresignal_honors"
+    },
+    "languages": {
+      "from": [
+        "languages"
+      ],
+      "fields": {
+        "languageName": [
+          "language"
+        ],
+        "proficiency": [
+          "proficiency"
+        ]
+      },
+      "ref": "process_coresignal_languages"
+    },
+    "volunteering": {
+      "from": [
+        "volunteering_positions"
+      ],
+      "fields": {
+        "companyName": [
+          "organization"
+        ],
+        "role": [
+          "role"
+        ],
+        "cause": [
+          "cause"
+        ],
+        "description": [
+          "description"
+        ]
+      },
+      "ref": "coresignal_dict volunteering <- volunteering_positions; process_coresignal_volunteering"
+    },
+    "organizations": {
+      "from": [
+        "organizations"
+      ],
+      "fields": {
+        "name": [
+          "organization"
+        ],
+        "position": [
+          "position"
+        ]
+      },
+      "ref": "process_coresignal_organizations"
+    },
+    "patents": {
+      "from": [
+        "patents"
+      ],
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "summary": [
+          "description"
+        ],
+        "patentNumber": [
+          "patent_or_application_number"
+        ],
+        "externalUrl": [
+          "patent_url"
+        ]
+      },
+      "ref": "process_coresignal_patents"
+    },
+    "projects": {
+      "from": [
+        "projects"
+      ],
+      "ref": "process_coresignal_projects"
+    },
+    "publications": {
+      "from": [
+        "publications"
+      ],
+      "ref": "process_coresignal_publications",
+      "fields": {
+        "title": [
+          "title"
+        ],
+        "publisher": [
+          "publisher"
+        ],
+        "summary": [
+          "description"
+        ],
+        "url": [
+          "publication_url"
+        ],
+        "i18nPublicationDate": [
+          "date"
+        ]
+      }
+    },
+    "courses": {
+      "from": [
+        "courses"
+      ],
+      "ref": "process_coresignal_courses",
+      "fields": {
+        "name": [
+          "title"
+        ]
+      }
+    },
+    "test_scores": {
+      "from": [
+        "test_scores"
+      ],
+      "ref": "process_coresignal_test_score"
+    },
+    "websites": {
+      "from": [
+        "websites"
+      ],
+      "ref": "process_coresignal_websites",
+      "fields": {
+        "url": [
+          "personal_website"
+        ]
+      }
+    },
+    "recommendations": {
+      "from": [
+        "recommendations"
+      ],
+      "ref": "process_coresignal_recommendations"
+    },
+    "skills": {
+      "from": [
+        "skills"
+      ],
+      "ref": "coresignal_dict skills <- skills; this delivery carries inferred_skills instead, scored as its replacement",
+      "alternatives": [
+        [
+          "inferred_skills"
+        ]
+      ]
+    },
+    "causes": {
+      "from": [
+        "volunteering_cares"
+      ],
+      "ref": "coresignal_dict causes <- volunteering_cares (scored only when present)"
+    }
+  },
+  "not_mapped_by_hand": [
+    "id",
+    "parent_id",
+    "is_parent",
+    "first_name",
+    "middle_name",
+    "last_name",
+    "processed_at",
+    "checked_at",
+    "city",
+    "state",
+    "industry",
+    "services",
+    "profile_photo_url",
+    "deleted",
+    "country_iso_2",
+    "country_iso_3",
+    "regions",
+    "recommendations_count",
+    "follower_count",
+    "experience_count",
+    "shorthand_name",
+    "canonical_shorthand_name",
+    "shorthand_names",
+    "historical_ids",
+    "similar_profiles",
+    "others_named",
+    "inferred_skills",
+    "course_suggestions",
+    "activity"
+  ],
+  "fields_note": "A struct field lists every accepted source: the code derives startDateYear etc. from date_from, and the delivery also carries date_from_year; either is right."
+}

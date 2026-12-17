@@ -50,6 +50,8 @@ class RulesResult:
 def run_rules(request: MapRequest, csv_text: Optional[str] = None) -> Optional[RulesResult]:
     """The rules on the whole CSV when we have it (better fill and key statistics), else on the
     sample rows. None if the rules cannot read the input (e.g. two columns with the same name)."""
+    if not csv_text and not request.sample_rows:
+        return None  # names only: the rules judge columns by their values, so they cannot run
     try:
         table = read_table(csv_text) if csv_text else table_from_request(request)
         return convert(map_table(table))

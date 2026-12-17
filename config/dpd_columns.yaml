@@ -353,6 +353,21 @@ columns:
     group: source_specific
     description: Crunchbase's description of the person.
     seen_as: [person_overview.description]
+  crunchbase_information:
+    type: struct
+    group: source_specific
+    description: Crunchbase's person overview kept as one object (name parts, city, region, country code, featured job, social links).
+    seen_as: [person_overview]
+  crunchbase_investment:
+    type: array<struct>
+    group: source_specific
+    description: Investments the person made, personally or as a partner of a fund (funding round, amount, investee).
+    seen_as: [investments, investment_partners]
+  events_data:
+    type: array<struct>
+    group: source_specific
+    description: Events the person appeared at (Crunchbase event appearances).
+    seen_as: [Events]
   googlescholar_information:
     type: struct
     group: source_specific

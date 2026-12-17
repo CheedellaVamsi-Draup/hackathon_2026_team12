@@ -1,0 +1,155 @@
+{
+  "vendor": "healthgrades",
+  "input": "The raw Healthgrades harvest record (Mongo executives.healthgrades_v1), names and types only",
+  "hand_mapping": [
+    "etl-framework/etl_framework/etl_sources/profiles/healthgrades/preprocessing/healthgrades_preprocessing.py (HealthgradesETLLayer)",
+    "etl-framework/etl_framework/etl_sources/profiles/healthgrades/schema_correction/schema_correction.py (HealthgradesSchemaCorrection.mapper_dict)"
+  ],
+  "columns": {
+    "healthgrades_url": {
+      "from": [
+        "profile_link"
+      ],
+      "ref": "preprocessing.py:172 absolute_profile_url(profile_link)"
+    },
+    "npi": {
+      "from": [
+        "details.npi_number"
+      ],
+      "ref": "preprocessing.py:170-173 kept if 10 digits"
+    },
+    "profile_last_refreshed_date": {
+      "from": [
+        "updated_at"
+      ],
+      "ref": "schema_correction.py:51"
+    },
+    "profile_created_at": {
+      "from": [
+        "created_at"
+      ],
+      "ref": "schema_correction.py:52"
+    },
+    "fullName": {
+      "from": [
+        "profile_name"
+      ],
+      "ref": "preprocessing.py:174 clean_name"
+    },
+    "title": {
+      "from": [
+        "details.bio",
+        "primary_specialty"
+      ],
+      "ref": "preprocessing.py:179 occupation from the bio, else the specialty"
+    },
+    "headline": {
+      "from": [
+        "primary_specialty"
+      ],
+      "ref": "preprocessing.py:175 specialty; schema_correction.py:55 headline <- specialty"
+    },
+    "clinician_type": {
+      "from": [
+        "profile_type",
+        "primary_specialty"
+      ],
+      "ref": "preprocessing.py:176-178 healthgrades_clinician_type"
+    },
+    "summary": {
+      "from": [
+        "details.bio"
+      ],
+      "ref": "preprocessing.py:180"
+    },
+    "location": {
+      "from": [
+        "details.office_locations"
+      ],
+      "alternatives": [
+        [
+          "details.office_locations.practice_address_city",
+          "details.office_locations.practice_address_state"
+        ]
+      ],
+      "ref": "preprocessing.py:52-60,181 first office: City, ST, USA"
+    },
+    "education": {
+      "from": [
+        "details.education"
+      ],
+      "ref": "preprocessing.py:63-93 the text is parsed into school / degree / year"
+    },
+    "skills": {
+      "from": [
+        "details.procedures_list"
+      ],
+      "alternatives": [
+        [
+          "details.procedures_list.procedure"
+        ]
+      ],
+      "ref": "preprocessing.py:185-195 distinct procedures"
+    },
+    "logo_url": {
+      "from": [
+        "image_url"
+      ],
+      "ref": "preprocessing.py:203-209; schema_correction.py:61"
+    },
+    "mvp_company_name": {
+      "from": [
+        "details.affiliated_hospitals"
+      ],
+      "alternatives": [
+        [
+          "details.affiliated_hospitals.hospital_name"
+        ]
+      ],
+      "ref": "preprocessing.py:163-169 first non-blank hospital_name"
+    },
+    "languages": {
+      "from": [
+        "details.language_spoken"
+      ],
+      "fields": {
+        "languageName": [
+          "details.language_spoken",
+          "language_spoken"
+        ]
+      },
+      "ref": "preprocessing.py:103-107 split on bullets; schema_correction.py:72-81"
+    },
+    "currentPositions": {
+      "from": [
+        "details.affiliated_hospitals",
+        "details.bio",
+        "primary_specialty",
+        "details.office_locations"
+      ],
+      "fields": {
+        "companyName": [
+          "hospital_name"
+        ],
+        "title": [
+          "primary_specialty",
+          "details.bio"
+        ],
+        "raw_title": [
+          "primary_specialty",
+          "details.bio"
+        ],
+        "location": [
+          "practice_address_city",
+          "practice_address_state"
+        ]
+      },
+      "ref": "schema_correction.py:12-31,93-96 one position from company_name, title, location"
+    }
+  },
+  "not_mapped_by_hand": [
+    "details.office_locations.practice_address_street",
+    "details.office_locations.practice_address_postal_code",
+    "details.office_locations.practice_address_phone_number"
+  ]
+}

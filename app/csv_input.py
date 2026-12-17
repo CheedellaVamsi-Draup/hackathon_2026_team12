@@ -2,11 +2,16 @@
 
 import csv
 import io
+import sys
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from app.schemas import MAX_SAMPLE_ROWS, MapRequest, SourceColumn
+
+
+# Real records can hold large JSON cells (job history, publications): lift csv's 128 KB limit.
+csv.field_size_limit(sys.maxsize)
 
 
 def parse_cell(value: Optional[str]) -> Any:

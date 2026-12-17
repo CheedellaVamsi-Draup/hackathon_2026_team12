@@ -1,0 +1,35 @@
+{
+ "vendor": "doximity",
+ "schema_from": "The raw Doximity harvest record (Mongo executives.doximity_v1) as DoximityETLLayer reads it (doximity/preprocessing/doximity_preprocessing.py, constants.py); described by s3a://etl-datahouse/schema_metastore/doximity/executives_doximity_v1.json",
+ "columns": [
+  {"name": "person_link", "type": "string"},
+  {"name": "updated_at", "type": "timestamp"},
+  {"name": "professional_details", "type": "struct", "fields": [
+   "first_name", "middle_name", "last_name", "user_job_title", "image_url", "city", "state", "country",
+   "summary", "fax", "office_address", "skills_and_expertise", "specialty", "specialty_url", "sub_speciality",
+   "insurance_accepted", "user_credentials", "user_credentials_additional", "main_language", "other",
+   "authored_content", "clinical_trials", "grant_support",
+   "abstract_posters", "abstract_posters.date", "abstract_posters.details",
+   "awards_honors_recognition", "awards_honors_recognition.image_url", "awards_honors_recognition.award",
+   "awards_honors_recognition.organization", "awards_honors_recognition.year",
+   "books", "books.book_name", "books.chapter_name", "books.page_no", "books.authors", "books.editors", "books.edition",
+   "certifications_and_licensure", "certifications_and_licensure.certification", "certifications_and_licensure.image_url",
+   "certifications_and_licensure.details",
+   "committees", "committees.name", "committees.date",
+   "education_and_training", "education_and_training.image_url", "education_and_training.organization",
+   "education_and_training.other_details", "education_and_training.start_year", "education_and_training.end_year",
+   "external_links", "external_links.title", "external_links.links", "external_links.title_link",
+   "hospital_affiliations", "hospital_affiliations.title", "hospital_affiliations.title_link", "hospital_affiliations.city",
+   "hospital_affiliations.state", "hospital_affiliations.country", "hospital_affiliations.logo_link",
+   "journal_articles", "journal_articles.title", "journal_articles.link", "journal_articles.date_posted",
+   "lectures", "lectures.title", "lectures.date",
+   "other_languages", "other_languages.language",
+   "press_mentions", "press_mentions.title", "press_mentions.value",
+   "professional_memberships", "professional_memberships.link", "professional_memberships.organization",
+   "professional_memberships.title",
+   "publications_and_presentations", "publications_and_presentations.authors", "publications_and_presentations.citations",
+   "publications_and_presentations.date", "publications_and_presentations.journal_name",
+   "publications_and_presentations.publication_url", "publications_and_presentations.title"
+  ]}
+ ]
+}

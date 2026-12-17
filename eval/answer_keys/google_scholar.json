@@ -1,0 +1,27 @@
+{
+  "vendor": "google_scholar",
+  "input": "The raw Google Scholar author record (Mongo executives.google_scholar) with its papers, names and types only",
+  "hand_mapping": [
+    "etl-framework/etl_framework/etl_sources/google_scholar/transformation/preprocessing.py (GoogleScholarPreProcessing)",
+    "etl-framework/etl_framework/etl_sources/google_scholar/constants.py (google_scholar_dict)",
+    "etl-framework/etl_framework/etl_sources/google_scholar/transformation/custom_function.py"
+  ],
+  "columns": {
+    "fullName": {"from": ["google_author_name"], "ref": "preprocessing.py:103 rename; constants.py:17"},
+    "title": {"from": ["designation"], "ref": "constants.py:18"},
+    "mvp_company_name": {"from": ["organization"], "ref": "constants.py:19-22; custom_function.py:171-178"},
+    "google_scholar_organization_link": {"from": ["organization_link"], "ref": "constants.py:23"},
+    "google_scholar_link": {"from": ["google_scholar_link"], "ref": "constants.py:24"},
+    "skills": {"from": ["author_areas"], "alternatives": [["author_areas.field"]], "ref": "custom_function.py:6-21 author_areas[].field"},
+    "googlescholar_information": {"from": ["citations", "citation_year_distribution", "email_pattern"], "ref": "custom_function.py:24-52"},
+    "currentPositions": {"from": ["designation", "organization"],
+                         "fields": {"title": ["designation"], "raw_title": ["designation"], "companyName": ["organization"]},
+                         "ref": "custom_function.py:55-67 one position"},
+    "publications": {"from": ["papers"],
+                     "fields": {"url": ["detail_url"], "title": ["title"], "summary": ["details.description"]},
+                     "ref": "custom_function.py:70-168; the other fields come from labelled details.detailed_info entries"},
+    "profile_last_refreshed_date": {"from": ["updated_at"], "ref": "preprocessing.py:107; constants.py:41"},
+    "profile_created_at": {"from": ["created_at"], "ref": "preprocessing.py:106; constants.py:42"}
+  },
+  "not_mapped_by_hand": ["_id"]
+}

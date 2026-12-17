@@ -10,10 +10,11 @@ user message. Structured outputs constrain the reply to a JSON schema, and `dpd_
 enum of the catalog's columns, so Claude cannot invent a DPD column.
 """
 
+import copy
 import json
 import os
 from functools import lru_cache
-from typing import List
+from typing import Any, List, Optional, Set
 
 import anthropic
 import boto3
@@ -96,7 +97,8 @@ may fill directly, with what each holds and the source field names earlier sourc
 it (`seen_as`, examples only). Columns the pipeline derives later are excluded and must not
 be proposed.
 
-You will receive the new source's columns and up to 20 sample records. Decide, for every
+You will receive the new source's columns (names, and sometimes types and the fields inside
+list or object columns) and usually up to 20 sample records. Decide, for every
 DPD column the source can fill, which source field(s) fill it and how.
 
 Rules
@@ -127,11 +129,23 @@ Rules
 """
 
 
-def system_prompt() -> str:
+def _without_names(columns: dict, names: Set[str]) -> dict:
+    """The catalog with these source names removed from every `seen_as` list (top level and
+    struct fields). The evaluation uses it to hide a vendor's own field names."""
+    out = copy.deepcopy(columns)
+    for spec in out.values():
+        if spec.get("seen_as"):
+            spec["seen_as"] = [n for n in spec["seen_as"] if n not in names]
+        for field in (spec.get("fields") or {}).values():
+            if isinstance(field, dict) and field.get("seen_as"):
+                field["seen_as"] = [n for n in field["seen_as"] if n not in names]
+    return out
+
+
+def system_prompt(exclude_seen_as: Optional[Set[str]] = None) -> str:
     catalog = load_catalog()
-    catalog_text = yaml.safe_dump(
-        {"columns": catalog["columns"]}, sort_keys=False, allow_unicode=True
-    )
+    columns = _without_names(catalog["columns"], exclude_seen_as) if exclude_seen_as else catalog["columns"]
+    catalog_text = yaml.safe_dump({"columns": columns}, sort_keys=False, allow_unicode=True)
     excluded = ", ".join(catalog.get("derived_columns_excluded", []))
     return (
         f"{INSTRUCTIONS}\n"
@@ -140,13 +154,38 @@ def system_prompt() -> str:
     )
 
 
+# Sample values are shortened in the prompt only (validation still sees the full rows): real
+# records can carry hundreds of list items (activity, similar profiles) and long texts.
+PROMPT_LIST_ITEMS = 3
+PROMPT_TEXT_CHARS = 300
+
+
+def _compact(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _compact(v) for k, v in value.items()}
+    if isinstance(value, list):
+        kept = [_compact(v) for v in value[:PROMPT_LIST_ITEMS]]
+        if len(value) > PROMPT_LIST_ITEMS:
+            kept.append(f"... {len(value) - PROMPT_LIST_ITEMS} more items")
+        return kept
+    if isinstance(value, str) and len(value) > PROMPT_TEXT_CHARS:
+        return value[:PROMPT_TEXT_CHARS] + "..."
+    return value
+
+
 def user_message(request: MapRequest) -> str:
     columns = [c.model_dump(exclude_none=True) for c in request.columns]
+    rows = [_compact(r) for r in request.sample_rows]
+    if rows:
+        samples = (f"<sample_rows count=\"{len(rows)}\">\n"
+                   f"{json.dumps(rows, indent=1, default=str, ensure_ascii=False)}\n</sample_rows>\n\n")
+    else:
+        samples = ("No sample rows were sent: map from the column names, types and nested fields "
+                   "alone, and lower your confidence where a name is ambiguous.\n\n")
     return (
         f"Source name: {request.source_name}\n\n"
         f"<source_columns>\n{json.dumps(columns, indent=2, default=str)}\n</source_columns>\n\n"
-        f"<sample_rows count=\"{len(request.sample_rows)}\">\n"
-        f"{json.dumps(request.sample_rows, indent=2, default=str)}\n</sample_rows>\n\n"
+        f"{samples}"
         "Propose the mapping."
     )
 
@@ -174,8 +213,9 @@ def make_client() -> anthropic.AnthropicAWS:
     )
 
 
-def call_claude(request: MapRequest, client=None) -> dict:
-    """One Messages API call; returns the parsed JSON reply."""
+def call_claude(request: MapRequest, client=None, exclude_seen_as: Optional[Set[str]] = None) -> dict:
+    """One Messages API call; returns the parsed JSON reply. `exclude_seen_as`: source names
+    to hide from the catalog's examples (the evaluation's leave-one-out)."""
     client = client or make_client()
     response = client.beta.messages.create(
         model=MODEL,
@@ -185,7 +225,7 @@ def call_claude(request: MapRequest, client=None) -> dict:
         },
         system=[{
             "type": "text",
-            "text": system_prompt(),
+            "text": system_prompt(exclude_seen_as),
             "cache_control": {"type": "ephemeral"},  # the catalog is the same on every call
         }],
         messages=[{"role": "user", "content": user_message(request)}],

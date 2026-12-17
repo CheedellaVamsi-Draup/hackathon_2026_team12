@@ -1,0 +1,138 @@
+{
+ "vendor": "cms",
+ "schema_from": "parquet schema of etl-datahouse/prod/profiles/cms/doctors_clinicians/delta (release 2026_09_10)",
+ "columns": [
+  {
+   "name": "npi",
+   "type": "string"
+  },
+  {
+   "name": "ind_pac_id",
+   "type": "string"
+  },
+  {
+   "name": "ind_enrl_id",
+   "type": "string"
+  },
+  {
+   "name": "provider_last_name",
+   "type": "string"
+  },
+  {
+   "name": "provider_first_name",
+   "type": "string"
+  },
+  {
+   "name": "provider_middle_name",
+   "type": "string"
+  },
+  {
+   "name": "suff",
+   "type": "string"
+  },
+  {
+   "name": "gndr",
+   "type": "string"
+  },
+  {
+   "name": "cred",
+   "type": "string"
+  },
+  {
+   "name": "med_sch",
+   "type": "string"
+  },
+  {
+   "name": "grd_yr",
+   "type": "string"
+  },
+  {
+   "name": "pri_spec",
+   "type": "string"
+  },
+  {
+   "name": "sec_spec_1",
+   "type": "string"
+  },
+  {
+   "name": "sec_spec_2",
+   "type": "string"
+  },
+  {
+   "name": "sec_spec_3",
+   "type": "string"
+  },
+  {
+   "name": "sec_spec_4",
+   "type": "string"
+  },
+  {
+   "name": "sec_spec_all",
+   "type": "string"
+  },
+  {
+   "name": "telehlth",
+   "type": "string"
+  },
+  {
+   "name": "facility_name",
+   "type": "string"
+  },
+  {
+   "name": "org_pac_id",
+   "type": "string"
+  },
+  {
+   "name": "num_org_mem",
+   "type": "string"
+  },
+  {
+   "name": "adr_ln_1",
+   "type": "string"
+  },
+  {
+   "name": "adr_ln_2",
+   "type": "string"
+  },
+  {
+   "name": "ln_2_sprs",
+   "type": "string"
+  },
+  {
+   "name": "citytown",
+   "type": "string"
+  },
+  {
+   "name": "state",
+   "type": "string"
+  },
+  {
+   "name": "zip_code",
+   "type": "string"
+  },
+  {
+   "name": "telephone_number",
+   "type": "string"
+  },
+  {
+   "name": "ind_assgn",
+   "type": "string"
+  },
+  {
+   "name": "grp_assgn",
+   "type": "string"
+  },
+  {
+   "name": "adrs_id",
+   "type": "string"
+  },
+  {
+   "name": "source_released",
+   "type": "date"
+  },
+  {
+   "name": "source_modified",
+   "type": "date"
+  }
+ ]
+}

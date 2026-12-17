@@ -1,0 +1,37 @@
+{
+ "vendor": "crunchbase",
+ "schema_from": "The merged Crunchbase people record (Mongo crunchbase_daily_sample.executive_merged_collection), as built by crunchbase/transformation/merge_collection_data.py and read by crunchbase_pce/transformations/crunchbase_pce.py",
+ "columns": [
+  {"name": "_id", "type": "string"},
+  {"name": "uuid", "type": "string"},
+  {"name": "name", "type": "string"},
+  {"name": "permalink", "type": "string"},
+  {"name": "cb_url", "type": "string"},
+  {"name": "loaded_at", "type": "timestamp"},
+  {"name": "updated_at", "type": "timestamp"},
+  {"name": "person_overview", "type": "struct", "fields": [
+   "uuid", "permalink", "cb_url", "rank", "name", "first_name", "last_name", "gender", "type", "description",
+   "city", "region", "state_code", "country_code", "featured_job_organization_uuid", "featured_job_organization_name",
+   "featured_job_title", "linkedin_url", "facebook_url", "twitter_url", "logo_url", "updated_at"]},
+  {"name": "person_jobs", "type": "list<struct>", "fields": [
+   "uuid", "name", "type", "permalink", "job_type", "title", "org_name", "org_uuid", "person_name", "person_uuid",
+   "is_current", "started_on", "ended_on"]},
+  {"name": "Degrees", "type": "list<struct>", "fields": [
+   "uuid", "name", "type", "degree_type", "subject", "institution_name", "institution_uuid", "person_name", "person_uuid",
+   "is_completed", "completed_on"]},
+  {"name": "investments", "type": "list<struct>", "fields": [
+   "investment_uuid", "is_lead_investor", "investee_name", "investee_logo", "investee_uuid", "investee_permalink",
+   "funding_round_name", "funding_round_permalink", "funding_round_announced_on", "funding_round_funding_type",
+   "funding_round_funding_series", "funding_round_raised_amount_usd", "funding_round_post_money_valuation_usd",
+   "funding_round_msa", "investor_uuid"]},
+  {"name": "investment_partners", "type": "list<struct>", "fields": [
+   "cb_url", "name", "type", "permalink", "partner_name", "partner_uuid", "investor_name", "investor_uuid",
+   "investment_uuid", "is_lead_investor", "investee_name", "investee_logo", "funding_round_name",
+   "funding_round_announced_on", "funding_round_funding_type", "funding_round_funding_series",
+   "funding_round_raised_amount_usd", "funding_round_post_money_valuation_usd", "funding_round_msa"]},
+  {"name": "Events", "type": "list<struct>", "fields": [
+   "uuid", "name", "type", "permalink", "cb_url", "appearance_type", "short_description", "participant_name",
+   "participant_type", "event_uuid", "event_name", "event_type", "event_started_on", "event_ended_on",
+   "event_venue_name", "event_city", "event_region", "event_country_code", "event_rank"]}
+ ]
+}
