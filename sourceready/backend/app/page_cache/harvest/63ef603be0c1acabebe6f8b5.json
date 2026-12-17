@@ -1,0 +1,105 @@
+{
+ "about": "https://www.gibsondunn.com/people/",
+ "saved_at": "2026-12-17 22:48",
+ "value": {
+  "url": "https://www.gibsondunn.com/people/",
+  "kind": "page",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The pages are open, and names and other key fields are in them.",
+  "who": "Lawyers at Gibson Dunn law firm worldwide",
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": "Mahmoud Abdel-Baky"
+   },
+   {
+    "label": "Current job title",
+    "example": "Partner"
+   },
+   {
+    "label": "Current company",
+    "example": "Gibson, Dunn & Crutcher LLP"
+   },
+   {
+    "label": "Location",
+    "example": "Riyadh"
+   },
+   {
+    "label": "Education",
+    "example": "University of Houston - 2008 Master of Laws (LL.M.)"
+   },
+   {
+    "label": "Specialty",
+    "example": "Finance"
+   },
+   {
+    "label": "Licence or certificate",
+    "example": "New York Bar"
+   }
+  ],
+  "route": {
+   "title": "Harvest the pages",
+   "owner": "Harvester team",
+   "steps": [
+    "Start from https://www.gibsondunn.com/people/",
+    "Open each person's page.",
+    "Take name, current job title, current company, location, education, specialty."
+   ],
+   "link": null
+  },
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [
+   {
+    "label": "People",
+    "value": "About 2,374"
+   },
+   {
+    "label": "Time per page",
+    "value": "1.0 sec"
+   },
+   {
+    "label": "Effort",
+    "value": "About 41 min"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "warn",
+    "detail": "None found on this page."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "3 of 3 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "pass",
+    "detail": "Found: Name, Current job title, Current company, Location."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T17:18:46.357706Z",
+  "saved_at": null
+ }
+}
