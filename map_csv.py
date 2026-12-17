@@ -32,7 +32,7 @@ def main() -> int:
     request = request_from_csv(args.csv, args.source_name, min(args.rows, MAX_SAMPLE_ROWS))
     print(f"{request.source_name}: {len(request.columns)} columns, {len(request.sample_rows)} sample rows")
     try:
-        result = map_source(request, call_claude)
+        result = map_source(request, call_claude, Path(args.csv).read_text(encoding="utf-8-sig"))
     except MappingError as e:
         print(f"Mapping failed: {e}", file=sys.stderr)
         return 1
@@ -41,11 +41,14 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result.model_dump(), indent=2))
 
-    print(f"\nModel: {result.model}\n")
+    print(f"\nModel: {result.model}   method: {result.method}")
+    if result.method_note:
+        print(f"  {result.method_note}")
+    print()
     print(f"{'DPD column':<26} {'source field(s)':<28} {'transform':<16} conf")
     print("-" * 78)
     for m in result.mappings:
-        flag = "  <- review" if m.dpd_column in result.needs_review else ""
+        flag = ("  [rules]" if m.method == "rules" else "") + ("  <- review" if m.dpd_column in result.needs_review else "")
         print(f"{m.dpd_column:<26} {', '.join(m.source_fields):<28} {m.transform:<16} "
               f"{m.confidence:.2f}{flag}")
         for s in m.sub_fields:
@@ -55,6 +58,11 @@ def main() -> int:
         print("Dropped (invalid) proposals:")
         for d in result.dropped:
             print(f"  {d}")
+    if result.data_checks:
+        dc = result.data_checks
+        print(f"\nFile checks ({dc.rows_checked} rows): key={dc.unique_key or '-'}  missing core={dc.missing_core or '-'}")
+        for w in dc.warnings:
+            print(f"  {w}")
     print(f"\nFull response: {out}")
     return 0
 

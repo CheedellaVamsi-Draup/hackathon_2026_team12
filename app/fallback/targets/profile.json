@@ -1,0 +1,317 @@
+{
+  "source_type": "profile",
+  "targets": [
+    {
+      "id": "fullName",
+      "label": "Name",
+      "core": true,
+      "names": "(^|_)(full_?name|name|owner_name|first_?name|last_?name|given_?names?|surname|family_?name|middle_?name|suff(ix)?)$",
+      "not_names": "business|company|org|facility|school|licen|county|city|file|user|dba",
+      "values": [
+        "person_name"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "zip",
+        "phone",
+        "email",
+        "url"
+      ],
+      "parts": true
+    },
+    {
+      "id": "title",
+      "label": "Current job title",
+      "core": true,
+      "names": "(^|_)(job_?title|title|designation|position|occupation|role)$",
+      "values": [
+        "text"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "zip",
+        "phone",
+        "email",
+        "url"
+      ],
+      "fallback_from": [
+        "primary_specialties",
+        "certification.name"
+      ]
+    },
+    {
+      "id": "currentPositions.companyName",
+      "label": "Current company",
+      "core": true,
+      "names": "company|employer|organi[sz]ation|business_name|facility_name|practice_name|(^|_)(firm|hospital|dba)($|_name)",
+      "not_names": "address|phone|zip|county|city|code|state|(^|_)id$|pac_id",
+      "values": [
+        "org_name",
+        "text"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "zip",
+        "phone",
+        "email",
+        "url"
+      ]
+    },
+    {
+      "id": "location",
+      "label": "Location",
+      "core": true,
+      "names": "county|city|(^|_)state$|country|msa|metro|province|locality|(^|_)location$",
+      "not_names": "mailing|home|status|code|same|birth|box|(^|_)(hq|headquarters?|head_office)(_|$)",
+      "values": [
+        "text"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone",
+        "email",
+        "url"
+      ],
+      "parts": true,
+      "same_group_as": "currentPositions.companyName"
+    },
+    {
+      "id": "zip",
+      "label": "ZIP code",
+      "names": "zip|postal",
+      "not_names": "mailing|home|city|same",
+      "values": [
+        "zip"
+      ],
+      "bad_values": [
+        "date",
+        "email",
+        "url"
+      ],
+      "how": "Keep the first 5 digits. Use it for location only when county or city is empty."
+    },
+    {
+      "id": "certification.licenseNumber",
+      "label": "Licence number",
+      "names": "licen[cs]e_?(no|num|number|id)$|registration_?(no|num|number)$",
+      "values": [
+        "number",
+        "code"
+      ],
+      "bad_values": [
+        "date",
+        "email",
+        "url",
+        "person_name"
+      ],
+      "how": "Copy as text, so leading zeros are kept."
+    },
+    {
+      "id": "certification.name",
+      "label": "Licence or certification",
+      "names": "licen[cs]e_?(type|name|class|category)$|certification(_name)?$|credentials?$|(^|_)cred$",
+      "values": [
+        "text",
+        "code"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone",
+        "email",
+        "url"
+      ],
+      "how": "Copy the text, then match it to our certification list."
+    },
+    {
+      "id": "certification.i18nEndDate",
+      "label": "Licence expiry date",
+      "names": "expir",
+      "values": [
+        "date"
+      ],
+      "bad_values": [
+        "text",
+        "person_name",
+        "phone",
+        "email",
+        "url"
+      ],
+      "how": "Read as a date and store year and month. Also use it to load active licences only."
+    },
+    {
+      "id": "certification.i18nStartDate",
+      "label": "Licence issue date",
+      "names": "issued?_?(date|on)?$|original_?(issue_?)?date|effective",
+      "values": [
+        "date"
+      ],
+      "bad_values": [
+        "text",
+        "person_name",
+        "phone",
+        "email",
+        "url"
+      ],
+      "how": "Read as a date and store year and month."
+    },
+    {
+      "id": "primary_specialties",
+      "label": "Specialty",
+      "names": "specialt|(^|_)pri_spec$",
+      "not_names": "sec_|secondary|all",
+      "values": [
+        "text"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone",
+        "email",
+        "url"
+      ],
+      "how": "Match to our specialty list."
+    },
+    {
+      "id": "npi",
+      "label": "NPI",
+      "names": "(^|_)npi(_number)?$",
+      "values": [
+        "number"
+      ],
+      "bad_values": [
+        "text",
+        "person_name",
+        "date"
+      ],
+      "how": "Copy as text. Strong key for matching US clinicians."
+    },
+    {
+      "id": "publicLink",
+      "label": "LinkedIn URL",
+      "names": "linkedin",
+      "values": [
+        "url"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone"
+      ],
+      "how": "Clean the link. Strongest key for matching people we already have."
+    },
+    {
+      "id": "education.schoolName",
+      "label": "School",
+      "names": "school|university|college|(^|_)med_sch",
+      "not_names": "address|code|type",
+      "values": [
+        "org_name",
+        "text"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone",
+        "email",
+        "url"
+      ],
+      "how": "Match to our list of schools."
+    },
+    {
+      "id": "education.degree_name",
+      "label": "Degree",
+      "names": "degree|qualification|(^|_)major$",
+      "values": [
+        "text",
+        "code"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone",
+        "url"
+      ],
+      "how": "Clean the text."
+    },
+    {
+      "id": "education.endDateYear",
+      "label": "Graduation year",
+      "names": "grad(uation)?_?(yr|year|date)|grd_yr",
+      "values": [
+        "number",
+        "date"
+      ],
+      "bad_values": [
+        "text",
+        "phone",
+        "url"
+      ],
+      "how": "Read as a year."
+    },
+    {
+      "id": "skills",
+      "label": "Skills",
+      "names": "skill|expertise|competenc",
+      "values": [
+        "text"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "phone",
+        "url"
+      ],
+      "how": "Split into a list, then match to our skill library."
+    },
+    {
+      "id": "gender",
+      "label": "Gender",
+      "names": "gender|(^|_)(sex|gndr)$",
+      "values": [
+        "text",
+        "code"
+      ],
+      "bad_values": [
+        "date",
+        "number",
+        "url"
+      ],
+      "how": "Turn codes such as M and F into our values."
+    }
+  ],
+  "skip": [
+    {
+      "names": "same_(address|or)|or_not$|mentions",
+      "why": "Helper column, not information about the person."
+    },
+    {
+      "names": "phone|mobile|(^|_)tel(_|$)|fax|e_?mail",
+      "why": "Contact details are not loaded from sources."
+    },
+    {
+      "names": "mailing|street|address|(^|_)ad(d)?r(_|$)|suite",
+      "why": "Street and mailing addresses are not shown on profiles."
+    },
+    {
+      "names": "flag|indicator|(^|_)(ind|status)$",
+      "why": "Admin flag, not profile information."
+    },
+    {
+      "names": "sub_?type",
+      "why": "Internal sub-code of another column."
+    },
+    {
+      "names": "code$|(^|_)(pac|enrl)_id$",
+      "why": "Internal code."
+    },
+    {
+      "names": "created|updated|modified|timestamp",
+      "why": "Record-keeping date."
+    }
+  ]
+}

@@ -107,13 +107,21 @@ formats the output and changes nothing in the request or response.
 ```ts
 type MapResponse = {
   source_name: string;
-  model: string;                        // "claude-sonnet-5-5"
+  model: string;                        // "claude-sonnet-5-5", or "fallback-rules"
+  method: "ai" | "ai+rules" | "rules"; // see "Fallback rules" below; show it on screen
+  method_note: string;                  // why the rules were used, when they were
   mappings: ColumnMapping[];            // one per DPD column the source fills
   unmapped_source_fields: { source_field: string; reason: string }[];
   unfilled_dpd_columns: string[];       // DPD columns nothing in the source fills
   needs_review: string[];               // dpd_column values a person should check (confidence < 0.7)
   dropped: string[];                    // invalid proposals the API removed, with why
   mapper_dict: string;                  // Python draft for etl-framework (show in a code block)
+  data_checks: {                        // checks on the whole file (up to 50,000 rows), every method
+    rows_checked: number;
+    warnings: string[];                 // e.g. "5% of the names look like businesses..."
+    missing_core: string[];             // of Name, Current job title, Current company, Location
+    unique_key: string[];               // column(s) unique in every row: candidate key
+  } | null;
 };
 
 type ColumnMapping = {
@@ -125,6 +133,7 @@ type ColumnMapping = {
   notes: string;                        // how to transform, e.g. "split on ', '"
   confidence: number;                   // 0 to 1
   reason: string;                       // one sentence on why
+  method: "ai" | "rules";               // who proposed this row: tag "rules" rows in the table
 };
 ```
 
@@ -220,6 +229,28 @@ Only columns a source fills **directly** are targets. Columns the pipeline deriv
 (location/company/skill synon, job role, model outputs, `executive_category`, `profile_id`,
 `source_info`, ...) are listed under `derived_columns_excluded` and are never proposed.
 
+### Fallback rules
+
+`app/fallback/` holds rules that map columns with no AI, from each column's name and the kind
+of values in it (from `fallback-rules/`, with their targets renamed to DPD column names). They
+run on every request, on the whole uploaded CSV, and are used in two cases:
+
+| Case | What happens | `method` |
+|---|---|---|
+| Claude can't be used: AWS credentials missing or expired, API error, unusable reply | The rules map every column | `rules` |
+| Claude maps a DPD column with confidence below 0.7, and the rules map the same DPD column with a higher confidence | The rules' mapping replaces Claude's for that column, and the row's `method` is `rules` | `ai+rules` |
+| Otherwise | Claude's mappings are kept | `ai` |
+
+Bad input (empty file, no header) still returns 422 and never reaches either.
+
+The rules also produce `data_checks` in every case: rows with too many or too few values, names
+that look like businesses, a candidate unique key, and missing core columns.
+
+The rules' limits: they know 17 targets (Claude knows all 50 DPD columns), read flat values only
+(a column of JSON lists such as job history is left to Claude or a person), and read column
+names in English. Their targets, name patterns and skip list are in
+`app/fallback/targets/profile.json`; `LOW_SCORE` in `app/mapper.py` sets the 0.7 threshold.
+
 The model, SSM parameter and workspace are constants at the top of `app/llm_mapper.py`.
 
 ```
@@ -228,7 +259,8 @@ config/dpd_columns.yaml   DPD target columns: type, meaning, struct fields, name
 app/main.py               FastAPI: /map/csv, /map, /dpd-columns, /health (+ CORS)
 app/llm_mapper.py         the single Claude call (key from SSM, prompt, JSON schema)
 app/csv_input.py          reads a CSV into a request
-app/mapper.py             checks the proposal, lists unmapped / unfilled, drafts mapper_dict
+app/mapper.py             checks the proposal, merges in the fallback rules, lists unmapped / unfilled
+app/fallback/             the fallback rules (engine, profiler, targets) and the converter to our format
 app/schemas.py            request / response models
 app/catalog.py            loads the YAML
 app/__init__.py           loads .env

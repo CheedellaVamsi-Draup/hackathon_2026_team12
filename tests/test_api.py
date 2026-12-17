@@ -78,7 +78,13 @@ def test_map_keeps_valid_and_drops_invalid(client):
     assert any("no_such_column" in d for d in body["dropped"])
     assert any("not_a_dpd_column" in d for d in body["dropped"])
 
-    assert body["needs_review"] == ["gender"]
+    # Claude scored gender 0.6; the rules map it with 0.95, so their mapping replaces it
+    assert mapped["gender"]["method"] == "rules" and mapped["gender"]["confidence"] == 0.95
+    assert body["method"] == "ai+rules" and "gender" in body["method_note"]
+    assert mapped["fullName"]["method"] == "ai"          # high-score Claude mappings are kept
+    assert body["needs_review"] == []
+    assert body["data_checks"]["rows_checked"] == 20
+    assert body["data_checks"]["missing_core"] == ["Location"]   # positions cover title + company
     assert "summary" in body["unfilled_dpd_columns"]
     assert "fullName" not in body["unfilled_dpd_columns"]
 
@@ -87,6 +93,69 @@ def test_map_keeps_valid_and_drops_invalid(client):
 
     assert '"fullName": "full_name",' in body["mapper_dict"]
     assert "# TODO skills: split_string" in body["mapper_dict"]
+
+
+def test_rules_take_over_when_claude_fails():
+    def broken_llm(request):
+        raise RuntimeError("ExpiredToken: the security token included in the request is expired")
+
+    app.dependency_overrides[get_llm] = lambda: broken_llm
+    try:
+        with open(CSV_PATH, "rb") as f:
+            resp = TestClient(app).post("/map/csv", files={"file": ("acme_people.csv", f, "text/csv")})
+    finally:
+        app.dependency_overrides.clear()
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["method"] == "rules" and body["model"] == "fallback-rules"
+    assert "ExpiredToken" in body["method_note"]
+    mapped = {m["dpd_column"]: m for m in body["mappings"]}
+    assert {"fullName", "publicLink", "location", "gender", "skills"} <= set(mapped)
+    assert all(m["method"] == "rules" for m in body["mappings"])
+    assert mapped["publicLink"]["source_fields"] == ["linkedin_profile"]
+    # JSON-list columns are left alone: flat rules cannot map nested fields
+    assert "education" not in mapped and "currentPositions" not in mapped
+    unmapped = {u["source_field"]: u["reason"] for u in body["unmapped_source_fields"]}
+    assert "nested JSON" in unmapped["schools"]
+
+
+def test_low_score_kept_when_rules_are_not_more_confident():
+    from app.mapper import merge_low_scores
+    from app.fallback.convert import RulesResult
+    from app.schemas import ColumnMapping, DataChecks
+
+    ai = [ColumnMapping(dpd_column="title", source_fields=["headline_text"], transform="direct",
+                        confidence=0.65, reason="")]
+    rules = RulesResult([ColumnMapping(dpd_column="title", source_fields=["role"], transform="direct",
+                                       confidence=0.6, reason="", method="rules")], {},
+                        DataChecks(rows_checked=1, warnings=[], missing_core=[], unique_key=[]))
+    merged, replaced = merge_low_scores(ai, rules)
+    assert replaced == [] and merged[0].method == "ai"
+
+
+def test_rule_targets_are_dpd_columns():
+    from app.catalog import struct_fields
+    from app.fallback.engine import load_targets
+
+    for t in load_targets("profile")["targets"]:
+        column, _, field = t["id"].partition(".")
+        if column == "zip":          # a location helper, reported as a note
+            continue
+        assert column in target_columns(), t["id"]
+        if field:
+            assert field in struct_fields(column), t["id"]
+
+
+def test_rules_on_their_own_sample_are_unchanged():
+    sample = Path(__file__).resolve().parent.parent / "fallback-rules" / "sample_invented_people.csv"
+    if not sample.exists():
+        pytest.skip("fallback-rules sample not present")
+    from app.fallback.engine import map_table
+    from app.fallback.profiler import read_table
+
+    result = map_table(read_table(sample.read_text()))
+    assert result["summary"] == {"map": 6, "skip": 17, "review": 0}
+    assert result["unique_key"] == ["LICENSE TYPE", "LICENSE NUMBER"]
 
 
 def test_request_limits(client):

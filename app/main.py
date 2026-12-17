@@ -47,9 +47,9 @@ def dpd_columns() -> dict:
     return load_catalog()
 
 
-def _run(request: MapRequest, llm: Callable) -> MapResponse:
+def _run(request: MapRequest, llm: Callable, csv_text: Optional[str] = None) -> MapResponse:
     try:
-        return map_source(request, llm)
+        return map_source(request, llm, csv_text)
     except MappingError as e:
         raise HTTPException(status_code=502, detail=str(e))
     except anthropic.AuthenticationError:
@@ -85,4 +85,4 @@ async def map_csv_endpoint(
         request = request_from_csv_text(text, name)
     except ValueError as e:
         raise HTTPException(status_code=422, detail=str(e))
-    return _run(request, llm)
+    return _run(request, llm, csv_text=text)

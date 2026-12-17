@@ -236,6 +236,8 @@ columns:
       authority: {type: string, description: Issuing body, seen_as: [issuer, authority]}
       licenseNumber: {type: string, description: Licence number, seen_as: [license_number]}
       url: {type: string, description: Verification URL}
+      i18nStartDate: {type: string, description: Issue date as text, seen_as: [date_from, date.start, issue_date]}
+      i18nEndDate: {type: string, description: Expiry date as text, seen_as: [date_to, date.end, expiration_date]}
   honors:
     type: array<struct>
     group: credentials

@@ -60,6 +60,9 @@ class ColumnMapping(BaseModel):
     notes: str = ""
     confidence: float
     reason: str
+    method: Literal["ai", "rules"] = Field(
+        "ai", description="Who proposed this mapping: Claude, or the fallback rules"
+    )
 
 
 class UnmappedField(BaseModel):
@@ -67,9 +70,22 @@ class UnmappedField(BaseModel):
     reason: str
 
 
+class DataChecks(BaseModel):
+    """Checks the fallback rules run on the whole file, whichever method mapped it."""
+    rows_checked: int
+    warnings: List[str]
+    missing_core: List[str] = Field(description="Core columns (name, title, company, location) nothing fills")
+    unique_key: List[str] = Field(description="Column(s) unique in every row checked; candidate key")
+
+
 class MapResponse(BaseModel):
     source_name: str
     model: str
+    method: Literal["ai", "ai+rules", "rules"] = Field(
+        "ai", description="ai: Claude only. ai+rules: the rules replaced or added some mappings. "
+                          "rules: Claude could not be used, the rules mapped everything"
+    )
+    method_note: str = Field("", description="Why the rules were used, when they were")
     mappings: List[ColumnMapping]
     unmapped_source_fields: List[UnmappedField]
     unfilled_dpd_columns: List[str]
@@ -78,3 +94,4 @@ class MapResponse(BaseModel):
         [], description="Proposals removed because they named an unknown DPD column or source field"
     )
     mapper_dict: str = Field("", description="Python mapper_dict draft for etl-framework's SchemaCorrector")
+    data_checks: Optional[DataChecks] = None
