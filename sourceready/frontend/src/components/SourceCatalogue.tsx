@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowRight, Building2, Check, ChevronDown, Database, ExternalLink, GraduationCap, IdCard, Layers,
+  ArrowRight, Ban, Building2, Check, CircleAlert, CircleCheck, CircleHelp, ChevronDown, Database, ExternalLink, GraduationCap, IdCard, Layers,
   MapPinned, Radar, Search, Star, TrendingUp, Wallet, type LucideIcon,
 } from 'lucide-react'
 import { createElement, useMemo, useState, type ReactNode } from 'react'
@@ -26,11 +26,67 @@ function SectionIcon({ section, size = 16 }: { section: string; size?: number })
   return createElement(iconFor(section), { size, className: 'shrink-0', 'aria-hidden': true })
 }
 
-const TONES: Record<CatalogueSource['tone'], { label: string; className: string; dot: string }> = {
-  green: { label: 'Green', className: 'border-success-100 bg-success-50 text-success-600', dot: 'bg-success-500' },
-  amber: { label: 'Amber', className: 'border-warning-100 bg-warning-50 text-warning-600', dot: 'bg-warning-500' },
-  red: { label: 'Red', className: 'border-error-100 bg-error-50 text-error-600', dot: 'bg-error-500' },
-  untested: { label: 'Not tested', className: 'border-line bg-neutral-50 text-neutral-600', dot: 'bg-neutral-400' },
+/**
+ * The harvest check in plain words. The research sheet says Green, Amber or Red; people see what it means:
+ * whether we tried to collect the data, and what happened.
+ */
+const TONES: Record<CatalogueSource['tone'], {
+  label: string
+  meaning: string
+  reason: string
+  icon: LucideIcon
+  className: string
+  soft: string
+  text: string
+}> = {
+  green: {
+    label: 'Ready to collect',
+    meaning: 'We tried it: the data downloads freely, as files or an API with no key.',
+    reason: 'What we found:',
+    icon: CircleCheck,
+    className: 'border-success-100 bg-success-50 text-success-600',
+    soft: 'bg-success-50/70',
+    text: 'text-success-600',
+  },
+  amber: {
+    label: 'Possible, with effort',
+    meaning: 'We reached the data, but it needs a free key or sign-up, a check of the terms, or extra work to pull out.',
+    reason: "What's in the way:",
+    icon: CircleAlert,
+    className: 'border-warning-100 bg-warning-50 text-warning-600',
+    soft: 'bg-warning-50/70',
+    text: 'text-warning-600',
+  },
+  red: {
+    label: 'Blocked for now',
+    meaning: 'We tried and were refused: the terms forbid automated collection, or the site turns us away.',
+    reason: "Why it's blocked:",
+    icon: Ban,
+    className: 'border-error-100 bg-error-50 text-error-600',
+    soft: 'bg-error-50/70',
+    text: 'text-error-600',
+  },
+  untested: {
+    label: 'Not tried yet',
+    meaning: 'Researched on paper only. Nobody has tried to collect it, so check it in the next step.',
+    reason: 'What we know:',
+    icon: CircleHelp,
+    className: 'border-line bg-neutral-50 text-neutral-600',
+    soft: 'bg-neutral-50',
+    text: 'text-neutral-500',
+  },
+}
+
+function ToneIcon({ tone, size = 14 }: { tone: CatalogueSource['tone']; size?: number }) {
+  return createElement(TONES[tone].icon, { size, className: 'shrink-0', 'aria-hidden': true })
+}
+
+/** The plain label, plus what the sheet adds after the colour ("Green, except Japan" → "Ready to collect (except Japan)"). */
+function verdictLabel(source: CatalogueSource): string {
+  const label = TONES[source.tone].label
+  if (source.tone === 'untested') return /not testable/i.test(source.verdict) ? "Couldn't be tried yet" : label
+  const rest = source.verdict.replace(/^(green|amber|red)\b[,\s]*/i, '').replace(/^for\s+/i, '').trim()
+  return rest ? `${label} (${rest})` : label
 }
 const TONE_ORDER: CatalogueSource['tone'][] = ['green', 'amber', 'red', 'untested']
 const PRIORITY_ORDER = ['Add first', 'Proposed', 'Not recommended']
@@ -88,15 +144,34 @@ export default function SourceCatalogue({ picked, onPick }: { picked: string; on
               </button>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 w-24 text-small font-semibold text-muted">Harvest check</span>
-            <button type="button" className={chip(tone === '')} aria-pressed={tone === ''} onClick={() => setTone('')}>Any</button>
-            {TONE_ORDER.map((t) => (
-              <button key={t} type="button" className={chip(tone === t)} aria-pressed={tone === t} onClick={() => setTone(tone === t ? '' : t)}>
-                <span className={`size-2 rounded-full ${TONES[t].dot}`} aria-hidden /> {TONES[t].label} <span className="text-muted">{count('tone', t)}</span>
-              </button>
-            ))}
-          </div>
+          <fieldset className="space-y-2">
+            <legend className="flex w-full flex-wrap items-baseline justify-between gap-x-3">
+              <span className="text-small font-semibold text-muted">Can we collect it? <span className="font-normal">The team tried each source; pick one to filter.</span></span>
+              {tone && <button type="button" className="text-small font-semibold text-action hover:underline" onClick={() => setTone('')}>Show all</button>}
+            </legend>
+            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              {TONE_ORDER.map((t) => {
+                const active = tone === t
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setTone(active ? '' : t)}
+                    className={`rounded-md border p-3 text-left transition ${
+                      active ? `${TONES[t].className} shadow-low ring-2 ring-current/20` : tone ? 'border-line bg-surface opacity-60 hover:opacity-100' : 'border-line bg-surface hover:border-primary-200 hover:shadow-low'
+                    }`}
+                  >
+                    <span className={`flex items-center gap-1.5 font-semibold ${TONES[t].text}`}>
+                      <ToneIcon tone={t} size={16} /> {TONES[t].label}
+                      <span className="ml-auto rounded-full bg-surface px-2 text-tiny font-semibold text-muted">{count('tone', t)}</span>
+                    </span>
+                    <span className="mt-1 block text-small text-body">{TONES[t].meaning}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
         </div>
       </Panel>
 
@@ -168,13 +243,19 @@ function SourceRow({ source, picked, onPick }: { source: CatalogueSource; picked
               ) : (
                 <Tag>{source.priority}</Tag>
               )}
-              <span className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-small font-medium ${tone.className}`}>
-                <span className={`size-1.5 rounded-full ${tone.dot}`} aria-hidden /> Harvest: {source.verdict || 'Not tested'}
+              <span title={tone.meaning} className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-small font-semibold ${tone.className}`}>
+                <ToneIcon tone={source.tone} size={13} /> {verdictLabel(source)}
               </span>
               {source.access && <Tag>Access: {source.access}</Tag>}
               <Tag>{source.primacy}</Tag>
             </div>
             <p className="text-body">{source.gives}</p>
+            {source.note && (
+              <p className={`flex gap-2 rounded-md px-3 py-2 text-small text-body ${tone.soft}`}>
+                <span className={`mt-0.5 ${tone.text}`}><ToneIcon tone={source.tone} size={14} /></span>
+                <span><b className="font-semibold text-ink">{tone.reason}</b> {source.note}</span>
+              </p>
+            )}
           </div>
           <button
             type="button"
@@ -193,7 +274,6 @@ function SourceRow({ source, picked, onPick }: { source: CatalogueSource; picked
             <Item label="Why add it">{source.why_add_it}</Item>
             <Item label="For the platform">{source.platform_benefit}</Item>
             <Item label="Who enters it">{source.who_enters_it}</Item>
-            {source.note && <Item label="Harvest note">{source.note}</Item>}
             <Item label="Where">
               {source.links.length ? (
                 <span className="flex flex-wrap gap-x-3 gap-y-1">
@@ -228,14 +308,15 @@ function ChosenBar({ source }: { source: CatalogueSource }) {
   return (
     <NextBar className="sticky bottom-4 z-10 animate-rise">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-500 to-secondary-500 text-surface"><SectionIcon section={source.section} /></span>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-48 flex-1">
         <p className="text-small text-muted">Chosen from {source.section}</p>
         <p className="truncate font-semibold text-ink-strong">{source.id} · {source.name}</p>
+        <p className={`flex items-center gap-1.5 text-small font-medium ${TONES[source.tone].text}`}><ToneIcon tone={source.tone} size={13} /> {verdictLabel(source)}</p>
         {!source.url && <p className="text-small text-warning-600">It names no single site, so add its link on the next step.</p>}
       </div>
       <button
         type="button"
-        className={PRIMARY}
+        className={`${PRIMARY} w-full sm:w-auto`}
         onClick={() => {
           start({ name: source.name, url: source.url || undefined })
           navigate(source.url ? `/harvest?url=${encodeURIComponent(source.url)}` : '/harvest')
