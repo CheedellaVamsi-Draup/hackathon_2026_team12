@@ -1,0 +1,13 @@
+# Credentials: keep out of git (the committed template is .env.example)
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local outputs
+out/
