@@ -312,7 +312,7 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
     else:
         report.set("Kept up to date", "not_checked", "The site gives no date.")
     if rule:
-        report.set("Our key fields", "not_checked", "Not read, because bots may not fetch this file. Add it once in column mapping.")
+        report.set("Our key fields", "not_checked", "Not read, because bots may not fetch this file. Upload a copy in column mapping to check them.")
         return report.done("easy", "One file holds the data, so no harvesting is needed. The site asks bots not to fetch it, "
                            "so a person must approve it first.", needs_approval=True, kind="file")
     if extension in ("csv", "tsv"):

@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleCheck, CircleX, Copy, Minus, Radar, TriangleAlert } from 'lucide-react'
+import { ArrowRight, CircleCheck, CircleX, Copy, Minus, Radar, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PRIMARY, SECONDARY } from '../components/buttons'
@@ -56,7 +56,7 @@ export default function DecisionPage() {
   if (!journey) {
     return (
       <div className="space-y-8">
-        <PageHeader step={4} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
+        <PageHeader step={4} title="Should we add this source?">The verdict from the earlier steps, and what to do next.</PageHeader>
         <StateMessage>Start by finding a source or checking a link. <Link to="/" className="font-semibold text-action hover:underline">Find a source</Link></StateMessage>
       </div>
     )
@@ -70,14 +70,11 @@ export default function DecisionPage() {
 
   return (
     <div className="space-y-8">
-      <PageHeader step={4} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
-      <Panel className="relative animate-rise overflow-hidden p-6 sm:p-8">
-        <div aria-hidden className="pointer-events-none absolute -top-20 -right-10 size-72 rounded-full bg-linear-to-br from-primary-100 to-secondary-100 opacity-70 blur-3xl" />
-        <div className="relative space-y-3">
-          <div className="text-small font-semibold tracking-wider text-muted uppercase">Verdict for {journey.name}</div>
-          <span className={`inline-flex items-center rounded-full border px-5 py-2 font-display text-h1 font-extrabold ${verdict.className}`}>{verdict.label}</span>
-          <p className="max-w-2xl text-h3 font-normal text-ink">{verdict.text}</p>
-        </div>
+      <PageHeader step={4} title="Should we add this source?">The verdict from the earlier steps, and what to do next.</PageHeader>
+      <Panel className="animate-rise space-y-2.5 p-5 sm:p-6">
+        <div className="text-small font-medium text-muted">Verdict for {journey.name}</div>
+        <span className={`inline-flex items-center rounded-md border px-3 py-1 text-h2 font-semibold ${verdict.className}`}>{verdict.label}</span>
+        <p className="max-w-2xl text-body">{verdict.text}</p>
       </Panel>
       <section>
         <SectionTitle>Why</SectionTitle>
@@ -85,9 +82,9 @@ export default function DecisionPage() {
           {parts.map((p) => {
             const { icon: Icon, className, label } = ICONS[p.level]
             return (
-              <Panel key={p.step} className="flex flex-col gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-mid">
+              <Panel key={p.step} className="flex flex-col gap-2 p-4">
                 <div className="flex items-center gap-3">
-                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${className}`}><Icon size={18} role="img" aria-label={label} /></span>
+                  <span className={`flex size-7 shrink-0 items-center justify-center rounded-md ${className}`}><Icon size={15} role="img" aria-label={label} /></span>
                   <span className="font-semibold text-ink">{p.step}</span>
                 </div>
                 <p className="text-body">{p.text}</p>
@@ -104,7 +101,7 @@ export default function DecisionPage() {
             <ol className="space-y-3">
               {next.map((s, i) => (
                 <li key={s} className="flex gap-3 break-words text-body">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-100 to-secondary-100 text-small font-bold text-action">{i + 1}</span>
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-neutral-300 text-small font-semibold text-muted tabular-nums">{i + 1}</span>
                   <span className="pt-0.5">{s}</span>
                 </li>
               ))}
@@ -114,8 +111,9 @@ export default function DecisionPage() {
       )}
       <NextBar>
         <p className="flex flex-1 basis-60 items-center gap-2 text-body">
-          <span className="flex size-7 items-center justify-center rounded-full bg-success-50 text-success-600"><Check size={15} strokeWidth={3} aria-hidden /></span>
-          All done. Share the summary, or look at another source.
+          {parts.some((p) => p.level === 'todo')
+            ? 'Copy the summary to share where this source stands, or finish the open steps first.'
+            : 'Copy the summary to share the verdict, or start on another source.'}
         </p>
         <span className="text-muted" role="status">{copied}</span>
         <button

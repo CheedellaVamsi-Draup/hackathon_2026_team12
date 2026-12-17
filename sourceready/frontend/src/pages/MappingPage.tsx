@@ -1,15 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, Copy, FileText, Pencil, Plus, RefreshCw, SearchX, Sparkles, Trash2, TriangleAlert, Upload, X } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, Copy, FileText, Pencil, Plus, RefreshCw, SearchX, Trash2, TriangleAlert, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { INPUT, PRIMARY, SECONDARY, SMALL } from '../components/buttons'
+import { Combobox } from '../components/Combobox'
 import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { ColumnMapping, MappingResult, NewColumn, Target } from '../lib/types'
 
 const CELL = 'px-5 py-4 align-top'
-const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-small font-semibold whitespace-nowrap'
+const PILL = 'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-small font-semibold whitespace-nowrap'
 const CONFIDENCE = {
   high: { label: 'High', className: 'border-success-100 bg-success-50 text-success-600', dot: 'bg-success-500' },
   medium: { label: 'Medium', className: 'border-warning-100 bg-warning-50 text-warning-600', dot: 'bg-warning-500' },
@@ -97,7 +98,7 @@ export default function MappingPage() {
         actions={<>
           {!journey && (
             <button type="button" className={SECONDARY} disabled={example.isPending} onClick={() => example.mutate()}>
-              <Sparkles size={15} aria-hidden /> Try the Texas example
+              <FileText size={15} aria-hidden /> Try the Texas example
             </button>
           )}
           {!sample && (
@@ -119,7 +120,7 @@ export default function MappingPage() {
           />
         </>}
       >
-        We use the sample from your source. Check the suggestions and approve them.
+        We read a sample of the source and suggest a Draup column for each of its columns. Check each suggestion, then approve or change it.
       </PageHeader>
 
       {sample && (
@@ -159,7 +160,7 @@ export default function MappingPage() {
             ? `${journey.sampleProblem} Add its file once as a CSV, and the next steps will use it too.`
             : journey
               ? `Add a CSV file for ${journey.name}, and the next steps will use it too.`
-              : 'Check a source in Harvestability first, and its data comes here by itself. Or add a CSV file.'}
+              : 'Check a source in step 2 first, and its sample comes here by itself. Or add a CSV file.'}
         </StateMessage>
       )}
       {journey?.mapping && targets.data && (
@@ -180,10 +181,12 @@ const IN_VIEW: Record<Exclude<View, 'all'>, (c: Choice) => boolean> = {
   additions: (c) => c.targets.length === 0 && c.addition !== null,
   left: (c) => c.targets.length === 0 && c.addition === null,
 }
-const VIEW_LABEL: Record<Exclude<View, 'all'>, string> = { mapped: 'Mapped', additions: 'Column additions', left: 'Left to decide' }
-// Mapped rows first, the least sure at the top; then the column additions; then the rest.
-const RANK = { none: 0, medium: 1, high: 2 }
-const rank = (c: ColumnMapping) => (c.targets.length ? RANK[c.confidence] : c.new_column ? 3 : 4)
+const VIEW_LABEL: Record<Exclude<View, 'all'>, string> = { mapped: 'Mapped', additions: 'New columns', left: 'Left to decide' }
+// Mapped rows first, the most sure at the top (High, Medium, Not sure); then the column additions;
+// then the rest. Within a group, JEV's higher score comes first.
+const RANK = { high: 0, medium: 1, none: 2 }
+const group = (c: ColumnMapping) => (c.targets.length ? RANK[c.confidence] : c.new_column ? 3 : 4)
+const rank = (a: ColumnMapping, b: ColumnMapping) => group(a) - group(b) || (b.check?.score ?? -1) - (a.check?.score ?? -1)
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/
 
 function Review({ source, targets }: { source: Source; targets: Target[] }) {
@@ -223,7 +226,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
     setChoices((all) => ({ ...all, [column]: { ...all[column], ...change } }))
   }
 
-  const sorted = [...result.columns].sort((a, b) => rank(a) - rank(b))
+  const sorted = [...result.columns].sort(rank)
   // What the mapper suggested, before anyone changed it.
   const suggested = result.columns.filter((c) => c.targets.length || c.new_column).length
   // A mapping saved before this field existed has none.
@@ -280,7 +283,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
     setView({ kind, columns: result.columns.filter((c) => IN_VIEW[kind](choices[c.source_column])).map((c) => c.source_column) })
     table.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
-  const shown = view.kind === 'all' ? [] : result.columns.filter((c) => view.columns.includes(c.source_column)).sort((a, b) => rank(a) - rank(b))
+  const shown = view.kind === 'all' ? [] : result.columns.filter((c) => view.columns.includes(c.source_column)).sort(rank)
 
   return (
     <>
@@ -288,7 +291,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
 
       <KeyMetrics
         title={plural(result.columns.length, 'column')}
-        hint="Click a number to check and change those columns."
+        hint="Select a number to review just those columns."
         metrics={[
           { label: VIEW_LABEL.mapped, value: String(mapped), icon: ArrowRightLeft, tone: 'green', onClick: () => show('mapped'), active: view.kind === 'mapped' },
           { label: VIEW_LABEL.additions, value: String(additions), icon: Plus, tone: 'indigo', onClick: () => show('additions'), active: view.kind === 'additions' },
@@ -403,7 +406,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
               Saved. Share this with the engineers who will load it.
             </div>
             <pre className="px-5 py-4 font-sans text-general whitespace-pre-wrap text-body">{approve.data.ticket_text}</pre>
-            <div className="flex flex-wrap items-center gap-3 border-t border-divider bg-linear-to-r from-primary-50 to-secondary-50 px-5 py-4">
+            <div className="flex flex-wrap items-center gap-3 border-t border-divider bg-neutral-50 px-5 py-4">
               <button type="button" className={SECONDARY} onClick={() => copy(approve.data.ticket_text)}><Copy size={14} aria-hidden /> Copy ticket text</button>
               <span className="text-muted" role="status">{copied}</span>
               <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/decision')}>Continue to the decision <ArrowRight size={16} aria-hidden /></button>
@@ -486,33 +489,34 @@ function Row({ column, choice, targets, onChange }: {
                 value={addition.name}
                 maxLength={80}
                 onChange={(e) => edit({ name: e.target.value.trim() })}
-                className={`h-8 w-52 rounded-md border bg-surface px-2 text-body shadow-low outline-none focus:ring-4 focus:ring-primary-100 ${NAME.test(addition.name) ? 'border-line focus:border-focus' : 'border-error-500'}`}
+                className={`h-8 w-52 rounded-md border bg-surface px-2 text-body shadow-low outline-none focus:ring-2 focus:ring-primary-100 ${NAME.test(addition.name) ? 'border-line focus:border-focus' : 'border-error-500'}`}
               />
             </label>
-            <select
-              aria-label={`Type of the new column for ${column.source_column}`}
+            <Combobox
+              size="sm"
+              className="w-32"
+              label={`Type of the new column for ${column.source_column}`}
               value={addition.type}
-              onChange={(e) => edit({ type: e.target.value as NewColumn['type'] })}
-              className="h-8 rounded-md border border-line bg-surface px-2 text-small text-body shadow-low outline-none focus:border-focus"
-            >
-              {(['text', 'number', 'date', 'boolean', 'list'] as const).map((t) => <option key={t} value={t}>{t}</option>)}
-            </select>
+              onChange={(t) => edit({ type: t as NewColumn['type'] })}
+              options={(['text', 'number', 'date', 'boolean', 'list'] as const).map((t) => ({ value: t, label: t }))}
+            />
           </div>
         ) : choice.editing || !isMapped ? (
-          <select
-            aria-label={`Where ${column.source_column} goes`}
+          <Combobox
+            className="w-52"
+            label={`Where ${column.source_column} goes`}
             value={choice.targets.join()}
-            className="h-9 w-48 rounded-md border border-line bg-surface px-2.5 text-general text-body shadow-low outline-none focus:border-focus focus:ring-4 focus:ring-primary-100"
+            placeholder="Choose a column"
+            searchPlaceholder="Search our columns…"
             // A column the person picks is their decision, so it counts as approved. Picking
             // nothing on a column addition keeps the addition.
-            onChange={(e) => onChange({ targets: e.target.value ? e.target.value.split(',') : [], addition: e.target.value ? null : choice.addition, approved: !!e.target.value, editing: false })}
-          >
-            <option value="">Choose a column</option>
-            {column.targets.length > 1 && <option value={suggested}>{column.targets.map(label).join(' and ')}</option>}
-            {targets.map((t) => (
-              <option key={t.id} value={t.id}>{t.label}</option>
-            ))}
-          </select>
+            onChange={(v) => onChange({ targets: v ? v.split(',') : [], addition: v ? null : choice.addition, approved: !!v, editing: false })}
+            options={[
+              { value: '', label: 'Leave without a column' },
+              ...(column.targets.length > 1 ? [{ value: suggested, label: column.targets.map(label).join(' and '), hint: 'suggested' }] : []),
+              ...targets.map((t) => ({ value: t.id, label: t.label, hint: t.core ? 'core' : undefined })),
+            ]}
+          />
         ) : (
           <span className="flex flex-col items-start gap-1.5">
             {choice.targets.map((t) => <span key={t} className="rounded-md bg-primary-50 px-2 py-0.5 font-medium whitespace-nowrap text-primary-700">{label(t)}</span>)}

@@ -242,7 +242,7 @@ def stored(name: str, store: Path | None = None) -> dict | None:
     f = json.loads(path.read_text(encoding="utf-8"))
     rows = numbers(name, f["workforce"].items(), [(k, *v) for k, v in f["profiles"].items()])
     return rows | {"source": "stored", "as_of": f["measured"][:10],
-                   "note": f"Measured {f['measured'].replace('T', ' ')[:16]} from Draup's Trino, and stored, so no live query is needed."}
+                   "note": f"Saved measurement from {f['measured'].replace('T', ' ')[:16]}, so no live query is needed."}
 
 
 def analyse(country: str, query: Callable[[str], list[list]] = draup.query, today: str | None = None,
