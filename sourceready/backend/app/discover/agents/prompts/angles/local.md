@@ -1,0 +1,1 @@
+ANGLE: named-person lists published by ministries, regional governments and associations: awards, commendations, competition winners, municipal open data. Estimate the cumulative named people with basis.

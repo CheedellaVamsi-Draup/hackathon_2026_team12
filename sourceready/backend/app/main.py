@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .ai_mapping.adapter import all_targets, map_with_ai_or_rules
 from .discover import gaps
+from .discover.agents import runs as agent_runs
 from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
 from .harvest.sample import NoSample, take
@@ -26,6 +27,10 @@ from .schemas import (
     ApprovalResult,
     Company,
     CompanyList,
+    AgentExample,
+    AgentResult,
+    AgentRun,
+    AgentRunRequest,
     GapAnalysis,
     GapAnalysisRequest,
     GapCountries,
@@ -190,6 +195,38 @@ def gap_family(country: str, family: str) -> GapFamilyDetail:
         return GapFamilyDetail(**gaps.family_view(country, family))
     except (gaps.UnknownCountry, gaps.UnknownFamily) as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/api/agents/runs", response_model=AgentRun)
+def agent_run_start(body: AgentRunRequest) -> AgentRun:
+    """Step 1: starts the agent team on one family in one country. Runs in the background for a few minutes."""
+    try:
+        return AgentRun(**agent_runs.start(body.country, body.family, body.deep))
+    except (gaps.UnknownCountry, gaps.UnknownFamily) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/agents/runs/{run_id}", response_model=AgentRun)
+def agent_run_get(run_id: str) -> AgentRun:
+    """How a run is going (stage, cost so far), and its result once done."""
+    state = agent_runs.get(run_id)
+    if state is None:
+        raise HTTPException(status_code=404, detail="No such run. Start a new one.")
+    return AgentRun(**state)
+
+
+@app.get("/api/agents/examples", response_model=list[AgentExample])
+def agent_examples() -> list[AgentExample]:
+    """The saved agent runs from 17 Dec 2026, which need no AI call."""
+    return [AgentExample(**e) for e in agent_runs.examples()]
+
+
+@app.get("/api/agents/examples/{key}", response_model=AgentResult)
+def agent_example(key: str) -> AgentResult:
+    result = agent_runs.example(key)
+    if result is None:
+        raise HTTPException(status_code=404, detail="No such saved run.")
+    return AgentResult(**result)
 
 
 @app.get("/api/recommend/examples", response_model=list[Recommendation])

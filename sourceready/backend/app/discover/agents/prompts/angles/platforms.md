@@ -1,0 +1,1 @@
+ANGLE: worker apps, marketplaces, staffing firms and data vendors with worker profiles. Record worker (not company) counts, whether profiles are public, the terms on scraping and reuse, and partnership or API offers.

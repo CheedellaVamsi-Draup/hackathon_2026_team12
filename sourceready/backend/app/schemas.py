@@ -284,6 +284,111 @@ class GapFamilyDetail(BaseModel):
     place: str  # goes in its "Place" box
 
 
+class AgentRunRequest(BaseModel):
+    """Step 1: send the agent team to find sources for one family in one country."""
+
+    country: str = Field(min_length=2, max_length=80)
+    family: str = Field(min_length=2, max_length=120)
+    deep: bool = False  # four scouts on different angles (government, industry, local, platforms): slower, costs more
+
+
+class AgentEvidence(BaseModel):
+    url: str
+    quote: str  # at most 15 words
+
+
+class AgentHarvest(BaseModel):
+    verdict: str | None  # harvestable | harvestable with conditions | not harvestable
+    download_url: str | None
+    format: str | None
+    pattern: str | None  # bulk file | API | crawl | request | partnership
+    effort: str | None  # S | M | L
+    conditions: list[str]
+
+
+class AgentSource(BaseModel):
+    """One source and what each agent found: scout (what it is), analyst (what is inside),
+    team lead (the decision) and harvester (whether it can be collected)."""
+
+    id: str
+    name: str
+    url: str | None
+    publisher: str | None
+    source_type: str | None
+    region: str | None
+    roles: list[str]
+    access: str | None  # bulk file | API | browsable list | lookup only | paid | request | unknown
+    why: str | None
+    evidence: list[AgentEvidence]
+    people_in_scope: str | None  # a number, or "unknown"
+    records_basis: str | None
+    legal: str | None  # usable | verify | restricted
+    legal_basis: str | None
+    new_people: str | None
+    issues: list[str]
+    decision: str  # shortlist | hold | needs_info | reject, or profiled / found when the team lead didn't decide
+    score: int | None  # out of 100
+    rationale: str | None
+    gate_failed: str | None
+    harvest: AgentHarvest | None
+
+
+class AgentPartner(BaseModel):
+    """A big holder of named workers with no lawful public route: a partnership to ask for."""
+
+    name: str
+    holder: str | None
+    people: str | None
+    why: str | None
+
+
+class AgentResult(BaseModel):
+    key: str
+    country: str
+    family: str
+    deep: bool
+    counts: dict[str, int]  # searches, candidates, rejected_on_sight, profiled, shortlisted, hold, rejected, harvestable
+    sources: list[AgentSource]  # shortlisted first, then held, then the rest
+    recommendation: str | None
+    partners: list[AgentPartner]
+    searches: list[str]
+    rejected_on_sight: list[dict[str, str]]
+    cost_usd: float | None
+    finished: str | None
+    saved: bool  # one of the saved 17 Dec runs, not a live one
+
+
+class AgentCost(BaseModel):
+    usd: float
+    calls: int
+    searches: int
+    fetches: int
+
+
+class AgentRun(BaseModel):
+    """A run in the background. stage: starting, scouts, analyst, team lead, harvester, done or failed."""
+
+    id: str
+    country: str
+    family: str
+    deep: bool
+    stage: str
+    started: str
+    finished: str | None
+    error: str | None
+    candidates: int | None
+    cost: AgentCost
+    result: AgentResult | None
+
+
+class AgentExample(BaseModel):
+    key: str
+    country: str
+    family: str
+    deep: bool
+    counts: dict[str, int]
+
+
 class ValueRequest(BaseModel):
     csv: str = Field(min_length=1, max_length=50_000_000)
     place: str

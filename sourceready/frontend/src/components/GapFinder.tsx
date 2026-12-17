@@ -3,11 +3,12 @@ import { ArrowRight, ChevronDown, CircleAlert, Database, ExternalLink, Globe, Se
 import { useState } from 'react'
 import { api } from '../lib/api'
 import type { GapAnalysis, KnownSource } from '../lib/types'
-import { INPUT, PRIMARY, SMALL, chip } from './buttons'
+import { INPUT, PRIMARY, SMALL } from './buttons'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from './ui'
 
-// Step 0 of Find a source: pick a country, Trino measures where our profiles are thin, pick a
-// family, and it becomes the search below. Used only on the Find a source page.
+// The first two tabs of Find a source: Country (Trino measures where our profiles are thin) and Job
+// family (pick one of the families that measurement gave; it becomes the search on the Source tab).
+// Used only on the Find a source page.
 
 const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-small font-semibold whitespace-nowrap'
 const KIND = {
@@ -27,60 +28,98 @@ const fmt = (n: number) => {
 }
 const cov = (c: number | null) => (c == null ? 'n/a' : c >= 100 ? '100%+' : c > 0 && c < 0.1 ? '<0.1%' : `${c < 10 ? c.toFixed(1) : Math.round(c)}%`)
 
-export default function GapFinder({ country, family, onCountry, onFamily, onSearch }: {
+// One measurement per country and job scope, shared by both tabs and kept, so switching tabs never asks Trino again.
+const analysisQuery = (country: string, frontline: boolean) => ({
+  queryKey: ['gap-analysis', country, frontline],
+  queryFn: () => api.gapAnalyse(country, frontline),
+  enabled: country !== '',
+  staleTime: Infinity,
+  gcTime: Infinity,
+  retry: false,
+  refetchOnWindowFocus: false,
+})
+
+/** Tab 1: choose a country, measure its gaps, and see its families ranked by people missing. */
+export function CountryStep({ country, frontline, onFrontline, onMeasure, onNext }: {
   country: string
-  family: string
-  onCountry: (country: string) => void
-  onFamily: (family: string) => void
-  onSearch: (need: string, place: string) => void
+  frontline: boolean
+  onFrontline: (frontline: boolean) => void
+  onMeasure: (country: string) => void
+  onNext: () => void
 }) {
-  const [frontline, setFrontline] = useState(true)
   const list = useQuery({ queryKey: ['gap-countries', frontline], queryFn: () => api.gapCountries(frontline), staleTime: Infinity })
-  const analysis = useQuery({
-    queryKey: ['gap-analysis', country, frontline],
-    queryFn: () => api.gapAnalyse(country, frontline),
-    enabled: country !== '',
-    staleTime: Infinity,
-    gcTime: Infinity,
-    retry: false,
-    refetchOnWindowFocus: false,
-  })
+  const analysis = useQuery(analysisQuery(country, frontline))
 
   return (
     <Panel className="space-y-5 p-5 sm:p-6">
       <div>
         <SectionTitle>Where is our people data thin?</SectionTitle>
-        <p className="-mt-1 text-body text-muted">Pick a country. We ask Draup's data how many of its workers we have profiles for, family by family.</p>
+        <p className="-mt-1 text-body text-muted">Choose a country. We ask Draup's data how many of its workers we have profiles for, family by family.</p>
       </div>
-      <CountryForm key={country} country={country} names={list.data?.countries.map((c) => c.country) ?? []} busy={analysis.isFetching} onPick={onCountry} />
+      <CountryForm key={country} country={country} names={list.data?.countries.map((c) => c.country) ?? []} busy={analysis.isFetching} onPick={onMeasure} />
       <label className="inline-flex items-center gap-2 text-small font-semibold text-ink">
-        <input type="checkbox" checked={frontline} onChange={(e) => setFrontline(e.target.checked)} className="size-4 accent-primary-500" />
+        <input type="checkbox" checked={frontline} onChange={(e) => onFrontline(e.target.checked)} className="size-4 accent-primary-500" />
         Frontline jobs only
       </label>
 
+      {country && analysis.isFetching ? (
+        <LoadingState title={`Measuring the gaps in ${country}`} detail="Asking Draup's Trino for the workforce and our profiles, family by family" expected="1 to 3 minutes" slowAfter={150} />
+      ) : country && analysis.error ? (
+        <StateMessage tone="error">{analysis.error.message}</StateMessage>
+      ) : analysis.data ? (
+        <Measurement data={analysis.data} onNext={onNext} />
+      ) : list.error ? (
+        <StateMessage tone="error">Could not load the countries: {list.error.message}</StateMessage>
+      ) : null}
+    </Panel>
+  )
+}
+
+/** Tab 2: choose one of the families the country's measurement gave, to search for its sources. */
+export function FamilyStep({ country, family, frontline, onFamily, onSearch, onBack }: {
+  country: string
+  family: string
+  frontline: boolean
+  onFamily: (family: string) => void
+  onSearch: (need: string, place: string) => void
+  onBack: () => void
+}) {
+  const analysis = useQuery(analysisQuery(country, frontline))
+  const data = analysis.data
+  // Only a family this measurement gave can be chosen; one from the address bar that it didn't give is ignored.
+  const picked = data?.families.some((f) => f.name === family) ? family : ''
+  const back = <button type="button" className="font-semibold text-action hover:underline" onClick={onBack}>Go to Country</button>
+  return (
+    <Panel className="space-y-5 p-5 sm:p-6">
+      <div>
+        <SectionTitle>Which job family?</SectionTitle>
+        <p className="-mt-1 text-body text-muted">Choose from the families measured for {country || 'the country'}, largest gap first.</p>
+      </div>
       {country === '' ? (
-        list.error ? (
-          <StateMessage tone="error">Could not load the countries: {list.error.message}</StateMessage>
-        ) : list.data ? (
-          <section>
-            <h3 className="mb-2 text-general font-semibold text-ink">Biggest gaps <span className="font-normal text-muted">· saved figures from {list.data.as_of}</span></h3>
-            <div className="flex flex-wrap gap-2">
-              {list.data.countries.slice(0, 10).map((c) => (
-                <button key={c.country} type="button" className={chip(false)} onClick={() => onCountry(c.country)}>
-                  {c.country} <span className="text-muted">{fmt(c.missing)} missing</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : (
-          <p className="text-muted">Loading the countries…</p>
-        )
+        <StateMessage>Choose a country first. {back}</StateMessage>
       ) : analysis.isFetching ? (
         <LoadingState title={`Measuring the gaps in ${country}`} detail="Asking Draup's Trino for the workforce and our profiles, family by family" expected="1 to 3 minutes" slowAfter={150} />
       ) : analysis.error ? (
-        <StateMessage tone="error">{analysis.error.message}</StateMessage>
-      ) : analysis.data ? (
-        <Result data={analysis.data} family={family} onFamily={onFamily} onSearch={onSearch} />
+        <StateMessage tone="error">{analysis.error.message} {back}</StateMessage>
+      ) : data && data.families.length === 0 ? (
+        <StateMessage>No family was measured for {data.country}. {back}</StateMessage>
+      ) : data ? (
+        <>
+          <label className="block max-w-xl text-small font-semibold text-ink">
+            Job family
+            <select value={picked} onChange={(e) => onFamily(e.target.value)} className={`${INPUT} cursor-pointer`}>
+              <option value="">Choose one of the {data.families.length} families measured for {data.country}</option>
+              {data.families.map((f, k) => (
+                <option key={f.name} value={f.name}>{data.source === 'trino' ? `${k + 1}. ${f.name} · ${fmt(f.missing)} missing` : f.name}</option>
+              ))}
+            </select>
+          </label>
+          {picked ? (
+            <FamilyPanel key={`${data.country}|${picked}|${data.as_of}`} country={data.country} family={picked} onSearch={onSearch} />
+          ) : (
+            <p className="text-small text-muted">The full ranking is on the Country tab.</p>
+          )}
+        </>
       ) : null}
     </Panel>
   )
@@ -111,17 +150,13 @@ function CountryForm({ country, names, busy, onPick }: { country: string; names:
   )
 }
 
-function Result({ data, family, onFamily, onSearch }: {
-  data: GapAnalysis
-  family: string
-  onFamily: (f: string) => void
-  onSearch: (need: string, place: string) => void
-}) {
+/** The country's measurement: where the numbers came from, the totals, and every family ranked by people missing. */
+function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }) {
   const [all, setAll] = useState(false)
   const shown = all ? data.families : data.families.slice(0, 15)
   const t = data.totals
-  // Only a family this analysis gave can be picked; one from the address bar that it didn't give is ignored.
-  const picked = data.families.some((f) => f.name === family) ? family : ''
+  // Without Trino every number is 0 and the families are in name order, not ranked.
+  const live = data.source === 'trino'
   return (
     <div className="space-y-5">
       {data.source === 'trino' ? (
@@ -137,24 +172,20 @@ function Result({ data, family, onFamily, onSearch }: {
         metrics={[
           { label: 'Estimated workforce', value: fmt(t.workforce), icon: Users, tone: 'indigo' },
           { label: 'Our profiles', value: fmt(t.profiles), icon: Database, tone: 'green' },
-          { label: 'Coverage', value: cov(t.coverage_pct), icon: Search, tone: 'yellow' },
+          { label: 'Coverage', value: live ? cov(t.coverage_pct) : '0%', icon: Search, tone: 'yellow' },
           { label: 'People missing', value: fmt(t.missing), icon: UserX, tone: 'red' },
         ]}
       />
 
       <section>
-        <h3 className="mb-2 text-general font-semibold text-ink">Families ranked by people missing <span className="font-normal text-muted">· pick one to search for its sources</span></h3>
-        {data.families.length > 0 && (
-          <label className="mb-3 block max-w-xl text-small font-semibold text-ink">
-            Job family
-            <select value={picked} onChange={(e) => onFamily(e.target.value)} className={`${INPUT} cursor-pointer`}>
-              <option value="">Choose one of the {data.families.length} families below</option>
-              {data.families.map((f, k) => (
-                <option key={f.name} value={f.name}>{k + 1}. {f.name} · {fmt(f.missing)} missing</option>
-              ))}
-            </select>
-          </label>
-        )}
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+          <h3 className="text-general font-semibold text-ink">
+            {data.families.length} families{live ? ' ranked by people missing' : <span className="font-normal text-muted"> · in name order, the numbers need Trino</span>}
+          </h3>
+          {data.families.length > 0 && (
+            <button type="button" className={PRIMARY} onClick={onNext}>Choose a job family <ArrowRight size={16} aria-hidden /></button>
+          )}
+        </div>
         {data.families.length === 0 ? (
           <StateMessage>No job family here has a workforce estimate{data.frontline ? ' among frontline jobs. Untick "Frontline jobs only".' : '.'}</StateMessage>
         ) : (
@@ -168,23 +199,16 @@ function Result({ data, family, onFamily, onSearch }: {
                 </tr>
               </thead>
               <tbody>
-                {shown.map((f) => (
-                  <tr
-                    key={f.name}
-                    tabIndex={0}
-                    aria-selected={f.name === picked}
-                    onClick={() => onFamily(f.name)}
-                    onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onFamily(f.name))}
-                    className={`cursor-pointer border-t border-divider transition hover:bg-surface-hover ${f.name === picked ? 'bg-primary-50 shadow-[inset_4px_0_0] shadow-primary-500' : ''}`}
-                  >
+                {shown.map((f, k) => (
+                  <tr key={f.name} className="border-t border-divider">
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-ink">{f.name}</div>
+                      <div className="font-semibold text-ink">{live && <span className="mr-1.5 text-small text-muted tabular-nums">{k + 1}.</span>}{f.name}</div>
                       <div className="text-small text-muted">{f.occupation}</div>
                     </td>
                     <td className="px-4 py-3 text-right tabular-nums">{fmt(f.workforce)}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{fmt(f.profiles)}</td>
                     <td className="px-4 py-3 text-right tabular-nums">
-                      {cov(f.coverage_pct)}
+                      {live ? cov(f.coverage_pct) : '0%'}
                       {f.over_estimate && <span className="ml-1.5" title="More profiles than the estimate: the estimate may be low or profiles over-tagged"><Tag>check</Tag></span>}
                     </td>
                     <td className="px-4 py-3 text-right font-semibold tabular-nums text-ink">{fmt(f.missing)}</td>
@@ -203,8 +227,6 @@ function Result({ data, family, onFamily, onSearch }: {
           <p className="mt-2 text-small text-muted">Not ranked, the estimate looks implausible: {data.hidden.join(', ')}.</p>
         )}
       </section>
-
-      {picked && <FamilyPanel key={`${data.country}|${picked}|${data.as_of}`} country={data.country} family={picked} onSearch={onSearch} />}
     </div>
   )
 }
@@ -220,13 +242,15 @@ function FamilyPanel({ country, family, onSearch }: { country: string; family: s
         <div className="min-w-60 flex-1 space-y-1">
           <h3 className="text-h3 font-bold text-ink-strong">{d.family} in {d.country}</h3>
           <p className="text-body">
-            {cov(d.coverage_pct)} covered, about <b>{fmt(d.missing)}</b> people missing · rank {d.rank || '–'} of {d.of} by people missing
+            {d.source === 'trino'
+              ? <>{cov(d.coverage_pct)} covered, about <b>{fmt(d.missing)}</b> people missing · rank {d.rank || '–'} of {d.of} by people missing</>
+              : <>0% covered, <b>0</b> people missing <span className="text-muted">· the numbers need Trino</span></>}
           </p>
           {d.over_estimate && <p className="flex gap-1.5 text-small text-warning-600"><CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden /> More profiles than the estimate: the estimate may be low or profiles over-tagged.</p>}
           <p className="text-small text-muted">{d.definition}</p>
         </div>
         <button type="button" className={PRIMARY} onClick={() => onSearch(d.need, d.place)}>
-          Find sources for this <ArrowRight size={16} aria-hidden />
+          Choose a source for this <ArrowRight size={16} aria-hidden />
         </button>
       </div>
       <div className="grid gap-4 md:grid-cols-2">

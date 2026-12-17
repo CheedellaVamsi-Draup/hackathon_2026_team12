@@ -215,6 +215,83 @@ export interface GapFamilyDetail {
   place: string
 }
 
+// Step 1 of Find a source: the agent team.
+export interface AgentHarvest {
+  verdict: string | null
+  download_url: string | null
+  format: string | null
+  pattern: string | null
+  effort: string | null
+  conditions: string[]
+}
+
+/** One source and what each agent found: scout, analyst, team lead, harvester. */
+export interface AgentSource {
+  id: string
+  name: string
+  url: string | null
+  publisher: string | null
+  source_type: string | null
+  region: string | null
+  roles: string[]
+  access: string | null
+  why: string | null
+  evidence: { url: string; quote: string }[]
+  people_in_scope: string | null
+  records_basis: string | null
+  legal: string | null
+  legal_basis: string | null
+  new_people: string | null
+  issues: string[]
+  /** shortlist | hold | needs_info | reject, or profiled / found when the team lead didn't decide. */
+  decision: string
+  score: number | null
+  rationale: string | null
+  gate_failed: string | null
+  harvest: AgentHarvest | null
+}
+
+export interface AgentResult {
+  key: string
+  country: string
+  family: string
+  deep: boolean
+  counts: Record<string, number>
+  /** Shortlisted first, then held, then the rest. */
+  sources: AgentSource[]
+  recommendation: string | null
+  partners: { name: string; holder: string | null; people: string | null; why: string | null }[]
+  searches: string[]
+  rejected_on_sight: Record<string, string>[]
+  cost_usd: number | null
+  finished: string | null
+  /** One of the saved 17 Dec runs, not a live one. */
+  saved: boolean
+}
+
+export interface AgentRun {
+  id: string
+  country: string
+  family: string
+  deep: boolean
+  /** starting, scouts, analyst, team lead, harvester, done or failed. */
+  stage: string
+  started: string
+  finished: string | null
+  error: string | null
+  candidates: number | null
+  cost: { usd: number; calls: number; searches: number; fetches: number }
+  result: AgentResult | null
+}
+
+export interface AgentExample {
+  key: string
+  country: string
+  family: string
+  deep: boolean
+  counts: Record<string, number>
+}
+
 export interface Sample {
   csv: string
   rows: number

@@ -1,9 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bookmark, ExternalLink, MapPin, Search, TriangleAlert, Users } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ArrowRight, Bookmark, Check, ExternalLink, MapPin, Search, TriangleAlert, Users } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { chip, INPUT, PRIMARY } from '../components/buttons'
-import GapFinder from '../components/GapFinder'
+import AgentTeam from '../components/AgentTeam'
+import { CountryStep, FamilyStep } from '../components/GapFinder'
 import { LoadingState, PageHeader, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
@@ -20,10 +21,12 @@ export default function RecommendPage() {
   const [params, setParams] = useSearchParams()
   const need = params.get('need') ?? ''
   const place = params.get('place') ?? ''
-  // Step 0 (the gap finder): the country measured and the family picked.
+  // The gap finder: the country measured, the family chosen, and whether only frontline jobs count.
   const country = params.get('country') ?? ''
   const family = params.get('family') ?? ''
-  const results = useRef<HTMLDivElement>(null)
+  const frontline = params.get('jobs') !== 'all'
+  // The open tab. Without one, the furthest the person has got.
+  const tab = (params.get('tab') as Tab | null) ?? (need ? 'source' : family ? 'family' : 'country')
   // Changes some of the address bar's values and keeps the rest.
   const change = (values: Record<string, string>) =>
     setParams((now) => {
@@ -31,10 +34,6 @@ export default function RecommendPage() {
       Object.entries(values).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)))
       return next
     })
-  const search = (n: string, p: string) => {
-    change({ need: n, place: p })
-    window.setTimeout(() => results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
-  }
   const examples = useQuery({ queryKey: ['recommend-examples'], queryFn: api.recommendExamples })
   const example = examples.data?.find((e) => e.need === need && e.place === place)
   const live = useQuery({
@@ -54,18 +53,50 @@ export default function RecommendPage() {
         <Link to="/harvest" className="font-semibold text-action hover:underline">Check it directly</Link>.
       </PageHeader>
 
-      <GapFinder
-        country={country}
-        family={family}
-        onCountry={(c) => change({ country: c, family: '' })}
-        onFamily={(f) => change({ family: f })}
-        onSearch={search}
+      <Tabs
+        tab={tab}
+        tabs={[
+          { id: 'country', label: 'Country', value: country, done: country !== '' },
+          { id: 'family', label: 'Job family', value: family, done: family !== '', disabled: country === '' },
+          { id: 'source', label: 'Source', value: need, done: false },
+        ]}
+        onTab={(t) => change({ tab: t })}
       />
 
+      {tab === 'country' && (
+        <CountryStep
+          country={country}
+          frontline={frontline}
+          onFrontline={(f) => change({ jobs: f ? '' : 'all', family: '', run: '' })}
+          onMeasure={(c) => change({ country: c, family: '', run: '', tab: 'country' })}
+          onNext={() => change({ tab: 'family' })}
+        />
+      )}
+      {tab === 'family' && (
+        <FamilyStep
+          country={country}
+          family={family}
+          frontline={frontline}
+          onFamily={(f) => change({ family: f, run: '' })}
+          onSearch={(n, p) => change({ need: n, place: p, tab: 'source' })}
+          onBack={() => change({ tab: 'country' })}
+        />
+      )}
+      {tab === 'source' && <>
+      <AgentTeam country={country} family={family} run={params.get('run') ?? ''} onRun={(r) => change({ run: r })} />
       <Panel className="relative overflow-hidden p-5 sm:p-6">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-linear-to-br from-primary-100 to-secondary-100 opacity-60 blur-3xl" />
         <div className="relative space-y-5">
-          <SectionTitle>Search for sources</SectionTitle>
+          <div>
+            <SectionTitle>Quick search</SectionTitle>
+            <p className="-mt-1 text-small text-muted">One fast AI search, without the team's checks. Good for any group of people and place.</p>
+            {family && country && (
+              <p className="-mt-1 flex flex-wrap items-center gap-x-2 text-body text-muted">
+                <span>For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>.</span>
+                <button type="button" className="font-semibold text-action hover:underline" onClick={() => change({ tab: 'family' })}>Change the family</button>
+              </p>
+            )}
+          </div>
           <NeedForm key={`${need}|${place}`} need={need} place={place} busy={live.isFetching} onFind={(n, p) => change({ need: n, place: p })} />
           <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-4">
             <span className="mr-1 inline-flex items-center gap-1.5 text-small font-semibold text-muted"><Bookmark size={14} aria-hidden /> Saved examples</span>
@@ -79,7 +110,7 @@ export default function RecommendPage() {
         </div>
       </Panel>
 
-      <div ref={results} aria-live="polite" className="scroll-mt-6 space-y-6">
+      <div aria-live="polite" className="space-y-6">
         {live.isFetching ? (
           <LoadingState title="Searching the web and opening each source" detail={[need, place].filter(Boolean).join(', ')} expected="20 to 60 seconds" />
         ) : live.error ? (
@@ -95,10 +126,52 @@ export default function RecommendPage() {
             <StateMessage>We found no source for this. Try a broader group of people or place.</StateMessage>
           )
         ) : (
-          <StateMessage>Say who you need and where, or open a saved example to see how it works.</StateMessage>
+          <StateMessage>Choose a job family first, or say who you need and where, or open a saved example.</StateMessage>
         )}
       </div>
+      </>}
     </div>
+  )
+}
+
+type Tab = 'country' | 'family' | 'source'
+
+/** The three tabs of Find a source: Country, then Job family, then Source. */
+function Tabs({ tab, tabs, onTab }: {
+  tab: Tab
+  tabs: { id: Tab; label: string; value: string; done: boolean; disabled?: boolean }[]
+  onTab: (t: Tab) => void
+}) {
+  return (
+    <nav aria-label="Find a source" className="grid gap-2 sm:grid-cols-3">
+      {tabs.map((t, i) => {
+        const active = t.id === tab
+        return (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            disabled={t.disabled}
+            onClick={() => onTab(t.id)}
+            className={`flex min-w-0 items-center gap-3 rounded-lg border px-4 py-3 text-left transition disabled:cursor-not-allowed disabled:opacity-50 ${
+              active ? 'border-primary-300 bg-surface shadow-mid ring-4 ring-primary-100' : 'border-line/80 bg-surface/70 hover:border-primary-200 hover:bg-surface'
+            }`}
+          >
+            <span className={`flex size-8 shrink-0 items-center justify-center rounded-full text-small font-bold ${
+              active ? 'bg-linear-to-br from-primary-500 to-secondary-500 text-surface' : t.done ? 'bg-success-50 text-success-600' : 'bg-neutral-50 text-neutral-500'
+            }`}
+            >
+              {t.done && !active ? <Check size={14} strokeWidth={3} aria-label="done" /> : i + 1}
+            </span>
+            <span className="min-w-0">
+              <span className={`block font-semibold ${active ? 'text-action' : 'text-heading'}`}>{t.label}</span>
+              <span className="block truncate text-small text-muted">{t.value || (t.disabled ? 'Choose a country first' : 'Not chosen yet')}</span>
+            </span>
+          </button>
+        )
+      })}
+    </nav>
   )
 }
 

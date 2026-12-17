@@ -1,0 +1,1 @@
+ANGLE: government registers and national or state qualifications (licence boards, exam passers, gazettes, open data portals). Settle for each whether names are public (list, lookup or not at all) and the register size.

@@ -4,13 +4,18 @@ from app.value import draup
 
 D = gaps.data()
 
-# The saved figures (17 Dec 2026) give the numbers Chetan's Step 0 page quotes.
+# The saved data (17 Dec 2026) gives the numbers Chetan's Step 0 page quotes.
+saved = gaps._totals(gaps._rows(gaps._saved(gaps.country_index("USA")), True)[0])
+assert round(saved["coverage_pct"]) == 43 and round(saved["missing"] / 1e6, 1) == 38.4, saved
+
+# Without Trino the page gets the families only: every number is 0, in name order.
 us = gaps.country_view("USA", True, query=lambda _: (_ for _ in ()).throw(draup.NotConnected("no tunnel")))
-assert us["source"] == "saved" and "Trino isn't connected" in us["note"]
-assert round(us["totals"]["coverage_pct"]) == 43 and round(us["totals"]["missing"] / 1e6, 1) == 38.4, us["totals"]
-assert [f["missing"] for f in us["families"]] == sorted((f["missing"] for f in us["families"]), reverse=True), "largest gap first"
-assert all(f["frontline"] for f in us["families"])
-assert "Agricultural Quality & Inspection" in " ".join(gaps.country_view("India", True, query=lambda _: [])["hidden"]), "implausible estimates are hidden"
+assert us["source"] == "saved" and "Trino isn't connected" in us["note"] and "show 0" in us["note"]
+assert us["families"] and all(f["frontline"] for f in us["families"])
+assert all(f["workforce"] == f["profiles"] == f["missing"] == 0 for f in us["families"]) and us["totals"]["missing"] == 0
+assert [f["name"] for f in us["families"]] == sorted(f["name"] for f in us["families"])
+assert "Agricultural Quality & Inspection" in gaps.country_view("India", True, query=lambda _: [])["hidden"], "implausible estimates are hidden"
+assert all(c["missing"] == 0 for c in gaps.countries(True)["countries"])
 
 # Live: a made-up Trino answer for Japan. Junk titles come off; owner-type ones only in frontline families.
 hvac, legal = "HVAC Service & Maintenance", next(f["n"] for f in D["fam"] if not f["f"])  # a frontline and an office family
@@ -54,8 +59,11 @@ fam = gaps.family_view("USA", hvac, query=lambda _: [])
 assert fam["place"] == "United States of America" and hvac in fam["need"] and len(fam["need"]) <= 200
 assert fam["known"] and {k["kind"] for k in fam["known"]} <= {"loaded", "lead", "dead", "commercial", "not_people"}
 assert all(len(gaps.search_text(k)) <= 200 for k in range(len(D["fam"])))
+drivers = "Transportation & Fleet Management"
+assert "CDL" in gaps.family_view("USA", drivers, query=lambda _: [])["need"]
+assert "CDL" not in gaps.family_view("Mexico", drivers, query=lambda _: [])["need"], "a CDL is a US licence"
 
 ranked = gaps.countries(True)["countries"]
-assert len(ranked) == len(D["countries"]) and ranked[0]["missing"] >= ranked[-1]["missing"]
-print(f"US frontline {us['totals']['coverage_pct']}% covered, {us['totals']['missing']:,} missing; search: {fam['need']}")
+assert len(ranked) == len(D["countries"]) and [c["country"] for c in ranked] == sorted(D["countries"])
+print(f"saved US frontline {saved['coverage_pct']}% covered, {saved['missing']:,} missing; without Trino the page shows 0; search: {fam['need']}")
 print("gaps: all right")

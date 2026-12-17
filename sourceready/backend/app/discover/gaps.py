@@ -233,7 +233,12 @@ def analyse(country: str, query: Callable[[str], list[list]] = draup.query, toda
         log.warning("Step 0 analysis for %s fell back to the saved figures: %s", name, exc)
         why = "Trino isn't connected" if isinstance(exc, draup.NotConnected) else f"Trino failed ({str(exc)[:120]})"
         return _saved(ci) | {"source": "saved", "as_of": data()["asOf"],
-                             "note": f"{why}, so these are the saved figures from {data()['asOf']}."}
+                             "note": f"{why}, so the numbers show 0. The families are from the list saved on {data()['asOf']}."}
+
+
+# Without Trino only the families are shown: which ones a country has comes from the saved list, but
+# every number shows 0, and the families are in name order, since there is nothing live to rank them by.
+ZERO = {"workforce": 0, "profiles": 0, "coverage_pct": 0.0, "missing": 0, "over_estimate": False}
 
 
 # ---------- families, known sources, the search ----------
@@ -307,45 +312,134 @@ def status(r: dict, f: dict | None = None) -> tuple[str, str]:
     return "lead", "Lead to verify"
 
 
-def search_roles(i: int) -> list[str]:
-    """The roles to search for: the taxonomy's frontline roles, else the commonest PCE titles (briefs.py roles_of)."""
+def search_roles(i: int, country: str = "") -> list[str]:
+    """The roles to search for: the taxonomy's frontline roles, else the commonest PCE titles (briefs.py roles_of).
+    A CDL is a US licence, so elsewhere that role is a commercial heavy-vehicle driver (as in briefs.py)."""
     f = data()["fam"][i]
     taxonomy = f["r"] or f.get("e") or []
     target = [r for r in taxonomy if not EXCL.search(r)]
     if not target:
         target = [t for t, _ in f["p"] if not EXCL.search(t) and not (f["f"] and PROF.search(t))][:8]
+    if country and country != "United States of America":
+        target = [r.replace("Commercial Driver License (CDL) Driver", "Commercial heavy-vehicle driver") for r in target]
     return list(dict.fromkeys(target))
 
 
-def search_text(i: int) -> str:
+# ---------- the brief for Step 1's agents (briefs.py brief()) ----------
+
+US_STATES = ["Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware", "District of Columbia",
+             "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
+             "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire",
+             "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania",
+             "Rhode Island", "South Carolina", "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
+             "West Virginia", "Wisconsin", "Wyoming"]
+CHANNELS = {
+    "Mexico": ["Licence and permit lists that agencies must publish under transparency law (Plataforma Nacional de Transparencia)",
+               "State open-data portals", "State concession registries (taxis, public transport, many holders are individuals)"],
+    "Philippines": ["TESDA registry of certified workers (National Certificates)", "Department of Migrant Workers records for overseas deployment"],
+    "United States of America": ["State licensing boards, one state at a time", "State open-data portals (Socrata)"],
+    "India": ["National Council for Vocational Training certificates", "Skill India / NSDC certification records", "State labour department registrations"],
+}
+WHAT_COUNTS = {
+    "must_have": "A list of named individuals with their job credential (licence, certificate or registration) and at least a city, county or state",
+    "reject": ["Lookups by personal ID or licence number only (one record at a time)", "Lists of businesses only", "Job postings",
+               "Aggregate counts with no names", "Paid per-record data with no bulk option"],
+    "access_order": ["Bulk file download", "API", "Browsable list with paging", "Public-records or transparency request"],
+    "model_source": "Texas TDLR: one free CSV, updated daily, about 666K active individual licences across 39 trade types",
+}
+RETURN_FIELDS = ["name", "url", "owner", "is_government", "estimated_individuals", "fields", "access_mode", "update_frequency",
+                 "licence_or_terms_note", "evidence_url"]
+BUDGET = {"max_searches": 15, "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"}
+BUCKETS = (("loaded_skip", "loaded"), ("leads_send_to_analyst", "lead"), ("dead_ends", "dead"), ("commercial", "commercial"),
+           ("not_people_sources", "not_people"))
+
+
+def brief(country: str, family: str) -> dict:
+    """What the agents get for one family in one country: who to look for, the gap, where and how to
+    search, what counts as a usable source, and every source we already know (so it isn't searched again).
+    The gap uses Trino's numbers when Trino answers, else the saved ones (the page shows 0 instead)."""
+    ci, i = country_index(country), family_index(family)
+    D, f = data(), data()["fam"][i]
+    name = D["countries"][ci]
+    numbers = analyse(country)
+    w, p = numbers["W"][i], numbers["P"][i]
+    if w <= 0:
+        raise UnknownFamily(f"There is no workforce estimate for {f['n']} in {name}.")
+    rows, _ = _rows(numbers, bool(f["f"]))
+    taxonomy = f["r"] or f.get("e") or []
+    excluded = [r for r in taxonomy if EXCL.search(r)]
+    pce = [{"title": t, "profiles_all_countries": n} for t, n in f["p"] if _role_family().get(t.lower()) in (None, i) and not EXCL.search(t)]
+    excluded += [t for t, _ in f["p"] if t not in {x["title"] for x in pce}]
+    target = search_roles(i, name)
+    frontline_onet = [x for x in f["x"] if 31 <= int(x[0][:2]) <= 53]
+    known = [(r, status(r, f)) for r in known_for(ci, f)]
+    kws = _keywords(f)
+
+    def item(r: dict, label: str) -> dict:
+        direct = re.search(r"many tvet", r.get("k") or "", re.I) or any(
+            rx.search(" ".join(str(r.get(x) or "") for x in ("n", "h", "k", "v")).lower()) for rx in kws)
+        note = ". ".join(x for x in [r.get("l"), None if direct else "Multi-profession board: check it covers this family"] if x) or None
+        return {"name": r["n"], "url": r.get("u") or None, "status": label, "state": r.get("s") or None, "access": r.get("a") or None, "note": note,
+                **({"step1": r["s1n"]} if r.get("s1n") else {})}
+
+    m = re.match(r"^.*?[.](?=\s|$)", f["d"])
+    known_states = sorted({r.get("s") for r, _ in known if r.get("s")})
+    today = date.today().isoformat()
+    return {
+        "brief_id": f"SR-{'-'.join(_slug(name).split('-')[:3])}-{'-'.join([w_ for w_ in _slug(f['n']).split('-') if w_ != 'and'][:4])}-{today}",
+        "created": today, "data_as_of": numbers["as_of"], "country": name,
+        "family": {"name": f["n"], "occupation": D["occ"][f["o"]], "definition_short": m.group(0) if m else f["d"], "definition": f["d"],
+                   "target_roles": target, "exclude_roles": [r for r in dict.fromkeys(excluded) if r not in target],
+                   "common_titles_in_our_profiles_all_countries": pce,
+                   "onet": [f"{c} {label}" for c, label in (frontline_onet if f["f"] and frontline_onet else f["x"])]},
+        "gap": {"estimated_workforce": w, "pce_profiles": p, "coverage_pct": round(p / w * 100, 1), "missing_people": max(0, w - p),
+                "rank_in_country": next((k + 1 for k, r in enumerate(rows) if r["i"] == i), 0),
+                "estimate_note": "Profiles exceed the estimate: estimate may be low or profiles over-tagged" if p > w else None},
+        "search": {"languages": D["lang"][ci], "look_first": LOOK_FAM.get(f["n"]) or LOOK_OCC.get(D["occ"][f["o"]])
+                   or ["Professional licensing boards", "National certification bodies", "Open-data portals"],
+                   "country_channels": CHANNELS.get(name, []),
+                   "regions": {"level": "state", "known": known_states, "open": [s for s in US_STATES if s not in known_states]}
+                   if name == "United States of America" else None},
+        "what_counts": WHAT_COUNTS,
+        "known_sources": {bucket: [item(r, label) for r, (kind, label) in known if kind == want] for bucket, want in BUCKETS},
+        "return_fields": RETURN_FIELDS, "budget": BUDGET,
+    }
+
+
+def _slug(text: str) -> str:
+    return re.sub(r"^-|-$", "", re.sub(r"[^a-z0-9]+", "-", text.lower()))
+
+
+def search_text(i: int, country: str = "") -> str:
     """What goes in the search's "People" box: a few roles, and the family they belong to."""
-    f, roles = data()["fam"][i], search_roles(i)[:3]
+    f, roles = data()["fam"][i], search_roles(i, country)[:3]
     text = f"{', '.join(roles)} ({f['n']})" if roles else f["n"]
     return text[:200]
 
 
 def countries(frontline: bool = True) -> dict:
-    """Every country with a workforce estimate, ranked by people missing in the 17 Dec figures."""
-    D, out = data(), []
-    for ci, name in enumerate(D["countries"]):
-        out.append({"country": name, **_totals(_rows(_saved(ci), frontline)[0])})
-    return {"as_of": D["asOf"], "frontline": frontline, "countries": sorted(out, key=lambda c: -c["missing"]),
-            "without_estimate": [o[0] for o in D.get("others", [])]}
+    """Every country with a workforce estimate, in name order. The numbers need Trino, so they show 0 here."""
+    D = data()
+    out = [{"country": name, "workforce": 0, "profiles": 0, "missing": 0, "coverage_pct": None} for name in sorted(D["countries"])]
+    return {"as_of": D["asOf"], "frontline": frontline, "countries": out, "without_estimate": [o[0] for o in D.get("others", [])]}
 
 
 def country_view(country: str, frontline: bool = True, query: Callable[[str], list[list]] = draup.query) -> dict:
     ci = country_index(country)
     numbers = analyse(country, query)
     rows, hidden = _rows(numbers, frontline)
+    live = numbers["source"] == "trino"
     D = data()
     families = []
-    for r in rows:
+    for r in rows if live else sorted(rows, key=lambda r: r["name"]):
         kinds = [status(s, D["fam"][r["i"]])[0] for s in known_for(ci, D["fam"][r["i"]])]
-        families.append({k: v for k, v in r.items() if k != "i"} | {
+        families.append({k: v for k, v in r.items() if k != "i"} | ({} if live else ZERO) | {
             "known_loaded": kinds.count("loaded"), "known_leads": kinds.count("lead"), "known_dead": kinds.count("dead")})
+    totals = _totals(rows) if live else {"workforce": 0, "profiles": 0, "missing": 0, "coverage_pct": None}
     return {"country": D["countries"][ci], "source": numbers["source"], "as_of": numbers["as_of"], "note": numbers["note"],
-            "frontline": frontline, "totals": _totals(rows), "families": families,
-            "hidden": [f"{h['name']} ({h['workforce']:,})" for h in hidden], "no_family": numbers["no_family"]}
+            "frontline": frontline, "totals": totals, "families": families,
+            "hidden": [f"{h['name']} ({h['workforce']:,})" if live else h["name"] for h in hidden],
+            "no_family": numbers["no_family"] if live else 0}
 
 
 def family_view(country: str, family: str, query: Callable[[str], list[list]] = draup.query) -> dict:
@@ -363,11 +457,12 @@ def family_view(country: str, family: str, query: Callable[[str], list[list]] = 
                       "state": r.get("s") or None, "access": r.get("a") or None})
     order = {"lead": 0, "loaded": 1, "commercial": 2, "not_people": 3, "dead": 4}
     m = re.match(r"^.*?[.](?=\s|$)", f["d"])
+    live = numbers["source"] == "trino"
+    figures = {"workforce": w, "profiles": p, "coverage_pct": round(p / w * 100, 1), "missing": max(0, w - p), "over_estimate": p > w,
+               "rank": next((k + 1 for k, r in enumerate(rows) if r["i"] == i), 0)} if live else ZERO | {"rank": 0}
     return {"country": D["countries"][ci], "family": f["n"], "occupation": D["occ"][f["o"]], "frontline": bool(f["f"]),
-            "definition": m.group(0) if m else f["d"], "workforce": w, "profiles": p,
-            "coverage_pct": round(p / w * 100, 1), "missing": max(0, w - p), "over_estimate": p > w,
-            "rank": next((k + 1 for k, r in enumerate(rows) if r["i"] == i), 0), "of": len(rows),
+            "definition": m.group(0) if m else f["d"], **figures, "of": len(rows),
             "source": numbers["source"], "as_of": numbers["as_of"],
             "known": sorted(known, key=lambda k: order[k["kind"]]),
             "look_first": LOOK_FAM.get(f["n"]) or LOOK_OCC.get(D["occ"][f["o"]]) or ["Professional licensing boards", "National certification bodies"],
-            "roles": search_roles(i)[:8], "need": search_text(i), "place": D["countries"][ci]}
+            "roles": search_roles(i, D["countries"][ci])[:8], "need": search_text(i, D["countries"][ci]), "place": D["countries"][ci]}

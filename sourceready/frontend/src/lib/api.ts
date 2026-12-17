@@ -1,4 +1,7 @@
 import type {
+  AgentExample,
+  AgentResult,
+  AgentRun,
   Approval,
   ApprovalResult,
   Company,
@@ -50,6 +53,10 @@ export const api = {
       headers: { 'Content-Type': 'text/csv' },
     }),
   recommend: (need: string, place: string) => post<Recommendation>('/recommend', { need, place }),
+  agentStart: (country: string, family: string, deep: boolean) => post<AgentRun>('/agents/runs', { country, family, deep }),
+  agentRun: (id: string) => get<AgentRun>(`/agents/runs/${encodeURIComponent(id)}`),
+  agentExamples: () => get<AgentExample[]>('/agents/examples'),
+  agentExample: (key: string) => get<AgentResult>(`/agents/examples/${encodeURIComponent(key)}`),
   gapCountries: (frontline: boolean) => get<GapCountries>(`/gaps/countries?frontline=${frontline}`),
   gapAnalyse: (country: string, frontline: boolean) => post<GapAnalysis>('/gaps/analyse', { country, frontline }),
   gapFamily: (country: string, family: string) =>

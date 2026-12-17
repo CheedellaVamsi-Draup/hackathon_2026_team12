@@ -1,0 +1,1963 @@
+{
+ "run": {
+  "id": "jp-construction",
+  "title": "Japan · construction deep dive",
+  "country": "Japan"
+ },
+ "briefs": [
+  {
+   "key": "jp-construction-deep",
+   "brief": {
+    "brief_id": "jp-construction-deep",
+    "country": "Japan",
+    "deep": true,
+    "label": "Construction deep dive",
+    "family": {
+     "name": "Construction Trades & Management",
+     "target_roles": [
+      "Construction Estimator",
+      "Construction Inspector",
+      "Construction Specialist",
+      "Construction Supervisor",
+      "Construction Technician",
+      "Paint Operator",
+      "Rigging Supervisor"
+     ]
+    },
+    "gap": {
+     "estimated_workforce": 4170779,
+     "pce_profiles": 11322,
+     "pce_profiles_before_junk_titles": 12824,
+     "coverage_pct": 0.3,
+     "missing_people": 4159457,
+     "rank_in_country": 2,
+     "estimate_note": null
+    },
+    "search": {
+     "languages": [
+      "Japanese",
+      "English"
+     ]
+    }
+   },
+   "scout_meta": {
+    "model": "sonnet",
+    "searches": [
+     "(gov) 施工管理技術検定 合格者 氏名 公表 合格発表 受検番号",
+     "(gov) 監理技術者資格者証 交付件数 保有者数 建設業技術者センター",
+     "(gov) 施工管理技士 累計合格者数 1級 2級 ...",
+     "(gov) 技能検定 合格者 氏名 公表 建築大工 とび 左官 鉄筋施工 型枠施工 ...",
+     "(gov) 技術検定 合格者 官報 公告 受検番号 氏名 掲載 ...",
+     "(gov) 職業訓練指導員免許 保有者 名簿 公開 ...",
+     "(gov) 監理技術者 資格者証 保有者数 約 万人 ... 個人情報 公開しない",
+     "(industry) 全建総連 組合員数 全国建設労働組合総連合 組合員 約",
+     "(industry) 登録基幹技能者 名簿 氏名 公開 建設業振興基金 登録基幹技能者 検索",
+     "(industry) 全国鉄筋工事業協会 日本型枠工事業協会 会員名簿 技能者 認定 登録 一覧",
+     "(industry) 建設キャリアアップシステム 技能者 閲覧 公開 同意 技能者情報 公開範囲 建設業振興基金 登録技能者数",
+     "(industry) 全建総連 組合員 約60万人 建設国保 2025 全国建設労働組合総連合について",
+     "(industry) 全国鉄筋工事業協会 登録鉄筋基幹技能者 認定者 一覧 公開",
+     "(industry) 職長・安全衛生責任者教育 修了者 名簿 検索 建設業労働災害防止協会 修了証 照会 個人情報",
+     "(industry) 建設キャリアアップシステム 技能者登録数 2026 建設業振興基金 登録技能者",
+     "(industry) CCUS 技能者情報 第三者提供 閲覧 外部システム連携 API 事業者 利用規約",
+     "(local) 優秀施工者国土交通大臣顕彰 建設マスター 受賞者 名簿 令和",
+     "(local) 青年優秀施工者 国土交通大臣顕彰 受賞者一覧 職種 会社名",
+     "(local) 都道府県 優秀技能者 表彰 建設 卓越技能者 受賞者名簿 職種 氏名",
+     "(local) 優秀施工者国土交通大臣顕彰 建設マスター 昭和63年度から 創設 累計 顕彰者数",
+     "(local) 技能五輪全国大会 建築大工 左官 配管 職種 入賞者 氏名 所属 成績一覧 中央職業能力開発協会",
+     "(local) 県 優秀施工者 知事表彰 建設業 優秀技能者 表彰 受賞者 氏名 職種 勤務先 一覧",
+     "(platforms) 助太刀 登録者数 職人 アプリ プレスリリース 2026",
+     "(platforms) クラフトバンク 登録 職人 会社 数 プレスリリース",
+     "(platforms) 職人さんドットコム ツクリンク 登録職人数 建設 マッチング",
+     "(platforms) 建設業 職人 人材 データベース 登録者数 建設ディレクト 職人プロフィール 公開 一覧"
+    ],
+    "rejected_on_sight": [
+     {
+      "name": "MLIT 官報/gazette passer notices",
+      "url": "",
+      "reason": "No gazette publication of 施工管理 passer names found in the two searches; MLIT pass notices say only counts."
+     },
+     {
+      "name": "主任技術者",
+      "url": "",
+      "reason": "No separate register exists; it is a role on a project, based on qualifications or experience, with no public list. Not searched further."
+     },
+     {
+      "name": "MLIT 建設マスター program page",
+      "url": "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000062.html",
+      "reason": "Counts only, no names; useful for totals (13,762 cumulative, 222 in 1992 up to ~500 peak)."
+     },
+     {
+      "name": "職人さんドットコム",
+      "url": "",
+      "reason": "No count or terms found within budget; not opened."
+     },
+     {
+      "name": "Construction staffing firms and data vendors",
+      "url": "",
+      "reason": "Search returned only job-DB and MLIT pages; no vendor with named-worker data found."
+     },
+     {
+      "name": "建設キャリアアップシステム (ccus_data_tourokusu.pdf)",
+      "url": "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/content/ccus_data_tourokusu.pdf",
+      "reason": "Seen in search results only; belongs to the industry angle."
+     }
+    ],
+    "notes": "Government registers: Budget used: 7 searches, 6 fetches. Net: no government register of construction workers publishes names. Exam-number lists only (施工管理, 技能検定). Names are held by exam bodies, MLIT and CE財団, so only partnership routes. MLIT open data and prefecture-specific lists were not checked. The 技能士 totals by trade were not obtained. Registered 基幹技能者 was excluded as already checked. The fetch answers are summaries, so counts rest on those. | Industry systems: Used 7 new searches and 8 fetches. Search results gave titles only, so findings rest on fetched pages (tool summaries). Not opened: association own sites, 全建総連 own site, CCUS career-link page. No public named-worker list found for any industry body; all routes are partnership. | Named award lists: 6 searches, 6 fetches used. Not opened: 技能グランプリ, national 技能五輪 lists, other prefectures, municipal open data (none found). Home addresses appear in lists; do not collect. APPI applies. | Worker platforms: Used 4 searches and 4 fetches. sukedachi.com not retried. Worker-level counts, public profile pages, and API or partnership programs were not confirmed for any platform. Staffing firms and data vendors not covered."
+   },
+   "candidates": [
+    {
+     "id": "gov-c1",
+     "scout": {
+      "id": "gov-c1",
+      "name": "施工管理技術検定 passer notices (1級/2級, 7 disciplines)",
+      "name_ja": "施工管理技術検定 合格発表",
+      "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000963590.pdf",
+      "publisher": "MLIT regional bureaus / 建設業振興基金 (FCIP) / 全国建設研修センター",
+      "source_type": "Government registers · route: partnership · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "Construction Supervisor",
+       "Construction Technician",
+       "Construction Inspector"
+      ],
+      "claimed_records": "Annual passers FY2023: 1級 second-stage 27,933 + 2級 second-stage 40,834 (about 68.8K new 技士 a year; first-stage 技士補 108,777). Cumulative register not found.",
+      "individual_level": "no",
+      "access_hint": "unknown",
+      "evidence": [
+       {
+        "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000963590.pdf",
+        "quote": "No. 受検番号 お問い合わせ番号 (exam number and tracking number columns, no names)"
+       },
+       {
+        "url": "https://www.mlit.go.jp/report/press/tochi_fudousan_kensetsugyo13_hh_000001_00241.html",
+        "quote": "passer counts by discipline only; no names"
+       }
+      ],
+      "why_relevant": "Largest named-qualification pool for site managers, but names are NOT published: only exam numbers and aggregates. Holders are known only to the exam bodies and MLIT.",
+      "scout_confidence": "high",
+      "route": "partnership",
+      "angle": "Government registers",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "gov-c1",
+      "name": "施工管理技術検定 passer notices",
+      "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000963590.pdf",
+      "route": "partnership",
+      "fields": [
+       "受検番号 -> none (no names published)"
+      ],
+      "individual_level": "no",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Annual FY2023 second-stage passers 27,933 (1級) + 40,834 (2級) = 68,767 (scout, MLIT release); cumulative register not found. Not re-opened."
+      },
+      "freshness": "Annual",
+      "access": "request",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "Exam numbers only; names held by exam bodies."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Names not published (scout opened the PDF: exam numbers, no names); I did not re-open",
+       "Holders overlap with CCUS (qualification field) and gov-c2",
+       "If a partnership gave access, annual flow ~68.8K x 0.997 = 68,561 per year"
+      ],
+      "evidence_urls": [
+       "https://www.ktr.mlit.go.jp/ktr_content/content/000963590.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "gov-c1",
+      "name": "施工管理技術検定 passer notices",
+      "decision": "reject",
+      "gate_failed": "no individual people (exam numbers only)",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 15,
+       "harvestability": 0,
+       "mapping": 0,
+       "freshness": 5,
+       "total": 20
+      },
+      "rationale": "The published pass lists carry exam and enquiry numbers, not names (about 68.8K second-stage passers in FY2023). Names sit with the exam bodies, so this is a low-ranked partnership target that overlaps the CE財団 card holders and CCUS qualification records.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "gov-c2",
+     "scout": {
+      "id": "gov-c2",
+      "name": "監理技術者資格者証 holder register",
+      "name_ja": "監理技術者資格者証",
+      "url": "https://www.mlit.go.jp/common/000132680.pdf",
+      "publisher": "MLIT, issued by 建設業技術者センター (CE財団)",
+      "source_type": "Government registers · route: partnership · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "Construction Supervisor"
+      ],
+      "claimed_records": "About 670,000 cards issued cumulatively to Oct 2010 (MLIT PDF); 1級土木施工管理技士 holders of the card 315,221 at end FY2020 (MLIT PDF). Current total not found.",
+      "individual_level": "yes",
+      "access_hint": "unknown",
+      "evidence": [
+       {
+        "url": "https://www.mlit.go.jp/common/000132680.pdf",
+        "quote": "現場での本人確認方法 (on-site identity check method) noted as an issue"
+       },
+       {
+        "url": "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/content/001443069.pdf",
+        "quote": "aggregate counts only; no names"
+       }
+      ],
+      "why_relevant": "Individual-level register exists, but no public list or lookup was found; verification is by showing the card. Opened pages give only aggregates.",
+      "scout_confidence": "medium",
+      "route": "partnership",
+      "angle": "Government registers",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "gov-c2",
+      "name": "監理技術者資格者証 holders",
+      "url": "https://www.mlit.go.jp/common/000132680.pdf",
+      "route": "partnership",
+      "fields": [
+       "holder identity, employer, qualifications, photo on card; no public list -> name, employer, credentials if shared"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 670000,
+       "individuals_in_scope": "unknown",
+       "basis": "MLIT PDF I opened: about 670,000 cards issued cumulatively to end Oct 2010 (stale; includes lapsed). 315,221 1級土木 card holders end FY2020 per scout."
+      },
+      "freshness": "Counts 2010 and 2020; stale",
+      "access": "request",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "Card shown on site; page does not say names are published; none found."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Current register size not found",
+       "Names not published; issued by 建設業技術者センター",
+       "Overlaps gov-c1 (qualification) and CCUS"
+      ],
+      "evidence_urls": [
+       "https://www.mlit.go.jp/common/000132680.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "gov-c2",
+      "name": "監理技術者資格者証 holders",
+      "decision": "reject",
+      "gate_failed": "legal restricted / no lawful bulk route",
+      "score": {
+       "value": 18,
+       "uniqueness": 6,
+       "trust": 15,
+       "harvestability": 0,
+       "mapping": 7,
+       "freshness": 2,
+       "total": 48
+      },
+      "rationale": "This is an individual-level register (about 670K cards issued to Oct 2010; current size not found), but it is checked only by showing the card on site, with no public list or lookup. It is partnership target #2 for the supervisor layer, which partly sits outside CCUS but overlaps exam passers and CCUS qualification records.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "gov-c3",
+     "scout": {
+      "id": "gov-c3",
+      "name": "技能検定 passer lists by prefecture (建築大工, とび, 左官 etc.)",
+      "name_ja": "技能検定 合格者受検番号一覧",
+      "url": "https://www.pref.saitama.lg.jp/a0811/kentei-gokaku/r7zenki1kyuu.html",
+      "publisher": "Prefectural 職業能力開発協会 / prefecture (MHLW system)",
+      "source_type": "Government registers · route: partnership · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "Construction Technician",
+       "Paint Operator"
+      ],
+      "claimed_records": "Per-session lists of exam numbers; cumulative not found.",
+      "individual_level": "no",
+      "access_hint": "browsable list",
+      "evidence": [
+       {
+        "url": "https://www.pref.saitama.lg.jp/a0811/kentei-gokaku/r7zenki1kyuu.html",
+        "quote": "実技試験と学科試験の両方に合格した方の受検番号を掲載しています"
+       }
+      ],
+      "why_relevant": "Confirms prior finding: exam numbers only, no names. Trades 建築大工, とび, 左官 appear; 鉄筋施工 and 型枠施工 not on the page opened.",
+      "scout_confidence": "high",
+      "route": "partnership",
+      "angle": "Government registers",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "gov-c3",
+      "name": "技能検定 passer lists by prefecture",
+      "url": "https://www.pref.saitama.lg.jp/a0811/kentei-gokaku/r7zenki1kyuu.html",
+      "route": "partnership",
+      "fields": [
+       "受検番号 only -> none"
+      ],
+      "individual_level": "no",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Exam-number lists per session (scout)"
+      },
+      "freshness": "Per session",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "No names published."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "No names"
+      ],
+      "evidence_urls": [
+       "https://www.pref.saitama.lg.jp/a0811/kentei-gokaku/r7zenki1kyuu.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "gov-c3",
+      "name": "技能検定 passer lists by prefecture",
+      "decision": "reject",
+      "gate_failed": "no individual people (exam numbers only; already checked in the all-families pass)",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 15,
+       "harvestability": 0,
+       "mapping": 0,
+       "freshness": 5,
+       "total": 20
+      },
+      "rationale": "The prefecture pages publish only the exam numbers of passers, which confirms the earlier dead end. There is nothing to load and no named holder worth approaching beyond CCUS.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "gov-c4",
+     "scout": {
+      "id": "gov-c4",
+      "name": "職業訓練指導員免許 register",
+      "name_ja": "職業訓練指導員免許",
+      "url": "https://www.pref.saitama.lg.jp/a0811/sidouin/",
+      "publisher": "Prefectures (licence issuers)",
+      "source_type": "Government registers · route: partnership · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "Construction Specialist"
+      ],
+      "claimed_records": "unknown; no register size found",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "evidence": [
+       {
+        "url": "https://www.cao.go.jp/bunken-suishin/teianbosyu/doc/r06/tb_r6fu_12mhlw_158_b.pdf",
+        "quote": "licence application process only; no mention of a register or list"
+       }
+      ],
+      "why_relevant": "Prefectures issue the licence, but no public holder list was found; search snippets only for the prefecture pages. Small and mostly not construction-specific.",
+      "scout_confidence": "low",
+      "route": "partnership",
+      "angle": "Government registers",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "gov-c4",
+      "name": "職業訓練指導員免許 register",
+      "url": "https://www.pref.saitama.lg.jp/a0811/sidouin/",
+      "route": "partnership",
+      "fields": [
+       "none public"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "No register size found"
+      },
+      "freshness": "unknown",
+      "access": "unknown",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "No public list found (scout, low confidence)."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Small and not construction specific"
+      ],
+      "evidence_urls": [
+       "https://www.pref.saitama.lg.jp/a0811/sidouin/"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "gov-c4",
+      "name": "職業訓練指導員免許 register",
+      "decision": "reject",
+      "gate_failed": "no opened evidence for key claims (no public list found)",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 15,
+       "harvestability": 0,
+       "mapping": 0,
+       "freshness": 0,
+       "total": 15
+      },
+      "rationale": "No holder list or register size was found; the opened page covers only the application process. The licence is small and mostly not construction-specific.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c1",
+     "scout": {
+      "id": "industry-c1",
+      "name": "Construction Career Up System (CCUS) technician registry",
+      "name_ja": "建設キャリアアップシステム 技能者登録",
+      "url": "https://www.ccus.jp/",
+      "publisher": "一般財団法人建設業振興基金 (CCUS事業本部)",
+      "source_type": "Industry systems · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "all site technicians (skilled trades, supervisors)"
+      ],
+      "claimed_records": "1.93M registered technicians at end Oct 2026 (MLIT page); 1,893,445 at 2026-07-31 (日建連 relay); 1,581,554 at end Dec 2024 (operator page)",
+      "individual_level": "yes",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://nikkenren.com/sougou/pdf/careerup/ccus_202608.pdf",
+        "quote": "技能者登録数 1,893,445 (fetched, summary by tool)"
+       },
+       {
+        "url": "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/ccus_ginousya.html",
+        "quote": "登録した段階では技能者個人の情報は非開示となっています。"
+       },
+       {
+        "url": "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/content/ccus_data_tourokusu.pdf",
+        "quote": "193万人 (end Oct 2026; fetched, tool summary)"
+       },
+       {
+        "url": "https://www.ccus.jp/attachments/show/about-ccus_202501",
+        "quote": "1,581,554 (end Dec 2024); fields: name, trade, qualifications, work history"
+       }
+      ],
+      "why_relevant": "Largest named-worker system for the trades (about 45% of the 4.17M estimate), holding work history, skills and qualifications. Not public: personal data is non-public by default. Operator page lists name, birth date, address, employer, trade, qualifications, training, commendations; no technician-controlled public disclosure or searchable technician list found (only company-side publishing and shop directories).",
+      "scout_confidence": "high",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c1",
+      "name": "CCUS technician registry (建設キャリアアップシステム)",
+      "url": "https://www.ccus.jp/",
+      "route": "partnership",
+      "fields": [
+       "氏名 -> name",
+       "生年月日 -> (age only; do not store DOB)",
+       "住所 -> location (APPI; prefecture only)",
+       "所属事業者名 -> employer",
+       "職種 大分類/小分類 -> trade/title",
+       "保有資格 -> credentials",
+       "技能ランク(レベル) -> skill level",
+       "研修受講履歴 -> training",
+       "表彰等 -> commendations",
+       "就業履歴 -> work history",
+       "国籍/在留資格 -> sensitive, never collect"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 1939966,
+       "individuals_in_scope": 1939966,
+       "basis": "MLIT 技能者総数 1,939,966 at end Oct 2026 (ccus_data_syokusyu.pdf); MLIT overview page says 1.93M; 317K firms of which 110K sole proprietors. Includes electricians (412K), carpenters (294K), general labourers, so not all are target roles."
+      },
+      "freshness": "Monthly; end Oct 2026 published 2026-09/12 by MLIT; operator posts monthly 運営状況 reports (to Nov 2026, dated 2026-12-14)",
+      "access": "request",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "MLIT: 登録した段階では技能者個人の情報は非開示となっています。 No public list or lookup."
+      },
+      "estimated_new_people": 1934146,
+      "issues": [
+       "Proxy = 1,939,966 x 0.997; overlaps with c2, c4, c5, c7, gov-c1/c2 (union members and licence holders are inside CCUS)",
+       "Earlier figures: 1,893,445 at 2026-07-31 (日建連 relay), 1,581,554 end Dec 2024, so about +350K in 22 months",
+       "Official statistics are aggregate only (monthly ccusOperationalStatus PDFs on ccus.jp, by trade); no offer of anonymised or record-level data found on pages opened",
+       "Only route is via worker consent or certified-operator API (c2); a data buyer is not a defined party",
+       "ccus.jp bars reproduction of site content"
+      ],
+      "evidence_urls": [
+       "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/content/ccus_data_tourokusu.pdf",
+       "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/content/ccus_data_syokusyu.pdf",
+       "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/ccus_ginousya.html",
+       "https://www.ccus.jp/p/info",
+       "https://www.mlit.go.jp/tochi_fudousan_kensetsugyo/const/ccus_kankeishiryo.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c1",
+      "name": "CCUS technician registry (建設キャリアアップシステム)",
+      "decision": "reject",
+      "gate_failed": "legal restricted / no lawful bulk route",
+      "score": {
+       "value": 30,
+       "uniqueness": 18,
+       "trust": 13,
+       "harvestability": 0,
+       "mapping": 10,
+       "freshness": 10,
+       "total": 81
+      },
+      "rationale": "CCUS is the largest named-worker system, with 1,939,966 technicians at end Oct 2026 and name, trade, employer, skill level and qualifications on file (the score is shown only for ranking). Personal data is non-disclosed and there is no public list, lookup or data offer, so it fails the harvest gate and becomes partnership target #1.",
+      "rechecked": [
+       "mlit.go.jp ccus_data_tourokusu.pdf: 193万人 technicians, 31.7万 firms (11.0万 sole proprietors), end Oct 2026",
+       "mlit.go.jp ccus_data_syokusyu.pdf: 技能者総数 1,939,966; by-trade table mixes CCUS and 2020 census columns, so the in-scope share was not measured",
+       "non-disclosure quote (ccus_ginousya.html) not re-opened; scout and analyst both read it"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c2",
+     "scout": {
+      "id": "industry-c2",
+      "name": "CCUS standard API linkage (就業履歴データ登録標準API連携 共同利用契約)",
+      "name_ja": "就業履歴データ登録標準API連携共同利用契約",
+      "url": "https://www.auth.ccus.jp/files/terms/就業履歴データ登録標準API連携共同利用契約書_1.0版_○○○○株式会社_1.0版.pdf",
+      "publisher": "建設業振興基金 with Fujifilm Imaging Systems",
+      "source_type": "Industry systems · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "technicians on sites using linked systems"
+      ],
+      "claimed_records": "same pool as c1; 34 worker data items per Appendix 1",
+      "individual_level": "yes",
+      "access_hint": "API",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://www.auth.ccus.jp/files/terms/就業履歴データ登録標準API連携共同利用契約書_1.0版_○○○○株式会社_1.0版.pdf",
+        "quote": "Appendix 1: 34 worker items (tool summary of fetched PDF)"
+       }
+      ],
+      "why_relevant": "A real API route exists, but only for site-management system operators, and use is limited to prime contractors, upper subcontractors and the worker's employer. Data must be deleted on termination. A third-party data buyer would need to be, or work through, a certified operator.",
+      "scout_confidence": "medium",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c2",
+      "name": "CCUS standard API joint-use contract (就業履歴データ登録標準API連携共同利用契約)",
+      "url": "https://www.auth.ccus.jp/files/terms/就業履歴データ登録標準API連携共同利用契約書_1.0版_○○○○株式会社_1.0版.pdf",
+      "route": "partnership",
+      "fields": [
+       "Appendix 1 lists 34 worker items: 氏名, 性別, 生年月日, 血液型, 住所, 電話番号, FAX, emergency contact (3 items), 所属事業者名, 雇用年月日, insurance and 建退共/中退共 status (9 items), 健康診断, 職種 大/小, 有効期限, 保有資格, 技能ランク, 研修受講履歴, 表彰等, 国籍, 在留資格, 在留期間, カード発行回数 -> name, trade, employer, credentials, location (rest out of scope/sensitive)"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 1939966,
+       "individuals_in_scope": 1939966,
+       "basis": "Same pool as industry-c1; not additive"
+      },
+      "freshness": "Contract template version 1.0; live API",
+      "access": "API",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "Sharing limited to 元請, 上位下請 and the worker's own employer; other purposes prohibited. Deletion on termination (Art. 6)."
+      },
+      "estimated_new_people": 1934146,
+      "issues": [
+       "Same people as c1, do not add",
+       "Parties are three: the system operator (甲, a certified 事業者 running an API-linked site system), 建設業振興基金 (乙, signed by 理事長), Fujifilm Imaging Systems (丙). No separate eligibility beyond holding a 認定契約 certification, so only a certified site-management operator may sign",
+       "Data usable only within contract purpose and scope; must be destroyed with certificate on termination; contract has no statistics or anonymisation clause",
+       "A data buyer cannot sign; only route is partnering with a certified operator for aggregated or consented use, or asking the Foundation for statistics"
+      ],
+      "evidence_urls": [
+       "https://www.auth.ccus.jp/files/terms/就業履歴データ登録標準API連携共同利用契約書_1.0版_○○○○株式会社_1.0版.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c2",
+      "name": "CCUS standard API joint-use contract",
+      "decision": "reject",
+      "gate_failed": "legal restricted / no lawful bulk route",
+      "score": {
+       "value": 30,
+       "uniqueness": 0,
+       "trust": 13,
+       "harvestability": 0,
+       "mapping": 10,
+       "freshness": 10,
+       "total": 63
+      },
+      "rationale": "The API is real but is open only to certified site-management system operators, and only for the prime contractor, upper subcontractors and the worker's employer; data must be destroyed when the contract ends. It holds the same people as industry-c1, so it is folded into that partnership ask as one possible mechanism, not an extra pool.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c3",
+     "scout": {
+      "id": "industry-c3",
+      "name": "CCUS career-link / certified operator information",
+      "name_ja": "CCUS キャリアリンク・認定事業者",
+      "url": "https://ccus.jp/attachments/show/careerlink",
+      "publisher": "建設業振興基金",
+      "source_type": "Industry systems · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "technicians"
+      ],
+      "claimed_records": "not opened",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://ccus.jp/attachments/show/careerlink",
+        "quote": "search snippet only, page not opened"
+       }
+      ],
+      "why_relevant": "Seen only in search results; may describe worker-consented sharing with other services.",
+      "scout_confidence": "low",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c3",
+      "name": "CCUS career-link / certified operators",
+      "url": "https://ccus.jp/attachments/show/careerlink",
+      "route": "partnership",
+      "fields": [
+       "unknown"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Not opened; scout saw a search snippet only"
+      },
+      "freshness": "unknown",
+      "access": "unknown",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Not opened. Presumed same consent regime as CCUS."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Unopened; part of the CCUS pool, no extra people"
+      ],
+      "evidence_urls": [
+       "https://ccus.jp/attachments/show/careerlink"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c3",
+      "name": "CCUS career-link / certified operators",
+      "decision": "reject",
+      "gate_failed": "no opened evidence for key claims",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 13,
+       "harvestability": 0,
+       "mapping": 0,
+       "freshness": 0,
+       "total": 13
+      },
+      "rationale": "Only a search snippet was seen; no page was opened. Any people it covers sit inside the CCUS pool, so it adds nothing beyond partnership target #1.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c4",
+     "scout": {
+      "id": "industry-c4",
+      "name": "National Federation of Construction Workers' Unions (Zenkensoren)",
+      "name_ja": "全国建設労働組合総連合(全建総連)",
+      "url": "https://www.mhlw.go.jp/content/11600000/001566407.pdf",
+      "publisher": "全建総連",
+      "source_type": "Industry systems · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "carpenters, trade craftspeople, one-man contractors"
+      ],
+      "claimed_records": "About 596K members (595,791, June 2025 per MHLW table, org attribution not fully confirmed); 646K in 2010 (MHLW)",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://www.mhlw.go.jp/toukei/itiran/roudou/roushi/kiso/10/fuhyo2.html",
+        "quote": "全建総連 646千人 (2010, tool summary)"
+       },
+       {
+        "url": "https://www.mhlw.go.jp/content/11600000/001566407.pdf",
+        "quote": "595,791 (June 2025, tool summary)"
+       }
+      ],
+      "why_relevant": "Largest body of self-employed and small-firm tradespeople (carpenters, plasterers etc.). No public member list found; member records are held by prefectural unions and the federation, so only a partnership or aggregate-audience route is plausible. Not opened: the union's own site.",
+      "scout_confidence": "medium",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c4",
+      "name": "全建総連 (National Federation of Construction Workers' Unions)",
+      "url": "https://www.zenkensoren.org/zenken_page/",
+      "route": "partnership",
+      "fields": [
+       "no public member data; membership held by 53 prefectural unions -> name, trade, employer would be held by unions"
+      ],
+      "individual_level": "no",
+      "records": {
+       "total": 602527,
+       "individuals_in_scope": 602527,
+       "basis": "全建総連 own site: 組織人員 602,527 at end Dec 2024 (survey). MHLW table shows 595,791 June 2025. Includes retirees/family members possibly; not confirmed."
+      },
+      "freshness": "Annual survey; Dec 2024 on own site",
+      "access": "request",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "No member list published; site says nothing on member data. Joining is through prefectural unions."
+      },
+      "estimated_new_people": 600719,
+      "issues": [
+       "Proxy 602,527 x 0.997; overlaps heavily with CCUS (many members are registered)",
+       "Federation of 53 prefectural unions; any deal needs member consent and union-by-union agreement; APPI",
+       "Union site gave no personal-data policy on the page opened"
+      ],
+      "evidence_urls": [
+       "https://www.zenkensoren.org/zenken_page/",
+       "https://www.mhlw.go.jp/content/11600000/001566407.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c4",
+      "name": "全建総連 (National Federation of Construction Workers' Unions)",
+      "decision": "reject",
+      "gate_failed": "legal restricted / no lawful bulk route",
+      "score": {
+       "value": 24,
+       "uniqueness": 5,
+       "trust": 8,
+       "harvestability": 0,
+       "mapping": 4,
+       "freshness": 5,
+       "total": 46
+      },
+      "rationale": "About 600K members (602,527 at end Dec 2024 on the union's own site; 595,791 in June 2025 per MHLW), held by 53 prefectural unions with no public list. It is a partnership target for a member-consent channel only, and largely the same people as CCUS, so its count must not be added to CCUS.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c5",
+     "scout": {
+      "id": "industry-c5",
+      "name": "Registered Core Skilled Worker (登録基幹技能者) programme by trade bodies",
+      "name_ja": "登録基幹技能者",
+      "url": "https://www.mlit.go.jp/common/001113025.pdf",
+      "publisher": "MLIT with 52 trade bodies (鉄筋 全国鉄筋工事業協会, 型枠 日本型枠工事業協会, とび 日本建設躯体工事業団体連合会/日本鳶工業連合会, 左官 日本左官業組合連合会, 塗装 日本塗装工業会)",
+      "source_type": "Industry systems · route: partnership · professional body",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "registered core skilled workers",
+       "site leaders by trade"
+      ],
+      "claimed_records": "count not published on pages opened",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://www.mlit.go.jp/common/001113025.pdf",
+        "quote": "52 種目, each with implementing body (tool summary)"
+       },
+       {
+        "url": "https://www.mlit.go.jp/totikensangyo/const/sosei_const_tk1_000012.html",
+        "quote": "Lists organisations only, no registrant names (tool summary)"
+       }
+      ],
+      "why_relevant": "Elite site leaders (rigging, formwork, rebar etc.), a good fit for supervisor roles. MLIT and body pages list organisations only; each association holds its registrants and could be approached. Not opened: individual associations' own sites.",
+      "scout_confidence": "medium",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c5",
+      "name": "登録基幹技能者 (Registered Core Skilled Workers)",
+      "url": "https://www.mlit.go.jp/common/001113025.pdf",
+      "route": "partnership",
+      "fields": [
+       "registrant name, trade, employer held by each trade body; not public"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Count not published on pages the scout opened; not re-opened"
+      },
+      "freshness": "unknown",
+      "access": "request",
+      "legal": {
+       "verdict": "verify",
+       "basis": "MLIT lists implementing bodies only; no registrant names (scout, tool summary)."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Small elite subset; registered in CCUS as qualification, so inside c1 pool",
+       "One check not re-run; scout evidence only"
+      ],
+      "evidence_urls": [
+       "https://www.mlit.go.jp/common/001113025.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c5",
+      "name": "登録基幹技能者 (Registered Core Skilled Workers)",
+      "decision": "reject",
+      "gate_failed": "no individual people (no public registrant list; already checked as counts-only in the all-families pass)",
+      "score": {
+       "value": 0,
+       "uniqueness": 3,
+       "trust": 12,
+       "harvestability": 0,
+       "mapping": 3,
+       "freshness": 0,
+       "total": 18
+      },
+      "rationale": "The MLIT pages list only the 52 implementing trade bodies, not registrants, and the brief already records these lists as counts only. These registrants are an elite subset recorded as a qualification inside CCUS, and their size is unproven, so they are not listed separately as a partnership target.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c6",
+     "scout": {
+      "id": "industry-c6",
+      "name": "Trade association member and certified-worker lists (鉄筋, 型枠, とび, 左官, 塗装)",
+      "name_ja": "業種別団体 会員・認定技能者",
+      "url": "https://www.mlit.go.jp/common/001113025.pdf",
+      "publisher": "全国鉄筋工事業協会; 日本型枠工事業協会; 日本鳶工業連合会; 日本左官業組合連合会; 日本塗装工業会",
+      "source_type": "Industry systems · route: partnership · professional body",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "rebar, formwork, scaffolding, plastering, painting workers"
+      ],
+      "claimed_records": "unknown; association sites not opened",
+      "individual_level": "no",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://www.mlit.go.jp/common/001113025.pdf",
+        "quote": "association names per trade (tool summary)"
+       }
+      ],
+      "why_relevant": "Members are mostly firms, so public lists would be companies, which do not count. Individuals appear only as certified workers, with no public list found. Partnership with the associations is the realistic route.",
+      "scout_confidence": "low",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c6",
+      "name": "Trade association member / certified-worker lists",
+      "url": "https://www.mlit.go.jp/common/001113025.pdf",
+      "route": "partnership",
+      "fields": [
+       "company members mainly"
+      ],
+      "individual_level": "no",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Association sites not opened"
+      },
+      "freshness": "unknown",
+      "access": "unknown",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Not opened."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Mostly firm lists, which do not count"
+      ],
+      "evidence_urls": [
+       "https://www.mlit.go.jp/common/001113025.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c6",
+      "name": "Trade association member / certified-worker lists",
+      "decision": "reject",
+      "gate_failed": "no individual people",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 9,
+       "harvestability": 0,
+       "mapping": 2,
+       "freshness": 0,
+       "total": 11
+      },
+      "rationale": "The association members are firms, which do not count, and no public list of certified workers was found. No association site was opened, so nothing supports individual-level data.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "industry-c7",
+     "scout": {
+      "id": "industry-c7",
+      "name": "Safety training completion (職長・安全衛生責任者教育, 特別教育)",
+      "name_ja": "職長教育・安全衛生責任者教育修了者",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000152296.html",
+      "publisher": "MHLW; training bodies such as 建災防",
+      "source_type": "Industry systems · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "foremen",
+       "safety managers"
+      ],
+      "claimed_records": "no central registry found",
+      "individual_level": "no",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000152296.html",
+        "quote": "修了を証する書面を交付し (certificate issued by training body)"
+       }
+      ],
+      "why_relevant": "Each training body keeps its own roster (5-year retention for re-education), with no central public registry. Training records are also fed into CCUS, so the CCUS route covers this.",
+      "scout_confidence": "medium",
+      "angle": "Industry systems",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "industry-c7",
+      "name": "Safety training completion (職長・安全衛生責任者教育, 特別教育)",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000152296.html",
+      "route": "partnership",
+      "fields": [
+       "completion certificates held by each training body; no central register"
+      ],
+      "individual_level": "no",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "No central registry (scout)"
+      },
+      "freshness": "n/a",
+      "access": "request",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "No public list; certificates issued to individuals only."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Training records also feed CCUS (c1)"
+      ],
+      "evidence_urls": [
+       "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000152296.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "industry-c7",
+      "name": "Safety training completion (職長・安全衛生責任者教育, 特別教育)",
+      "decision": "reject",
+      "gate_failed": "no individual people (no public or central register)",
+      "score": {
+       "value": 0,
+       "uniqueness": 2,
+       "trust": 9,
+       "harvestability": 0,
+       "mapping": 0,
+       "freshness": 0,
+       "total": 11
+      },
+      "rationale": "Each training body keeps its own roster and issues certificates to individuals; there is no central or public register. These records also feed CCUS, so the CCUS ask covers them.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "local-c1",
+     "scout": {
+      "id": "local-c1",
+      "name": "MLIT Excellent Construction Worker commendation (建設マスター) yearly recipient lists",
+      "name_ja": "優秀施工者国土交通大臣顕彰(建設マスター) 受賞者名簿",
+      "url": "https://www.mlit.go.jp/report/press/content/001767117.pdf",
+      "publisher": "MLIT (Land, Infrastructure, Transport and Tourism)",
+      "source_type": "Named award lists · route: public browsable · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "skilled trades: 鉄筋工, 造園工, さく井工 and other construction trades"
+      ],
+      "claimed_records": "FY2024: 452 named recipients (opened). Program page states cumulative total 13,762 since 1992, but names are published only as per-year press-release PDFs; I opened FY2024 only (plus FY2023 青年 list); older years not verified as online. Estimated named and online: roughly 450/yr x 2017-2024 = ~3,600 (estimate from search-result PDFs of 2017, 2019, 2021, 2023, 2024, not opened for 2017-2022).",
+      "individual_level": "yes",
+      "access_hint": "browsable list",
+      "route": "public browsable",
+      "evidence": [
+       {
+        "url": "https://www.kkr.mlit.go.jp/news/top/press/2024/cekddo0000001hac-att/20241011-2kensetumasutar.pdf",
+        "quote": "被顕彰者の決定 建設マスター（４５２名）"
+       },
+       {
+        "url": "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000062.html",
+        "quote": "total of 13,762 (as read by fetch summary)"
+       }
+      ],
+      "why_relevant": "Named tradespeople with trade, employer, employer location and home prefecture/city; PDF per year, about 450/yr. Home address field is personal data (APPI): harvest only name, trade, employer, prefecture.",
+      "scout_confidence": "high",
+      "angle": "Named award lists",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "local-c1",
+      "name": "MLIT 建設マスター (優秀施工者国土交通大臣顕彰) recipient lists",
+      "url": "https://www.mlit.go.jp/report/press/content/001767117.pdf",
+      "route": "public browsable",
+      "fields": [
+       "氏名 -> name",
+       "フリガナ -> name reading",
+       "性別 -> gender (do not store)",
+       "年齢 -> age",
+       "現住所 (prefecture + municipality) -> location (keep prefecture)",
+       "職種 -> trade/title",
+       "勤務先 -> employer",
+       "勤務先所在地 -> employer location"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 13762,
+       "individuals_in_scope": "about 4,500 online (estimate)",
+       "basis": "I opened FY2024 PDF: 別紙名簿1 has 452 names over 15 pages (same PDF also holds the junior list, 4 pages, 121 names). FY2026 release says 446 + 120 (lists are attachments, not opened). Programme page: 13,762 cumulative since 1992 (35 rounds). Names online per year: search hits for FY2017-FY2026 releases, not all opened; the MLIT programme page itself links no lists, so lists sit in each year's press release (MLIT and regional bureau sites). Estimate ~10 years x ~450."
+      },
+      "freshness": "Annual, announced early October (FY2026 on 2026-10-07)",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Published government press release naming recipients; APPI still applies to reuse; home municipality and age are extra personal data."
+      },
+      "estimated_new_people": 4486,
+      "issues": [
+       "Format: PDF table in press release, text-extractable (not scanned per fetch)",
+       "Harvest only name, trade, employer, prefecture; skip age, gender, municipality",
+       "These are award winners, probably also in CCUS; proxy overstates true Draup-new count",
+       "Mixed years/URLs per release; no single index page found"
+      ],
+      "evidence_urls": [
+       "https://www.kkr.mlit.go.jp/news/top/press/2024/cekddo0000001hac-att/20241011-2kensetumasutar.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_01786.pdf",
+       "https://www.mlit.go.jp/report/press/content/002025963.pdf",
+       "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000062.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "local-c1",
+      "name": "MLIT 建設マスター (優秀施工者国土交通大臣顕彰) recipient lists",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 3,
+       "uniqueness": 14,
+       "trust": 15,
+       "harvestability": 8,
+       "mapping": 8,
+       "freshness": 5,
+       "total": 53
+      },
+      "rationale": "The only public named-worker source found: free, text-extractable MLIT PDFs (PDL 1.0, compatible with CC BY) with name, trade, employer and employer location, but small. There are about 450 names a year (908 masters confirmed online, at most about 4,500 for FY2017-FY2026, about 0.1% of the gap); hold until counsel clears an APPI basis for passing the names to clients (MLIT's terms are silent on personal data) and the per-year 別紙名簿 URLs are indexed (the FY2025 and FY2026 national pages carry no names).",
+      "rechecked": [
+       "kkr.mlit.go.jp 20241011-2kensetumasutar.pdf: FY2024 別紙名簿1 has 452 names, text-extractable; 8 columns 氏名/フリガナ/性別/年齢/現住所/職種/勤務先/勤務先所在地",
+       "mlit.go.jp 001767117.pdf: FY2024 list, same 8 columns, 15 pages, text-extractable with minor spacing defects",
+       "mlit.go.jp 1_6_bt_000062.html: 13,762 cumulative since 1992 (H4); per-year counts (R6 452, R7 452, R8 446); the page links no past lists",
+       "hrr.mlit.go.jp 191004kenseibu.pdf: FY2019 national list (456 + 105 junior), same columns, on a regional bureau site",
+       "mlit.go.jp 001965377.pdf (FY2025) and 002025963.pdf / 002025966.pdf (FY2026): announcement and summary tables only, no names; list attachments not located",
+       "mlit.go.jp/links/terms-of-use.html: PDL 1.0, compatible with CC BY 4.0, attribution required; silent on personal information"
+      ]
+     },
+     "harvest": {
+      "key": "jp-construction-deep",
+      "id": "local-c1",
+      "name": "MLIT 建設マスター (優秀施工者国土交通大臣顕彰) recipient lists",
+      "verdict": "harvestable with conditions",
+      "download": {
+       "url": "https://www.ktr.mlit.go.jp/kisha/kisha_03758.pdf",
+       "format": "PDF per year (press release + 別紙名簿1), text-extractable; no bulk file",
+       "size": "about 15 pages per year",
+       "updated": "FY2026 round, bureau release retrieved 2026-11-22; yearly in Oct-Nov"
+      },
+      "years": [
+       {
+        "fy": "FY2019",
+        "url": "https://www.hrr.mlit.go.jp/press/2019/10/191004kenseibu.pdf",
+        "rows": "456 masters (national list, lead-verified)"
+       },
+       {
+        "fy": "FY2021",
+        "url": "https://www.skr.mlit.go.jp/pres/r3backnum/i3818/211001-1.pdf",
+        "rows": "483 masters (names, 8 columns confirmed). Hokuriku-only extract with 7 rows: https://www.hrr.mlit.go.jp/press/2021/11/211122kikakubu2.pdf (6 columns, no sex/age/address)"
+       },
+       {
+        "fy": "FY2022",
+        "url": "https://www.kkr.mlit.go.jp/news/top/press/2022/sih68m000000n16j-att/20221011-1master2.pdf",
+        "rows": "487 per MLIT year table; this URL was seen only in search results, not opened (unverified). Also unopened: https://www.ktr.mlit.go.jp/ktr_content/content/000841271.pdf"
+       },
+       {
+        "fy": "FY2023",
+        "url": "https://www.kkr.mlit.go.jp/news/top/press/2023/lpe01g0000003tt8-att/20231114-1kensetum.pdf",
+        "rows": "459 masters; mirror https://www.ktr.mlit.go.jp/kisha/kisha_00847.pdf"
+       },
+       {
+        "fy": "FY2024",
+        "url": "https://www.kkr.mlit.go.jp/news/top/press/2024/cekddo0000001hac-att/20241011-2kensetumasutar.pdf",
+        "rows": "452 masters; mirrors https://www.ktr.mlit.go.jp/kisha/kisha_01786.pdf and https://www.mlit.go.jp/.../001767117.pdf (lead-verified)"
+       },
+       {
+        "fy": "FY2025",
+        "url": "https://www.ktr.mlit.go.jp/kisha/kisha_02800.pdf",
+        "rows": "452 masters. Names ARE published, on the Kanto bureau release (lead found none on the national page)"
+       },
+       {
+        "fy": "FY2026",
+        "url": "https://www.ktr.mlit.go.jp/kisha/kisha_03758.pdf",
+        "rows": "446 masters, names present on Kanto bureau release"
+       },
+       {
+        "fy": "FY2017, FY2018, FY2020",
+        "url": null,
+        "rows": "not located. MLIT counts are 417, 422 and 455 (FY2017, FY2018, FY2020) but no list PDF was found within budget"
+       }
+      ],
+      "columns": [
+       "氏名",
+       "フリガナ",
+       "性別",
+       "年齢",
+       "現住所",
+       "職種",
+       "勤務先",
+       "勤務先所在地"
+      ],
+      "row_key": "氏名 + 勤務先 + award FY (furigana as tie-break for same-name pairs)",
+      "robots": "NOT CHECKED. https://www.mlit.go.jp/robots.txt failed to fetch twice (client_error from the fetch tool, https and http), so I do not know whether /report/press/ and PDF paths are allowed. Run a direct check from a normal network before any crawl. Bureau PDFs (ktr/kkr/skr/hrr.mlit.go.jp) have their own robots.txt files, also unchecked.",
+      "terms": "https://www.mlit.go.jp/links/terms-of-use.html (opened): content is under PDL 1.0, compatible with CC BY 4.0. Credit the source (e.g. 出典：国土交通省ホームページ（URL）); if processed, say it was edited and by whom. Logos and items marked with another licence are excluded. No ban on automated access is stated. The page does not address personal information. A licence clears copyright only and does not clear the APPI (personal data of named individuals); the home address, age and sex columns add risk and should not be stored. Not yet opened: the bureau sites' own terms.",
+      "pattern": "crawl",
+      "effort": "S-M",
+      "conditions": [
+       "Keep: 氏名 (name), フリガナ (furigana), 職種 (trade), 勤務先 (employer), 勤務先所在地 (keep prefecture only), award year (from file)",
+       "Drop at load: 性別 (sex), 年齢 (age), 現住所 (home address: private, not needed)",
+       "Counsel signs off an APPI basis (publicly available personal information, purpose limitation, notice) before any client use",
+       "Seed and validation set only: about 450 names a year, about 3,500 for FY2019-FY2026 (about 0.1% of the gap); not a coverage source",
+       "Drop sex, age and home address at ingest",
+       "Add the PDL 1.0 attribution line on every record or dataset",
+       "Check robots.txt of mlit.go.jp and of each bureau site manually before crawling; it could not be read here",
+       "Open and confirm the FY2022 PDF and look for FY2017, FY2018 and FY2020 lists before relying on the year range",
+       "Never collect phone or email (none are in the lists)"
+      ],
+      "evidence_urls": [
+       "https://www.mlit.go.jp/links/terms-of-use.html",
+       "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000062.html",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_00847.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_01786.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_02800.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_03758.pdf",
+       "https://www.kkr.mlit.go.jp/news/top/press/2023/lpe01g0000003tt8-att/20231114-1kensetum.pdf",
+       "https://www.skr.mlit.go.jp/pres/r3backnum/i3818/211001-1.pdf",
+       "https://www.hrr.mlit.go.jp/press/2021/11/211122kikakubu2.pdf"
+      ],
+      "effort_note": "S-M (about 8-10 PDFs, one parser; a small manual URL index per year; minor spacing defects in text extraction need cleaning)",
+      "pattern_note": "crawl (one PDF per year, fixed 8-column table; build a URL index first because yearly PDFs sit on different bureau sites with unstable paths)"
+     },
+     "stage": "harvest checked",
+     "recount": null
+    },
+    {
+     "id": "local-c2",
+     "scout": {
+      "id": "local-c2",
+      "name": "MLIT 青年優秀施工者 (Young Outstanding Construction Worker) lists",
+      "name_ja": "青年優秀施工者 (不動産・建設経済局長顕彰)",
+      "url": "https://www.mlit.go.jp/report/press/content/001707779.pdf",
+      "publisher": "MLIT",
+      "source_type": "Named award lists · route: public browsable · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "carpenter, electrician, roofer and other trades, young workers"
+      ],
+      "claimed_records": "FY2023: 121 named recipients (opened). Start year not confirmed. ~120/yr; cumulative not opened.",
+      "individual_level": "yes",
+      "access_hint": "browsable list",
+      "route": "public browsable",
+      "evidence": [
+       {
+        "url": "https://www.mlit.go.jp/report/press/content/001707779.pdf",
+        "quote": "令和５年度 青年優秀施工者"
+       }
+      ],
+      "why_relevant": "Same field set as c1 (name, age, trade, employer, location), young cohort.",
+      "scout_confidence": "high",
+      "angle": "Named award lists",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "local-c2",
+      "name": "MLIT 青年優秀施工者 / 建設ジュニアマスター lists",
+      "url": "https://www.mlit.go.jp/report/press/content/001707779.pdf",
+      "route": "public browsable",
+      "fields": [
+       "same 8 columns as local-c1 (氏名, フリガナ, 性別, 年齢, 現住所, 職種, 勤務先, 勤務先所在地) -> name, age, location, trade, employer"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "about 1,200 online (estimate)",
+       "basis": "Award started FY2015 (平成27) per MLIT programme page; 121 names in the FY2024 PDF (別紙名簿2, 4 pages), 120 in FY2026 release; scout opened FY2023 with 121. Now named 建設ジュニアマスター. ~10 years x ~120."
+      },
+      "freshness": "Annual, with c1 in the same release",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Same as local-c1."
+      },
+      "estimated_new_people": 1196,
+      "issues": [
+       "Same PDF as c1 in recent years, so not a separate fetch",
+       "Cumulative total not given on the programme page",
+       "Young cohort, likely in CCUS"
+      ],
+      "evidence_urls": [
+       "https://www.kkr.mlit.go.jp/news/top/press/2024/cekddo0000001hac-att/20241011-2kensetumasutar.pdf",
+       "https://www.mlit.go.jp/report/press/content/001707779.pdf",
+       "https://www.mlit.go.jp/totikensangyo/const/1_6_bt_000062.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "local-c2",
+      "name": "MLIT 青年優秀施工者 / 建設ジュニアマスター lists",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 1,
+       "uniqueness": 14,
+       "trust": 15,
+       "harvestability": 8,
+       "mapping": 8,
+       "freshness": 6,
+       "total": 52
+      },
+      "rationale": "Same MLIT release and the same 8 columns as local-c1, for younger workers: 121 names in FY2024, 105 in FY2019, 121 in FY2023, and about 1,400 since the award began in FY2015 if every year is online. It is a tiny seed set (under 0.05% of the gap) that loads only together with local-c1, after the same APPI and URL-index checks.",
+      "rechecked": [
+       "kkr.mlit.go.jp 20241011-2kensetumasutar.pdf: 別紙名簿2 has 121 junior names, same columns as 名簿1",
+       "hrr.mlit.go.jp 191004kenseibu.pdf: FY2019 junior list of 105 names in 別紙名簿2",
+       "mlit.go.jp 002025966.pdf: FY2026 is the 12th junior round with 120 recipients (summary only, no names)"
+      ]
+     },
+     "harvest": {
+      "key": "jp-construction-deep",
+      "id": "local-c2",
+      "name": "MLIT 青年優秀施工者 / 建設ジュニアマスター lists",
+      "verdict": "harvestable with conditions",
+      "download": {
+       "url": "https://www.ktr.mlit.go.jp/kisha/kisha_03758.pdf",
+       "format": "PDF, 別紙名簿2 in the same file as local-c1",
+       "size": "same file as local-c1",
+       "updated": "FY2026 round (12th), retrieved 2026-11-22"
+      },
+      "years": [
+       {
+        "fy": "FY2019",
+        "url": "https://www.hrr.mlit.go.jp/press/2019/10/191004kenseibu.pdf",
+        "rows": "105 juniors (lead-verified)"
+       },
+       {
+        "fy": "FY2021",
+        "url": "https://www.skr.mlit.go.jp/pres/r3backnum/i3818/211001-1.pdf",
+        "rows": "116 juniors"
+       },
+       {
+        "fy": "FY2023",
+        "url": "https://www.kkr.mlit.go.jp/news/top/press/2023/lpe01g0000003tt8-att/20231114-1kensetum.pdf",
+        "rows": "121 juniors"
+       },
+       {
+        "fy": "FY2024",
+        "url": "https://www.kkr.mlit.go.jp/news/top/press/2024/cekddo0000001hac-att/20241011-2kensetumasutar.pdf",
+        "rows": "121 juniors"
+       },
+       {
+        "fy": "FY2025",
+        "url": "https://www.ktr.mlit.go.jp/kisha/kisha_02800.pdf",
+        "rows": "119 juniors (11th round)"
+       },
+       {
+        "fy": "FY2026",
+        "url": "https://www.ktr.mlit.go.jp/kisha/kisha_03758.pdf",
+        "rows": "120 juniors (12th round)"
+       },
+       {
+        "fy": "FY2015-FY2018, FY2020, FY2022",
+        "url": null,
+        "rows": "not located or not opened (FY2022 may sit in the unopened kkr 20221011-1master2.pdf)"
+       }
+      ],
+      "columns": [
+       "氏名",
+       "フリガナ",
+       "性別",
+       "年齢",
+       "現住所",
+       "職種",
+       "勤務先",
+       "勤務先所在地"
+      ],
+      "row_key": "氏名 + 勤務先 + award FY, flagged junior=true",
+      "robots": "NOT CHECKED (same failure as local-c1).",
+      "terms": "Same as local-c1: PDL 1.0 / CC BY 4.0-compatible, attribution required, silent on personal information; APPI still applies.",
+      "pattern": "crawl",
+      "effort": "S",
+      "conditions": [
+       "Keep: 氏名, フリガナ, 職種, 勤務先, 勤務先所在地 (prefecture only), award year",
+       "Drop at load: 性別, 年齢, 現住所",
+       "Same APPI sign-off as local-c1",
+       "Seed and validation set only: about 120 names a year, about 700 for FY2021-FY2026 confirmed (under 0.05% of the gap)",
+       "Loads only together with local-c1, from the same files",
+       "Juniors are under 35 years old per the award, so age dropping matters and these people are more likely to be affected by data-minimisation expectations"
+      ],
+      "evidence_urls": [
+       "https://www.ktr.mlit.go.jp/kisha/kisha_00847.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_01786.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_02800.pdf",
+       "https://www.ktr.mlit.go.jp/kisha/kisha_03758.pdf",
+       "https://www.skr.mlit.go.jp/pres/r3backnum/i3818/211001-1.pdf",
+       "https://www.mlit.go.jp/links/terms-of-use.html"
+      ],
+      "effort_note": "S (adds about 0 extra effort once the local-c1 parser exists)",
+      "pattern_note": "crawl (same PDFs as local-c1; load as one job)"
+     },
+     "stage": "harvest checked",
+     "recount": null
+    },
+    {
+     "id": "local-c3",
+     "scout": {
+      "id": "local-c3",
+      "name": "Shizuoka Prefecture Excellent Construction Worker commendation",
+      "name_ja": "静岡県優秀施工者表彰",
+      "url": "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/085/493/08_0903kensetsugyou.pdf",
+      "publisher": "Shizuoka Prefecture",
+      "source_type": "Named award lists · route: public browsable · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "construction workers (trade not listed)"
+      ],
+      "claimed_records": "34th round: 17 names (opened); 34 rounds implies ~500 cumulative if similar, estimate only. Other prefectures not verified (search hits Fukushima, Miyazaki, Nagasaki unopened).",
+      "individual_level": "yes",
+      "access_hint": "browsable list",
+      "route": "public browsable",
+      "evidence": [
+       {
+        "url": "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/085/493/08_0903kensetsugyou.pdf",
+        "quote": "氏名 企業名 (fetch summary: 17 recipients)"
+       }
+      ],
+      "why_relevant": "Prefecture-level pattern: name and company only, no trade or city; small and fragmented across 47 prefectures.",
+      "scout_confidence": "medium",
+      "angle": "Named award lists",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "local-c3",
+      "name": "Shizuoka Prefecture excellent construction worker commendation",
+      "url": "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/085/493/08_0903kensetsugyou.pdf",
+      "route": "public browsable",
+      "fields": [
+       "name, company -> name, employer"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": 17,
+       "basis": "34th round: 17 names (scout opened); other years not seen"
+      },
+      "freshness": "Annual",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Prefecture publication; APPI applies."
+      },
+      "estimated_new_people": 17,
+      "issues": [
+       "Tiny; 47 prefectures with different formats; no trade column",
+       "Single check only"
+      ],
+      "evidence_urls": [
+       "https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/085/493/08_0903kensetsugyou.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "local-c3",
+      "name": "Shizuoka Prefecture excellent construction worker commendation",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 0,
+       "uniqueness": 8,
+       "trust": 15,
+       "harvestability": 5,
+       "mapping": 4,
+       "freshness": 5,
+       "total": 37
+      },
+      "rationale": "Score 37: one round has 17 names with company only, no trade, and every one of the 47 prefectures uses a different format. Not worth a crawler, and the national 建設マスター lists already cover the same kind of person.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "local-c4",
+     "scout": {
+      "id": "local-c4",
+      "name": "技能五輪全国大会 prefectural winner lists (Tokyo example)",
+      "name_ja": "技能五輪全国大会 入賞者一覧",
+      "url": "https://www.hataraku.metro.tokyo.lg.jp/monodukuri/taikai/r3_gorin_nyusho.pdf",
+      "publisher": "Tokyo Metropolitan Government",
+      "source_type": "Named award lists · route: public browsable · government register",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "建築大工, 左官, とび, 配管, タイル張り, 電工"
+      ],
+      "claimed_records": "Tokyo 59th: 23 named winners across 16 fields, of which construction trades only a handful (opened). National totals not opened.",
+      "individual_level": "yes",
+      "access_hint": "browsable list",
+      "route": "public browsable",
+      "evidence": [
+       {
+        "url": "https://www.hataraku.metro.tokyo.lg.jp/monodukuri/taikai/r3_gorin_nyusho.pdf",
+        "quote": "第５９回 技能五輪全国大会 東京都代表選手 入賞者一覧"
+       }
+      ],
+      "why_relevant": "Tiny young elite cohort; low volume.",
+      "scout_confidence": "medium",
+      "angle": "Named award lists",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "local-c4",
+      "name": "技能五輪全国大会 prefectural winner lists (Tokyo example)",
+      "url": "https://www.hataraku.metro.tokyo.lg.jp/monodukuri/taikai/r3_gorin_nyusho.pdf",
+      "route": "public browsable",
+      "fields": [
+       "name, employer, field -> name, employer, trade"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Tokyo 59th: 23 winners over 16 fields, few construction (scout)"
+      },
+      "freshness": "Annual",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Public prefectural notice; APPI applies."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Handful per prefecture; low value"
+      ],
+      "evidence_urls": [
+       "https://www.hataraku.metro.tokyo.lg.jp/monodukuri/taikai/r3_gorin_nyusho.pdf"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "local-c4",
+      "name": "技能五輪全国大会 prefectural winner lists (Tokyo example)",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 0,
+       "uniqueness": 6,
+       "trust": 15,
+       "harvestability": 5,
+       "mapping": 5,
+       "freshness": 4,
+       "total": 35
+      },
+      "rationale": "Score 35: a handful of young competitors per prefecture each year, and only a few of them in construction trades. Its value for a 4.16M gap is negligible.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "platforms-c1",
+     "scout": {
+      "id": "platforms-c1",
+      "name": "Sukedachi (worker/company marketplace app)",
+      "name_ja": "助太刀",
+      "url": "https://prtimes.jp/main/html/rd/p/000000274.000027771.html",
+      "publisher": "株式会社助太刀",
+      "source_type": "Worker platforms · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "tradespeople",
+       "subcontractor firms"
+      ],
+      "claimed_records": "220,000+ registered businesses (press release 2026-07-13); no worker count found",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://prtimes.jp/main/html/rd/p/000000274.000027771.html",
+        "quote": "22万超の登録事業者"
+       }
+      ],
+      "why_relevant": "Largest construction matching app; profile visibility, terms and API not verified (sukedachi.com blocked, not retried). Operator sells ads to its base, so a data or channel partnership is plausible.",
+      "scout_confidence": "medium",
+      "angle": "Worker platforms",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "platforms-c1",
+      "name": "助太刀 (Sukedachi)",
+      "url": "https://prtimes.jp/main/html/rd/p/000000274.000027771.html",
+      "route": "partnership",
+      "fields": [
+       "unknown; site not fetched (robots.txt blocks, per instruction)"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Press release (scout): 220,000+ registered businesses; no worker count"
+      },
+      "freshness": "2026-07",
+      "access": "request",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Not checked: sukedachi.com not fetched."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Worker-level profile visibility and terms unconfirmed",
+       "Registrants overlap CCUS and union members"
+      ],
+      "evidence_urls": [
+       "https://prtimes.jp/main/html/rd/p/000000274.000027771.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "platforms-c1",
+      "name": "助太刀 (Sukedachi)",
+      "decision": "reject",
+      "gate_failed": "no opened evidence for key claims (worker-level profiles and terms unverified; site not fetchable)",
+      "score": {
+       "value": 0,
+       "uniqueness": 3,
+       "trust": 3,
+       "harvestability": 0,
+       "mapping": 0,
+       "freshness": 5,
+       "total": 11
+      },
+      "rationale": "The only evidence is a press release counting 220K+ registered businesses, with no worker count or public worker profiles shown, and the operator's site was not opened. At most a later commercial conversation; it is not a source and not a ranked target until worker-level holdings are shown.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "platforms-c2",
+     "scout": {
+      "id": "platforms-c2",
+      "name": "CraftBank",
+      "name_ja": "クラフトバンク",
+      "url": "https://www.keidanren.or.jp/journal/monthly/2025/03_newface2.html",
+      "publisher": "クラフトバンク株式会社",
+      "source_type": "Worker platforms · route: partnership · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "subcontractor firms",
+       "craftsmen"
+      ],
+      "claimed_records": "about 31,000 construction companies (Keidanren journal, March 2025); no craftsman count found",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "route": "partnership",
+      "evidence": [
+       {
+        "url": "https://www.keidanren.or.jp/journal/monthly/2025/03_newface2.html",
+        "quote": "全国3万1000社の建設工事会社が登録"
+       }
+      ],
+      "why_relevant": "Company-level matching platform with contractor partnerships; profile visibility and terms not checked.",
+      "scout_confidence": "low",
+      "angle": "Worker platforms",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "platforms-c2",
+      "name": "クラフトバンク (CraftBank)",
+      "url": "https://www.keidanren.or.jp/journal/monthly/2025/03_newface2.html",
+      "route": "partnership",
+      "fields": [
+       "company-level; unknown"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "About 31,000 companies (Keidanren journal, via scout); no craftsman count"
+      },
+      "freshness": "2025-03",
+      "access": "unknown",
+      "legal": {
+       "verdict": "verify",
+       "basis": "My fetch of craftbank.com failed (robots.txt unreachable), so terms unchecked."
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "No worker-level profiles confirmed; company platform"
+      ],
+      "evidence_urls": [
+       "https://www.keidanren.or.jp/journal/monthly/2025/03_newface2.html"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "platforms-c2",
+      "name": "クラフトバンク (CraftBank)",
+      "decision": "reject",
+      "gate_failed": "no individual people (company-level platform)",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 3,
+       "harvestability": 0,
+       "mapping": 2,
+       "freshness": 3,
+       "total": 8
+      },
+      "rationale": "About 31K registered construction companies (Keidanren journal), with no craftsman-level data shown. The terms were not checked because the site fetch failed.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "platforms-c3",
+     "scout": {
+      "id": "platforms-c3",
+      "name": "Tsukulink",
+      "name_ja": "ツクリンク",
+      "url": "https://tsukulink.net/",
+      "publisher": "ツクリンク (operator)",
+      "source_type": "Worker platforms · route: public browsable · other",
+      "families": [
+       "Construction Trades & Management"
+      ],
+      "roles_covered": [
+       "construction companies, trades"
+      ],
+      "claimed_records": "138,411 companies participating (homepage, undated, fetched 2026-12-16)",
+      "individual_level": "no",
+      "access_hint": "browsable list",
+      "route": "public browsable",
+      "evidence": [
+       {
+        "url": "https://tsukulink.net/",
+        "quote": "現在138,411社が参加中"
+       },
+       {
+        "url": "https://tsukulink.net/term",
+        "quote": "Art. 6(1)(3) bars using other members' info beyond negotiating deals (paraphrase)"
+       }
+      ],
+      "why_relevant": "Has nationwide contractor search with public-looking company pages, but these are businesses, not named workers. Terms bar reuse beyond deal negotiation and do not mention scraping or API. Not usable for individuals.",
+      "scout_confidence": "medium",
+      "angle": "Worker platforms",
+      "region": "Japan (national)"
+     },
+     "analyst": {
+      "id": "platforms-c3",
+      "name": "ツクリンク (Tsukulink)",
+      "url": "https://tsukulink.net/",
+      "route": "commercial",
+      "fields": [
+       "company name and basic company info; no worker profiles in terms"
+      ],
+      "individual_level": "no",
+      "records": {
+       "total": 138411,
+       "individuals_in_scope": 0,
+       "basis": "138,411 companies (homepage via scout); terms opened by me"
+      },
+      "freshness": "undated homepage",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "Terms prohibit 二次利用 of other users' posted information (Art. 6)."
+      },
+      "estimated_new_people": 0,
+      "issues": [
+       "Membership limited to 建設業法 businesses; a separate 職人掲示板 exists but its terms were not seen",
+       "No scraping clause, but secondary use banned"
+      ],
+      "evidence_urls": [
+       "https://tsukulink.net/term",
+       "https://tsukulink.net/"
+      ],
+      "families": [
+       "Construction Trades & Management"
+      ]
+     },
+     "lead": {
+      "key": "jp-construction-deep",
+      "id": "platforms-c3",
+      "name": "ツクリンク (Tsukulink)",
+      "decision": "reject",
+      "gate_failed": "no individual people; legal restricted (terms ban secondary use)",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 3,
+       "harvestability": 0,
+       "mapping": 2,
+       "freshness": 3,
+       "total": 8
+      },
+      "rationale": "There are 138K company pages but no named workers, and Art. 6 of the terms bars secondary use of other members' information. It fails on both counts.",
+      "rechecked": []
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    }
+   ],
+   "counts": {
+    "searches": 26,
+    "candidates": 18,
+    "rejected_on_sight": 6,
+    "profiled": 18,
+    "shortlisted": 0,
+    "hold": 2,
+    "rejected": 16,
+    "harvestable": 2
+   }
+  }
+ ],
+ "agents": [
+  {
+   "file": "lead.json",
+   "agent": "team_lead"
+  },
+  {
+   "file": "scout_local.json",
+   "agent": "scout"
+  },
+  {
+   "file": "scout_gov.json",
+   "agent": "scout"
+  },
+  {
+   "file": "scout_platforms.json",
+   "agent": "scout"
+  },
+  {
+   "file": "analyst.json",
+   "agent": "analyst"
+  },
+  {
+   "file": "harvest.json",
+   "agent": "harvester"
+  },
+  {
+   "file": "scout_industry.json",
+   "agent": "scout"
+  }
+ ],
+ "holdout_result": null,
+ "recommendation": "Nothing is ready to load at scale: no public Japanese register lists named construction workers, and the only public named source is MLIT's annual 建設マスター/建設ジュニアマスター lists (about 570 names a year; 1,255 confirmed online for FY2019, FY2023 junior and FY2024, at most about 6,000 for FY2017-FY2026, about 0.1% of the 4.16M gap). Load those only as a seed and validation set, after counsel clears an APPI basis for passing them to clients and the per-year 別紙名簿 URLs are indexed, keeping name, trade, employer and prefecture and dropping age, sex and home address. In parallel, approach 建設業振興基金 (CCUS, 1.94M technicians) first for an opt-in sharing channel or aggregate counts, then 建設業技術者センター for supervisors and 全建総連 as a member channel; treat them as one overlapping pool, not a sum. Stop looking for public exam-passer or 技能検定 name lists, trade association and matching-platform lists (company-level), and prefecture commendation lists (tiny, 47 formats).",
+ "partnership_targets": [
+  {
+   "id": "industry-c1",
+   "name": "CCUS technician registry (建設キャリアアップシステム)",
+   "holder": "一般財団法人建設業振興基金 (FCIP, CCUS operator); API side via certified site-system operators",
+   "people": 1939966,
+   "basis": "MLIT ccus_data_syokusyu.pdf: 技能者総数 1,939,966 at end Oct 2026 (re-opened); includes trades outside this family; most union members and many licence holders are inside this pool, so do not add targets 2-4 to it",
+   "why": "Ask FCIP for an opt-in channel where CCUS-registered technicians consent to share name, trade, skill level and prefecture with Draup, or failing that, trade-by-prefecture aggregate counts to calibrate the Japan estimate."
+  },
+  {
+   "id": "gov-c2",
+   "name": "監理技術者資格者証 holders",
+   "holder": "一般財団法人建設業技術者センター (CE財団), under MLIT",
+   "people": 670000,
+   "basis": "MLIT PDF (analyst read): about 670,000 cards issued cumulatively to Oct 2010; stale, includes lapsed cards; current size not found. The supervisor (技術者) layer is partly outside CCUS but overlaps CCUS qualification records and exam passers: do not add",
+   "why": "Ask CE財団 for a consented directory of current card holders (name, qualification, employer, prefecture), or aggregate counts by qualification and prefecture, to cover the Construction Supervisor roles."
+  },
+  {
+   "id": "industry-c4",
+   "name": "全建総連 (National Federation of Construction Workers' Unions)",
+   "holder": "全国建設労働組合総連合 and its 53 prefectural unions",
+   "people": 602527,
+   "basis": "Union site: 602,527 at end Dec 2024 (analyst read); MHLW: 595,791 in June 2025 (scout read); largely the same people as CCUS: do not add",
+   "why": "Ask the federation for a member opt-in channel (an invitation in union communications to create a Draup-visible profile) that reaches self-employed carpenters and trades CCUS may miss."
+  },
+  {
+   "id": "gov-c1",
+   "name": "施工管理技術検定 passers",
+   "holder": "Exam bodies (建設業振興基金, 全国建設研修センター) and MLIT",
+   "people": 68767,
+   "basis": "FY2023 second-stage passers 27,933 (1級) + 40,834 (2級) per MLIT release (scout read); annual flow only, cumulative not found; overlaps CE財団 holders and CCUS: do not add",
+   "why": "Fold into the FCIP and CE財団 talks: ask whether passers can opt in, at pass notification, to a public 施工管理技士 listing."
+  }
+ ],
+ "lead_notes": "1) In Japan, qualification bodies publish exam numbers, never names, so the only public named lists for a trade family are government commendation releases (表彰/顕彰 名簿): search those first, and size them honestly as seed sets. 2) National press pages often carry only summary tables; the named 別紙名簿 sit in separate attachments, sometimes only on regional bureau sites, so index the attachment URLs year by year before quoting a size, and remember that PDL 1.0 (CC BY) clears copyright but not APPI. 3) One industry registry (CCUS) already contains most union members and licence holders: size partnership targets as one pool, note the 技能者 vs 技術者 split, and do not add the counts up."
+}

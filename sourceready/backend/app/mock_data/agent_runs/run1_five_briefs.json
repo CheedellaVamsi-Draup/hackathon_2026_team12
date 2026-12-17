@@ -1,0 +1,3415 @@
+{
+ "briefs": [
+  {
+   "key": "us-hvac",
+   "brief": {
+    "brief_id": "SR-united-states-of-hvac-service-maintenance-2026-12-17",
+    "created": "2026-12-17",
+    "data_as_of": "2026-12-17",
+    "country": "United States of America",
+    "family": {
+     "name": "HVAC Service & Maintenance",
+     "occupation": "Installation, Maintenance & Repair",
+     "definition_short": "HVAC Service & Maintenance keeps heating, ventilation, air conditioning, and refrigeration systems delivering comfort and cooling in homes, commercial buildings, and temperature-critical sites.",
+     "definition": "HVAC Service & Maintenance keeps heating, ventilation, air conditioning, and refrigeration systems delivering comfort and cooling in homes, commercial buildings, and temperature-critical sites. Hands-on work includes installing furnaces, boilers, heat pumps, split systems, and rooftop units, troubleshooting compressors, burners, blower motors, thermostats, and economizers, recovering and charging refrigerant, brazing line sets, cleaning condenser and evaporator coils, swapping air filters, and balancing airflow through ductwork. Jobs follow seasonal start-ups and tune-ups alongside no-heat and no-cool emergency callouts, while oversight assigns install and service crews, reviews system replacement quotes, manages service agreements, and checks finished work against refrigerant-handling and mechanical code requirements. Tools include manifold gauges, recovery machines, vacuum pumps, micron gauges, combustion analyzers, clamp meters, and building automation interfaces, with EPA 608 practices, producing service tickets, load calculations, and equipment quotes. Settings include residential service companies, offices, hospitals, data centers, cold storage, and supermarkets.",
+     "target_roles": [
+      "HVAC Mechanic",
+      "HVAC Specialist",
+      "HVAC Supervisor",
+      "HVAC Technician",
+      "Refrigeration Technician"
+     ],
+     "exclude_roles": [
+      "HVAC Manager",
+      "Mechanical Engineer",
+      "HVAC Engineer",
+      "Service Technician",
+      "Electrical Technician",
+      "Project Engineer",
+      "Maintenance Technician"
+     ],
+     "common_titles_in_our_profiles_all_countries": [
+      {
+       "title": "HVAC Technician",
+       "profiles_all_countries": 111985
+      },
+      {
+       "title": "HVAC Specialist",
+       "profiles_all_countries": 12515
+      },
+      {
+       "title": "Refrigeration Technician",
+       "profiles_all_countries": 11262
+      },
+      {
+       "title": "HVAC Supervisor",
+       "profiles_all_countries": 8656
+      },
+      {
+       "title": "HVAC Mechanic",
+       "profiles_all_countries": 5860
+      }
+     ],
+     "onet": [
+      "49-1011.00 First-Line Supervisors of Mechanics, Installers, and Repairers",
+      "49-9021.00 Heating, Air Conditioning, and Refrigeration Mechanics and Installers"
+     ]
+    },
+    "gap": {
+     "estimated_workforce": 472177,
+     "pce_profiles": 123311,
+     "pce_profiles_before_junk_titles": 123331,
+     "coverage_pct": 26.1,
+     "missing_people": 348866,
+     "rank_in_country": 24,
+     "estimate_note": null
+    },
+    "search": {
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "look_first": [
+      "State or provincial mechanical and HVAC licensing boards",
+      "Refrigerant-handling certification lists (e.g. EPA 608 in the US)",
+      "Apprenticeship registries"
+     ],
+     "country_channels": [
+      "State licensing boards, one state at a time",
+      "State open-data portals (Socrata)"
+     ],
+     "regions": {
+      "level": "state",
+      "known": [
+       "Alabama",
+       "Colorado",
+       "Connecticut",
+       "Delaware",
+       "Florida",
+       "Georgia",
+       "New Jersey",
+       "Ohio",
+       "Pennsylvania",
+       "Texas"
+      ],
+      "open": [
+       "Alaska",
+       "Arizona",
+       "Arkansas",
+       "California",
+       "District of Columbia",
+       "Hawaii",
+       "Idaho",
+       "Illinois",
+       "Indiana",
+       "Iowa",
+       "Kansas",
+       "Kentucky",
+       "Louisiana",
+       "Maine",
+       "Maryland",
+       "Massachusetts",
+       "Michigan",
+       "Minnesota",
+       "Mississippi",
+       "Missouri",
+       "Montana",
+       "Nebraska",
+       "Nevada",
+       "New Hampshire",
+       "New Mexico",
+       "New York",
+       "North Carolina",
+       "North Dakota",
+       "Oklahoma",
+       "Oregon",
+       "Rhode Island",
+       "South Carolina",
+       "South Dakota",
+       "Tennessee",
+       "Utah",
+       "Vermont",
+       "Virginia",
+       "Washington",
+       "West Virginia",
+       "Wisconsin",
+       "Wyoming"
+      ]
+     },
+     "local": {
+      "verified": false,
+      "generated_by": "Prepared by Claude from model knowledge on 17 Dec 2026, no web search. Check before relying on it.",
+      "search_terms": {
+       "English": [
+        "HVAC technician license",
+        "air conditioning contractor license",
+        "mechanical contractor license",
+        "refrigeration technician license",
+        "HVAC license lookup",
+        "licensee list download"
+       ]
+      },
+      "regulators": [
+       {
+        "name": "State licensing boards, e.g. Texas Department of Licensing and Regulation",
+        "level": "state",
+        "credential": "A/C Technician and A/C Contractor licences (already loading as Texas TDLR)"
+       },
+       {
+        "name": "Florida Construction Industry Licensing Board (DBPR)",
+        "level": "state",
+        "credential": "Class A/B air conditioning contractor"
+       },
+       {
+        "name": "US Environmental Protection Agency",
+        "level": "federal",
+        "credential": "Section 608 refrigerant certification (issued through approved certifying bodies)"
+       }
+      ],
+      "channels": [
+       "Per-state licence file downloads",
+       "State open-data portals",
+       "City mechanical licences (for example in large cities)"
+      ],
+      "isco08": [
+       "7127 Air conditioning and refrigeration mechanics"
+      ],
+      "cautions": [
+       "Section 608 has no central public register; certifying bodies such as NATE publish their own lists",
+       "Many states license the contractor business, not each technician"
+      ]
+     }
+    },
+    "what_counts": {
+     "must_have": "A list of named individuals with their job credential (licence, certificate or registration) and at least a city, county or state",
+     "reject": [
+      "Lookups by personal ID or licence number only (one record at a time)",
+      "Lists of businesses only",
+      "Job postings",
+      "Aggregate counts with no names",
+      "Paid per-record data with no bulk option"
+     ],
+     "access_order": [
+      "Bulk file download",
+      "API",
+      "Browsable list with paging",
+      "Public-records or transparency request"
+     ],
+     "model_source": "Texas TDLR: one free CSV, updated daily, about 666K active individual licences across 39 trade types"
+    },
+    "known_sources": {
+     "loaded_skip": [
+      {
+       "name": "Texas TDLR license data files",
+       "url": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+       "status": "Loaded or loading",
+       "state": "Texas",
+       "access": "Bulk CSV, daily, free",
+       "note": "Usable"
+      }
+     ],
+     "leads_send_to_analyst": [
+      {
+       "name": "Florida DBPR – Public Records downloads",
+       "url": "https://www2.myfloridalicense.com/cosmetology/public-records/",
+       "status": "Lead to verify",
+       "state": "Florida",
+       "access": "Bulk CSV per board, weekly, free",
+       "note": "Usable. Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "Colorado DORA – Professional & Occupational Licenses",
+       "url": "https://opengovus.com/colorado-license",
+       "status": "Lead to verify",
+       "state": "Colorado",
+       "access": "Bulk on data.colorado.gov, free",
+       "note": "Probably usable – verify. Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "Connecticut – State Licenses and Credentials",
+       "url": "https://catalog.data.gov/dataset/state-licenses-and-credentials",
+       "status": "Lead to verify",
+       "state": "Connecticut",
+       "access": "Bulk CSV/JSON/XML, daily, free",
+       "note": "Probably usable – verify. Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "Delaware DPR – Professional and Occupational Licensing",
+       "url": "https://data.delaware.gov/d/pjnv-eaih",
+       "status": "Lead to verify",
+       "state": "Delaware",
+       "access": "Socrata CSV/API, daily, free",
+       "note": "Usable. Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "New Jersey Consumer Affairs – licensee lists",
+       "url": "https://njconsumeraffairs.gov/requestlist",
+       "status": "Lead to verify",
+       "state": "New Jersey",
+       "access": "Free download; custom list $55",
+       "note": "Probably usable – verify. Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "Pennsylvania DOS (PALS) – list requests",
+       "url": "https://www.pa.gov/agencies/dos/programs/professional-licensing/list-requests.html",
+       "status": "Lead to verify",
+       "state": "Pennsylvania",
+       "access": "Excel; $71 + $0.005/name; PALS registration",
+       "note": "Probably usable – verify (paid). Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "Georgia SOS – licensing roster requests",
+       "url": "https://sos.ga.gov/page/licensing-roster-requests",
+       "status": "Lead to verify",
+       "state": "Georgia",
+       "access": "Text file by paid request; fee not shown",
+       "note": "Probably usable – verify (paid). Multi-profession board: check it covers this family"
+      },
+      {
+       "name": "Ohio eLicense – OCILB rosters",
+       "url": "https://elicense4.com.ohio.gov/Lookup/DownloadRoster.aspx",
+       "status": "Lead to verify",
+       "state": "Ohio",
+       "access": "Excel/Text on demand; no file seen when checked",
+       "note": "Probably usable – verify"
+      },
+      {
+       "name": "NATE – EPA 608 technician list",
+       "url": "https://natex.org/contractor/epa-608-technicians",
+       "status": "Lead to verify",
+       "state": null,
+       "access": "Bulk XLSX",
+       "note": "Probably usable – verify"
+      }
+     ],
+     "dead_ends": [
+      {
+       "name": "Alabama Board of Heating, AC & Refrigeration Contractors",
+       "url": "https://hacr.igovsolution.net/online/Lookups/Individual_Lookup.aspx",
+       "status": "Dead end: Not available – verify",
+       "state": "Alabama",
+       "access": "Lookup portal; bulk not confirmed",
+       "note": "Not available (no bulk) – verify"
+      }
+     ],
+     "commercial": [],
+     "not_people_sources": []
+    },
+    "return_fields": [
+     "name",
+     "url",
+     "owner",
+     "is_government",
+     "estimated_individuals",
+     "fields",
+     "access_mode",
+     "update_frequency",
+     "licence_or_terms_note",
+     "evidence_url"
+    ],
+    "budget": {
+     "max_searches": 15,
+     "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"
+    }
+   },
+   "scout_meta": {
+    "model": "claude-sonnet-5-5",
+    "searches": [
+     {
+      "query": "Louisiana State Licensing Board for Contractors mechanical HVAC licensee list download",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "data.gov state HVAC contractor license dataset open data portal licensees CSV",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "North Carolina State Board of Examiners of Plumbing Heating Fire Sprinkler Contractors licensee list download",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "Washington L&I contractor license data general data.wa.gov HVAC refrigeration specialty individual",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "Tennessee OR Arkansas OR Oklahoma mechanical HVAC licensee roster download state board open data",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "Maryland OR Virginia OR Minnesota HVACR licensee list data download open data",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "Mississippi OR Louisiana OR Nevada OR Utah OR Minnesota licensed mechanical HVAC license data bulk download CSV board",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "Minnesota DLI license data download bulk file plumbing high pressure piping power limited",
+      "language": "English",
+      "useful": false
+     }
+    ],
+    "rejected_on_sight": [
+     {
+      "name": "Oregon BCD Active Contractor/Individual Licenses",
+      "url": "https://catalog.data.gov/dataset/building-codes-division-active-contractor-individual-licenses",
+      "reason": "Bulk CSV with individuals, but page lists electrical, plumbing, boiler, elevator, prefab; no HVAC/mechanical mentioned (Oregon HVAC is under CCB/limited-energy; not verified)."
+     },
+     {
+      "name": "Arkansas boiler operator licensee data download",
+      "url": "https://portal.arkansas.gov/service/ar-boiler-operator-licensee-data-download/",
+      "reason": "Paid zipped CSV of boiler operators, not HVAC technicians; shows Arkansas sells rosters, a possible template for an HVAC request."
+     },
+     {
+      "name": "Maryland DLLR HVACR licensing",
+      "url": "https://labor.maryland.gov/license/hvacr/hvacrlic.shtml",
+      "reason": "Online licence search only; no roster or bulk file mentioned."
+     },
+     {
+      "name": "Louisiana LSLBC Mechanical/HVAC classification",
+      "url": "https://lslbc.gov/classifications_list/heat-air-conditioning-ventilation-duct-work-and-refrigeration/",
+      "reason": "Contractor search only; no downloadable list seen."
+     },
+     {
+      "name": "Apify HVAC contractor leads scrapers",
+      "url": "https://apify.com/peppy_clasp/hvac-contractor-leads",
+      "reason": "Commercial third-party scrapers of state data; not a primary source; not opened."
+     }
+    ],
+    "notes": "Budget used: 8 searches, 10 fetches. Only 3 weak candidates; no new open state offers a clean individual-level HVAC technician bulk file. NC, SC, TN, OK, NV, UT, VA, NM not resolved (searches returned only rules/guides). Most states license contractor businesses; individual technician bulk lists are rare outside TX. Next steps: check WA L&I column schema and specialty codes via data.wa.gov API metadata, CSLB personnel file schema, Arkansas paid-roster request, and NC/Minnesota public-records request routes (MN has a data practices request form: dli.mn.gov data_prac_request_information)."
+   },
+   "candidates": [
+    {
+     "id": "us-hvac-c1",
+     "scout": {
+      "id": "us-hvac-c1",
+      "name": "CSLB Contractor Data Portal - Personnel list",
+      "url": "https://web.cslb.ca.gov/Onlineservices/DataPortal/ContractorList",
+      "publisher": "California Contractors State License Board",
+      "source_type": "government registry",
+      "country": "United States of America",
+      "region": "California",
+      "roles_covered": [
+       "C-20 warm-air heating/ventilating/AC contractor qualifiers and personnel",
+       "C-38 refrigeration"
+      ],
+      "claimed_records": "unknown (page gives no counts)",
+      "individual_level": "unclear",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://web.cslb.ca.gov/Onlineservices/DataPortal/ContractorList",
+        "quote": "Personnel: license number, personnel names, titles, classifications"
+       },
+       {
+        "url": "https://web.cslb.ca.gov/Onlineservices/DataPortal/ContractorList",
+        "quote": "Excel (.xls) or CSV, at no charge"
+       }
+      ],
+      "why_relevant": "Free CSV of individuals (qualifiers, officers) tied to contractor licences with classifications; covers owners/RMOs, not every technician, and has no location per person (business address in License Master).",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "us-hvac-c1",
+      "name": "CSLB Contractor Data Portal - Personnel list",
+      "url": "https://web.cslb.ca.gov/Onlineservices/DataPortal/ContractorList",
+      "fields": [
+       "Personnel: license number -> licence_id",
+       "personnel names -> person_name",
+       "titles -> role in company",
+       "classification(s) -> trade (C-20 HVAC, C-38 refrigeration)",
+       "License Master: business address/city -> location (join on licence number)"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Page gives no record counts; personnel are owners/officers/RMOs of contractor licences, not all technicians"
+      },
+      "freshness": "Page says current as of date shown by download link; no fixed schedule; licences expired >5 yrs excluded",
+      "access": "bulk file",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Free, no charge; email addresses withheld; no reuse terms read (quote: \"There is no charge for this service.\")"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Only qualifiers/officers, not field technicians",
+       "No per-person location; need join to License Master",
+       "Disassociated personnel excluded",
+       "Counts unknown until file downloaded"
+      ],
+      "evidence_urls": [
+       "https://web.cslb.ca.gov/Onlineservices/DataPortal/ContractorList"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "us-hvac-c1",
+      "name": "CSLB Contractor Data Portal - Personnel list",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 4,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 7,
+       "freshness": 7,
+       "total": 68
+      },
+      "rationale": "Free CSV of named personnel (owners, officers, RMO/RME qualifiers) tied to California contractor licences with classifications, but no count is published anywhere and these are business principals rather than field technicians, so value is scored at the floor. Named check: count distinct individuals linked to active C-20/C-38 licences in the Personnel file joined to License Master; shortlist if 10K or more qualifier-type people, reject if under 3K or mostly corporate officers.",
+      "rechecked": [
+       "web.cslb.ca.gov ContractorList: Personnel file = licence number, personnel names, titles, classifications, bond; free .xls/CSV; no record counts; no classification filter (full file); emails withheld; Conditions of Use linked but not shown"
+      ]
+     },
+     "harvest": null,
+     "stage": "hold",
+     "recount": null
+    },
+    {
+     "id": "us-hvac-c2",
+     "scout": {
+      "id": "us-hvac-c2",
+      "name": "Washington L&I Contractor License Data - General and Principal",
+      "url": "https://catalog.data.gov/dataset/li-contractor-license-data-general",
+      "publisher": "Washington Dept of Labor & Industries (data.wa.gov)",
+      "source_type": "open data portal",
+      "country": "United States of America",
+      "region": "Washington",
+      "roles_covered": [
+       "contractor licences (specialty codes unverified)",
+       "principals/owners"
+      ],
+      "claimed_records": "unknown",
+      "individual_level": "unclear",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://catalog.data.gov/dataset/li-contractor-license-principal-data",
+        "quote": "Principles are owners associated with a registered license number."
+       },
+       {
+        "url": "https://catalog.data.gov/dataset/li-contractor-license-data-general",
+        "quote": "Open Data Commons Public Domain Dedication and License (PDDL) 1.0"
+       }
+      ],
+      "why_relevant": "Public-domain CSV/JSON/XML of contractor licences plus linked principals; HVAC specialty coverage and individual names need analyst check. Note WA electrical/HVAC technician certs (e.g. 06 mechanical) not confirmed here.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "us-hvac-c2",
+      "name": "Washington L&I Contractor License Data - General",
+      "url": "https://catalog.data.gov/dataset/li-contractor-license-data-general",
+      "fields": [
+       "BusinessName -> company",
+       "ContractorLicenseNumber -> licence_id",
+       "PrimaryPrincipalName -> person_name (principal only)",
+       "SpecialtyCode1Desc/2Desc -> trade (HVAC/R, HVAC/RFRG)",
+       "City/State/Zip -> location",
+       "LicenseExpirationDate -> expiry"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": 160752,
+       "individuals_in_scope": 490,
+       "basis": "Total from data.wa.gov/api/views/m8qx-ubtq.json. HVAC specialty businesses ~2,308 (HVAC/R 1,397 + HVAC/RFRG 778 + secondary 133, top-value counts) x Individual business type share 21.3% (34,193/160,752) = ~490; a proxy, assumes HVAC businesses follow the overall mix"
+      },
+      "freshness": "rowsUpdatedAt 2026-12-11; catalog says updated 2026-12-15",
+      "access": "bulk file",
+      "legal": {
+       "verdict": "usable",
+       "basis": "PDDL 1.0 public domain per catalog page (http://opendatacommons.org/licenses/pddl/1.0/)"
+      },
+      "estimated_new_people": 362,
+      "issues": [
+       "Contractor businesses, not technicians; individual names only for sole proprietors and principals",
+       "Tiny value for this family. Value proxy: individuals_in_scope x (1 - 0.261 HVAC family coverage in US) = x0.739"
+      ],
+      "evidence_urls": [
+       "https://data.wa.gov/api/views/m8qx-ubtq.json",
+       "https://catalog.data.gov/dataset/li-contractor-license-data-general"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "us-hvac-c2",
+      "name": "Washington L&I Contractor License Data - General",
+      "decision": "reject",
+      "gate_failed": "no individual people (business-level list)",
+      "score": {
+       "value": 0,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 5,
+       "freshness": 10,
+       "total": 65
+      },
+      "rationale": "[Not re-checked by the lead] Rows are contractor businesses; people appear only as the primary principal or sole proprietor, about 490 HVAC individuals by the analyst's metadata proxy, so it names businesses rather than people. Public domain and fresh, but a few hundred people does not justify a load.",
+      "rechecked": [
+       "not re-checked (budget): relied on analyst's data.wa.gov metadata (160,752 rows, 21.3% 'Individual' business type), consistent with the scout's quote that principals are owners of a licence"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "us-hvac-c3",
+     "scout": {
+      "id": "us-hvac-c3",
+      "name": "Arkansas HVAC Roster (Dept of Labor and Licensing)",
+      "url": "https://labor.arkansas.gov/licensing/hvac-licensing-board/hvac-roster/",
+      "publisher": "Arkansas Dept of Labor and Licensing, HVACR Licensing Board",
+      "source_type": "government registry",
+      "country": "United States of America",
+      "region": "Arkansas",
+      "roles_covered": [
+       "HVACR contractor classes A, B, D, E",
+       "registrants"
+      ],
+      "claimed_records": "unknown; exports blank above 3,000 records",
+      "individual_level": "unclear",
+      "access_hint": "lookup only",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://labor.arkansas.gov/licensing/hvac-licensing-board/hvac-roster/",
+        "quote": "search returned more than 3,000 records"
+       },
+       {
+        "url": "https://labor.arkansas.gov/labor/code-enforcement/hvac-r/",
+        "quote": "HVAC/R contractor classes A, B, D, and E"
+       }
+      ],
+      "why_relevant": "Name/city search with export up to 3,000 rows; no bulk file seen. Arkansas sells a boiler-operator CSV, so a paid roster request for HVAC may exist.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "us-hvac-c3",
+      "name": "Arkansas HVAC Roster",
+      "url": "https://labor.arkansas.gov/licensing/hvac-licensing-board/hvac-roster/",
+      "fields": [
+       "First/Last name search -> person_name",
+       "City -> location"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Page shows search form only, no counts; page does not say whether rows are people or companies"
+      },
+      "freshness": "unknown",
+      "access": "lookup only",
+      "legal": {
+       "verdict": "verify",
+       "basis": "No terms stated on page; no bulk option; exports above 3,000 records return blank"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Name/city search only; scraping by name would be a crawl with a 3,000-row cap",
+       "A paid roster request (as for Arkansas boiler operators) is unconfirmed"
+      ],
+      "evidence_urls": [
+       "https://labor.arkansas.gov/licensing/hvac-licensing-board/hvac-roster/"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "us-hvac-c3",
+      "name": "Arkansas HVAC Roster",
+      "decision": "reject",
+      "gate_failed": "legal restricted or no lawful bulk route (lookup only; partnership targets)",
+      "score": {
+       "value": 2,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 0,
+       "mapping": 4,
+       "freshness": 5,
+       "total": 46
+      },
+      "rationale": "[Not re-checked by the lead] Name/city search whose exports go blank above 3,000 rows, with no bulk file, so it is lookup-only and fails the bulk-route gate; whether rows are people or companies is also unconfirmed. Partnership target: ask the Arkansas Dept of Labor and Licensing for a paid HVACR roster like its boiler-operator file.",
+      "rechecked": [
+       "not re-checked (budget): scout and analyst both saw only the search form and the 3,000-row export cap"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "Delaware DPR - Professional and Occupational Licensing",
+     "scout": {
+      "id": "Delaware DPR - Professional and Occupational Licensing",
+      "name": "Delaware DPR - Professional and Occupational Licensing",
+      "url": "https://data.delaware.gov/d/pjnv-eaih",
+      "known_lead": true,
+      "from_registry": true
+     },
+     "analyst": {
+      "id": "Delaware DPR - Professional and Occupational Licensing",
+      "name": "Delaware DPR - Professional and Occupational Licensing",
+      "url": "https://data.delaware.gov/d/pjnv-eaih",
+      "fields": [
+       "last_name/first_name -> person_name",
+       "license_type (Master HVACR, Master HVACR Restricted) -> trade/title",
+       "license_no -> licence_id",
+       "City/State/Zip -> location",
+       "license_status -> status",
+       "expiration_date -> expiry"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 356619,
+       "individuals_in_scope": 995,
+       "basis": "Row count from data.delaware.gov/api/views/pjnv-eaih.json. In scope: Active Master HVACR 752 + Master HVACR Restricted 243 from a SoQL group-by on profession_id/license_type/license_status. Master-level only: no HVACR journeyman or technician type appears (HVACR rows: 2,x temporary, rest master); Electrical Examiners also has Limited Electrician Special-HVAC 1 active and Master Electrician Special-HVAC 2 active"
+      },
+      "freshness": "rowsUpdatedAt 2026-12-09; daily per metadata",
+      "access": "API",
+      "legal": {
+       "verdict": "usable",
+       "basis": "License: Public Domain (PUBLIC_DOMAIN), attribution Division of Professional Regulation"
+      },
+      "estimated_new_people": 735,
+      "issues": [
+       "Small state; only master-level HVACR holders",
+       "Multi-profession file, filter profession_id='Plumbing/HVACR'",
+       "Includes City but no street address or business name. Value proxy: individuals_in_scope x (1 - 0.261 HVAC family coverage in US) = x0.739"
+      ],
+      "evidence_urls": [
+       "https://data.delaware.gov/api/views/pjnv-eaih.json"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "Delaware DPR - Professional and Occupational Licensing",
+      "name": "Delaware DPR - Professional and Occupational Licensing",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 1,
+       "uniqueness": 16,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 7,
+       "freshness": 10,
+       "total": 64
+      },
+      "rationale": "Clean, public-domain, daily Socrata file, and I confirmed the HVAC slice is masters only: 752 active Master HVACR plus 243 Restricted (995 people, about 735 new, 0.2% of the gap). The total reaches the hold band only on trust, harvest and freshness and no check can raise value, so reject as too small; take the HVACR filter only as a rider if Delaware DPR is loaded for other families.",
+      "rechecked": [
+       "data.delaware.gov SoQL group-by (profession_id='Plumbing/HVACR'): Active Master HVACR 752, Master HVACR Restricted 243, Master Plumber 755; only master and temporary types exist, no journeyperson or apprentice HVACR type"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "Connecticut - State Licenses and Credentials",
+     "scout": {
+      "id": "Connecticut - State Licenses and Credentials",
+      "name": "Connecticut - State Licenses and Credentials (data.ct.gov ngch-56tr)",
+      "url": "https://catalog.data.gov/dataset/state-licenses-and-credentials",
+      "known_lead": true,
+      "from_registry": true
+     },
+     "analyst": {
+      "id": "Connecticut - State Licenses and Credentials",
+      "name": "Connecticut - State Licenses and Credentials (data.ct.gov ngch-56tr)",
+      "url": "https://catalog.data.gov/dataset/state-licenses-and-credentials",
+      "fields": [
+       "Name -> person_name",
+       "Type (INDIVIDUAL/BUSINESS...) -> entity type",
+       "Credential/CredentialType (HTG) -> trade/title",
+       "CredentialNumber -> licence_id",
+       "City/State/Zip -> location",
+       "Status/Active -> status",
+       "ExpirationDate -> expiry",
+       "BusinessName -> company"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": 2091388,
+       "individuals_in_scope": 10983,
+       "basis": "Row count 2,091,388 (1,489,764 INDIVIDUAL; 799,988 active) from api/views/ngch-56tr.json. In scope: active, Type=INDIVIDUAL, credentials with COOLING: Limited Journeyperson 3,968 + Unlimited Journeyperson 2,817 + Operating Engineer Journeyperson 359 + Limited Contractor 1,689 + Unlimited Contractor 2,150 = 10,983, from a SoQL group-by. Apprentices/refrigeration-only credentials not checked"
+      },
+      "freshness": "rowsUpdatedAt 2026-12-14; daily",
+      "access": "API",
+      "legal": {
+       "verdict": "usable",
+       "basis": "Public Domain per dataset metadata; attribution Dept of Administrative Services & Consumer Protection"
+      },
+      "estimated_new_people": 8116,
+      "issues": [
+       "Includes operating-engineer (boiler) journeypersons and contractors typed INDIVIDUAL, so some are not field technicians",
+       "Top-values only for other HVAC-like credentials. Value proxy: individuals_in_scope x (1 - 0.261 HVAC family coverage in US) = x0.739"
+      ],
+      "evidence_urls": [
+       "https://data.ct.gov/api/views/ngch-56tr.json",
+       "https://catalog.data.gov/dataset/state-licenses-and-credentials"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "Connecticut - State Licenses and Credentials",
+      "name": "Connecticut - State Licenses and Credentials (data.ct.gov ngch-56tr)",
+      "decision": "shortlist",
+      "gate_failed": null,
+      "score": {
+       "value": 9,
+       "uniqueness": 16,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 8,
+       "freshness": 9,
+       "total": 72
+      },
+      "rationale": "I confirmed 10,983 active individual Heating, Piping & Cooling credentials (3,968 limited and 2,817 unlimited journeypersons, 3,839 contractors, 359 operating engineers), about 8.1K new people, in a free, public-domain, daily Socrata API with name, credential, city and licence number. Harvester: dedupe people who hold several credentials and treat operating engineers (boilers) separately; the same file also carries about 21.9K MEP electricians and plumbers.",
+      "rechecked": [
+       "data.ct.gov sample row: keys name, type, credential, credentialnumber, status, active, city, state, zip, expirationdate (no business-name key on the sampled individual)",
+       "data.ct.gov SoQL group-by of active INDIVIDUAL credentials: HPC limited journeyperson 3,968, unlimited journeyperson 2,817, unlimited contractor 2,150, limited contractor 1,689, operating engineer journeyperson 359 = 10,983 (matches analyst); electrical about 14.8K and plumbing about 7.1K active individuals also present"
+      ]
+     },
+     "harvest": {
+      "key": "us-hvac",
+      "id": "Connecticut - State Licenses and Credentials",
+      "name": "Connecticut - State Licenses and Credentials (data.ct.gov ngch-56tr)",
+      "verdict": "harvestable with conditions",
+      "download": {
+       "url": "https://data.ct.gov/api/views/ngch-56tr/rows.csv?accessType=DOWNLOAD",
+       "format": "CSV (bulk) / JSON via https://data.ct.gov/resource/ngch-56tr.json ($limit/$offset paging)",
+       "size": "about 2.09M rows total (file size not stated)",
+       "updated": "2026-12-14 (rowsUpdatedAt 1797245321); update frequency daily"
+      },
+      "columns": [
+       "credentialid",
+       "name",
+       "type",
+       "businessname",
+       "dba",
+       "fullcredentialcode",
+       "credentialtype",
+       "credentialnumber",
+       "credentialsubcategory",
+       "credential",
+       "status",
+       "statusreason",
+       "active",
+       "issuedate",
+       "effectivedate",
+       "expirationdate",
+       "address",
+       "city",
+       "state",
+       "zip",
+       "recordrefreshedon"
+      ],
+      "row_key": "credentialnumber (with credential/credentialtype as qualifier; credentialid is the unique per-credential id). Person key: name + credentialnumber; dedupe multi-credential holders.",
+      "robots": "data.ct.gov/robots.txt: User-agent * with Crawl-delay 1; /api/views and /resource not disallowed (only /api/odata/, /OData.svc/, /api/collocate*, /browse variants, /login etc. are blocked).",
+      "terms": "Public Domain (licenseId PUBLIC_DOMAIN); attribution Dept of Administrative Services & Dept of Consumer Protection (elicense.ct.gov). No other terms listed. No login or API key stated; Socrata unauthenticated throttling applies (app token advisable).",
+      "pattern": "bulk file",
+      "effort": "S",
+      "conditions": [
+       "Filter type='INDIVIDUAL' AND active=1 (status Active); drop business rows (type<>INDIVIDUAL).",
+       "In scope: Heating, Piping & Cooling credentials (limited/unlimited journeyperson, limited/unlimited contractor) = about 10,983 active individuals per lead count; treat operating engineer (boilers, 359) as separate/optional; same file also has about 14.8K electrical and 7.1K plumbing individuals for MEP reuse.",
+       "Dedupe people holding several credentials (key name + city + state, since no person id; credentialnumber is per credential).",
+       "No phone or email columns present. Drop address (street), keep city/state/zip only if needed; drop businessname/dba for individual rows.",
+       "Apprentice-type credentials not confirmed in HVAC slice; keep only journeyperson/contractor levels; verify exact credential strings with a group-by before load.",
+       "Use rows.csv bulk and refresh from daily delta via recordrefreshedon; honour 1s crawl-delay.",
+       "Verification caveat: my sample fetches via WebFetch returned summarised rows (EMT/RN) and a Heating-filter query returned empty, so credential strings rely on the lead's earlier group-by."
+      ],
+      "evidence_urls": [
+       "https://data.ct.gov/robots.txt",
+       "https://data.ct.gov/api/views/ngch-56tr.json",
+       "https://data.ct.gov/resource/ngch-56tr.json?$limit=3&type=INDIVIDUAL&active=1"
+      ]
+     },
+     "stage": "harvest checked",
+     "recount": {
+      "n": 10983,
+      "basis": "active individual Heating, Piping & Cooling credentials (team lead SoQL count)"
+     }
+    },
+    {
+     "id": "Colorado DORA - Professional & Occupational Licenses",
+     "scout": {
+      "id": "Colorado DORA - Professional & Occupational Licenses",
+      "name": "Colorado DORA - Professional & Occupational Licenses (data.colorado.gov 7s5z-vewr)",
+      "url": "https://data.colorado.gov/d/7s5z-vewr",
+      "known_lead": true,
+      "from_registry": true
+     },
+     "analyst": {
+      "id": "Colorado DORA - Professional & Occupational Licenses",
+      "name": "Colorado DORA - Professional & Occupational Licenses (data.colorado.gov 7s5z-vewr)",
+      "url": "https://data.colorado.gov/d/7s5z-vewr",
+      "fields": [
+       "firstName/lastName -> person_name",
+       "licensePrefix/subCategory/specialty -> trade",
+       "licenseNumber -> licence_id",
+       "city/state/mailZipCode -> location",
+       "licenseStatusDescription -> status",
+       "licenseExpirationDate -> expiry"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 1291321,
+       "individuals_in_scope": "unknown",
+       "basis": "Row count from data.colorado.gov/api/views/7s5z-vewr.json. No HVAC licence type appeared in the top-20 prefixes or in the opengovus mirror list; HVAC count not confirmed (my two SoQL group-by attempts failed). Colorado is known to have no statewide HVAC technician licence, which I did not verify"
+      },
+      "freshness": "rowsUpdatedAt 2026-12-15",
+      "access": "API",
+      "legal": {
+       "verdict": "usable",
+       "basis": "License: Public Domain per dataset metadata"
+      },
+      "estimated_new_people": 0,
+      "issues": [
+       "Likely adds ~0 HVAC people; strong for electrician/plumber (see MEP brief)",
+       "Colorado is already listed as a known state in this brief"
+      ],
+      "evidence_urls": [
+       "https://data.colorado.gov/api/views/7s5z-vewr.json",
+       "https://opengovus.com/colorado-license"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "Colorado DORA - Professional & Occupational Licenses",
+      "name": "Colorado DORA - Professional & Occupational Licenses (data.colorado.gov 7s5z-vewr)",
+      "decision": "reject",
+      "gate_failed": "no individual people (none in this family)",
+      "score": {
+       "value": 0,
+       "uniqueness": 16,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 2,
+       "freshness": 10,
+       "total": 58
+      },
+      "rationale": "Colorado has no statewide HVAC licence: none of the 203 active licence codes I pulled is an HVAC or mechanical type (electrical and plumbing codes are there), so the file adds about zero people for this family. Keep it for the MEP brief, where it is shortlisted.",
+      "rechecked": [
+       "data.colorado.gov SoQL: 203 active licence codes, all bare codes; electrical (JW, ME, RW, EC) and plumbing (MP, JP, RP, PC) present, nothing recognisably HVAC or mechanical (metadata has no code legend)"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "NATE - EPA 608 technician list",
+     "scout": {
+      "id": "NATE - EPA 608 technician list",
+      "name": "NATE - EPA 608 technician list",
+      "url": "https://natex.org/contractor/epa-608-technicians",
+      "known_lead": true,
+      "from_registry": true
+     },
+     "analyst": {
+      "id": "NATE - EPA 608 technician list",
+      "name": "NATE - EPA 608 technician list",
+      "url": "https://natex.org/contractor/epa-608-technicians",
+      "fields": [
+       "technician name (assumed) -> person_name",
+       "certification -> EPA 608 type (columns not listed on page)"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Page gives no record count or column list; xlsx not opened"
+      },
+      "freshness": "Current through 2024-09-16, next update promised Mar 2025: roughly 15 months stale",
+      "access": "bulk file",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Terms of Use page linked but not read; technicians can opt out by email"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Stale; no location confirmed; opt-out mechanism; covers only NATE-certified subset of 608 holders",
+       "EPA requires certifiers to publish lists, so other certifiers may also publish"
+      ],
+      "evidence_urls": [
+       "https://natex.org/contractor/epa-608-technicians"
+      ]
+     },
+     "lead": {
+      "key": "us-hvac",
+      "id": "NATE - EPA 608 technician list",
+      "name": "NATE - EPA 608 technician list",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 5,
+       "uniqueness": 16,
+       "trust": 11,
+       "harvestability": 13,
+       "mapping": 4,
+       "freshness": 2,
+       "total": 51
+      },
+      "rationale": "EPA requires non-federal 608 certifiers to publish their technician lists and NATE's free XLSX is that list, but it runs only to 16 Sep 2024 (the March 2025 update promised on the page is not there), technicians can opt out, and no columns or row count are stated. Named check: open the XLSX header and count rows; shortlist if it holds 50K or more technicians with city/state (enough to outweigh staleness), reject if names only or under 20K.",
+      "rechecked": [
+       "natex.org EPA 608 page: free XLSX 'EPA-Technicians-through-September-2024.xlsx', certified through 16 Sep 2024, next update promised March 2025; says EPA requires non-federal certifying programs to publish lists online; opt-out by email; no columns or row count; Terms of Use linked only"
+      ]
+     },
+     "harvest": null,
+     "stage": "hold",
+     "recount": null
+    }
+   ],
+   "counts": {
+    "searches": 8,
+    "candidates": 7,
+    "rejected_on_sight": 5,
+    "profiled": 7,
+    "shortlisted": 1,
+    "hold": 2,
+    "rejected": 4,
+    "harvestable": 1
+   }
+  },
+  {
+   "key": "us-mep-holdout",
+   "brief": {
+    "brief_id": "SR-united-states-of-mechanical-electrical-plumbing-mep-2026-12-17",
+    "created": "2026-12-17",
+    "data_as_of": "2026-12-17",
+    "country": "United States of America",
+    "family": {
+     "name": "Mechanical, Electrical & Plumbing (MEP)",
+     "occupation": "Construction & Extraction",
+     "definition_short": "Mechanical, Electrical & Plumbing (MEP) delivers the building services that bring power, lighting, water, drainage, ventilation, and fire suppression into construction projects.",
+     "definition": "Mechanical, Electrical & Plumbing (MEP) delivers the building services that bring power, lighting, water, drainage, ventilation, and fire suppression into construction projects. Activities include sizing ductwork and air handling units from heat-gain calculations; laying out lighting, small-power, and containment across floors and risers; routing plumbing, drainage, and sprinkler piping from fixture-unit calculations; pulling wire through conduit and terminating panelboards; directing pipefitting crews through fabrication, hydrotesting, and installation; resolving clashes between ducts, pipes, cable trays, and structure in coordinated services drawings; and tracking services budgets and subcontractor packages across multi-building programs. Revit MEP, Navisworks, megger and pressure testers support delivery of riser diagrams, piping isometrics, balancing sheets, inspection certificates, and as-built handover files. Projects include commercial towers, hospitals, hotels, airports, data centers, schools, and residential developments, both new builds and retrofits.",
+     "target_roles": [
+      "Electrical Technician",
+      "Piping Supervisor"
+     ],
+     "exclude_roles": [
+      "MEP Coordinator",
+      "MEP Director",
+      "MEP Engineer",
+      "MEP Manager",
+      "Mechanical Engineer",
+      "Piping Design Engineer",
+      "Pipeline Lead",
+      "Pipeline Engineer",
+      "Pipe Stress Engineer",
+      "Project Manager",
+      "Pipeline Inspector",
+      "Maintenance Manager",
+      "Maintenance Specialist",
+      "Driver"
+     ],
+     "common_titles_in_our_profiles_all_countries": [
+      {
+       "title": "Electrical Technician",
+       "profiles_all_countries": 615262
+      },
+      {
+       "title": "Piping Supervisor",
+       "profiles_all_countries": 4515
+      }
+     ],
+     "onet": [
+      "47-1011.00 First-Line Supervisors of Construction Trades and Extraction Workers"
+     ]
+    },
+    "gap": {
+     "estimated_workforce": 1122803,
+     "pce_profiles": 475968,
+     "pce_profiles_before_junk_titles": 476099,
+     "coverage_pct": 42.4,
+     "missing_people": 646835,
+     "rank_in_country": 16,
+     "estimate_note": null
+    },
+    "search": {
+     "languages": [
+      "English",
+      "Spanish"
+     ],
+     "look_first": [
+      "Electrician and plumber licensing boards (state or provincial)",
+      "Electrical safety regulator licence lists",
+      "Apprenticeship registries"
+     ],
+     "country_channels": [
+      "State licensing boards, one state at a time",
+      "State open-data portals (Socrata)"
+     ],
+     "regions": {
+      "level": "state",
+      "known": [],
+      "open": [
+       "Alabama",
+       "Alaska",
+       "Arizona",
+       "Arkansas",
+       "California",
+       "District of Columbia",
+       "Florida",
+       "Hawaii",
+       "Idaho",
+       "Illinois",
+       "Indiana",
+       "Iowa",
+       "Kansas",
+       "Kentucky",
+       "Louisiana",
+       "Maine",
+       "Maryland",
+       "Massachusetts",
+       "Michigan",
+       "Minnesota",
+       "Mississippi",
+       "Missouri",
+       "Montana",
+       "Nebraska",
+       "Nevada",
+       "New Hampshire",
+       "New Mexico",
+       "New York",
+       "North Carolina",
+       "North Dakota",
+       "Ohio",
+       "Oklahoma",
+       "Oregon",
+       "Rhode Island",
+       "South Carolina",
+       "South Dakota",
+       "Tennessee",
+       "Texas",
+       "Utah",
+       "Vermont",
+       "Virginia",
+       "Washington",
+       "West Virginia",
+       "Wisconsin",
+       "Wyoming"
+      ]
+     },
+     "local": {
+      "verified": false,
+      "note": "Not generated yet"
+     }
+    },
+    "what_counts": {
+     "must_have": "A list of named individuals with their job credential (licence, certificate or registration) and at least a city, county or state",
+     "reject": [
+      "Lookups by personal ID or licence number only (one record at a time)",
+      "Lists of businesses only",
+      "Job postings",
+      "Aggregate counts with no names",
+      "Paid per-record data with no bulk option"
+     ],
+     "access_order": [
+      "Bulk file download",
+      "API",
+      "Browsable list with paging",
+      "Public-records or transparency request"
+     ],
+     "model_source": "Texas TDLR: one free CSV, updated daily, about 666K active individual licences across 39 trade types"
+    },
+    "known_sources": {
+     "loaded_skip": [],
+     "leads_send_to_analyst": [],
+     "dead_ends": [],
+     "commercial": [],
+     "not_people_sources": []
+    },
+    "return_fields": [
+     "name",
+     "url",
+     "owner",
+     "is_government",
+     "estimated_individuals",
+     "fields",
+     "access_mode",
+     "update_frequency",
+     "licence_or_terms_note",
+     "evidence_url"
+    ],
+    "budget": {
+     "max_searches": 15,
+     "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"
+    },
+    "holdout_note": "Known sources hidden on purpose to test whether scouts find Texas TDLR and other loaded or known boards."
+   },
+   "scout_meta": {
+    "model": "claude-sonnet-5-5",
+    "searches": [
+     {
+      "query": "state electrician license list download CSV all licensed electricians journeyman master data.gov",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "Florida DBPR electrical contractors licensee data file download public records",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "Socrata open data licensed electricians plumbers journeyman state licensing dataset",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "Washington L&I electrician plumber license data open data dataset contractor electrician certificate",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "Colorado DORA professional and occupational licenses data.colorado.gov electrician plumber",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "Illinois licensed plumbers list IDPH download",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "data.colorado.gov Colorado Professional and Occupational Licenses dataset DORA",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "data.wa.gov L&I electrician certificate plumber certificate dataset",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "Oregon BCD licensed electricians plumbers dataset data.oregon.gov",
+      "language": "English",
+      "useful": true
+     }
+    ],
+    "rejected_on_sight": [
+     {
+      "name": "Illinois IDPH plumbing licensing",
+      "url": "https://dph.illinois.gov/data-statistics/public-data-assets/plumbing-licensing.html",
+      "reason": "Page says no public source data or public use files; verification lookup only (bulk by email request)."
+     },
+     {
+      "name": "Washington L&I Contractor License Data (data.wa.gov)",
+      "url": "https://catalog.data.gov/dataset/li-contractor-license-data-general",
+      "reason": "Contractor businesses, not individual electricians or plumbers; not opened by WebFetch."
+     },
+     {
+      "name": "Apify scrapers of state licence data",
+      "url": "https://apify.com/haketa/colorado-professional-license-scraper",
+      "reason": "Commercial third-party resellers; use the government source."
+     }
+    ],
+    "notes": "Budget used: 9 searches, 10 fetches. Found TDLR plus Colorado, Oregon, Florida independently; only Colorado and Oregon look like multi-trade individual MEP files. Not covered: NY, PA state, OH, GA, NC (no state-level open file surfaced in searches; NC, GA, OH not searched). Record counts are not on any opened page, so analyst must confirm sizes (Socrata /api/views metadata for CO and OR). Colorado all-programs figure comes from a third-party mirror, not the government page. TDLR electrician coverage inside All Licenses is unconfirmed."
+   },
+   "candidates": [
+    {
+     "id": "us-mep-holdout-c1",
+     "scout": {
+      "id": "us-mep-holdout-c1",
+      "name": "Colorado DORA licence rosters and Colorado Information Marketplace professional licences",
+      "url": "https://apps2.colorado.gov/DORA/licensing/Lookup/GenerateRoster.aspx",
+      "publisher": "Colorado DORA, Division of Professions and Occupations",
+      "source_type": "government registry",
+      "country": "United States",
+      "region": "Colorado",
+      "roles_covered": [
+       "Journeyman Electrician",
+       "Master Electrician",
+       "Residential Wireman",
+       "Electrical Apprentice",
+       "Journeyman Plumber",
+       "Master Plumber",
+       "Residential Plumber",
+       "Plumbing Apprentice"
+      ],
+      "claimed_records": "Mirror page says over one million licences across all DORA programs; electrician and plumber counts unknown",
+      "individual_level": "yes",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://apps2.colorado.gov/DORA/licensing/Lookup/GenerateRoster.aspx",
+        "quote": "Select Roster for Download"
+       },
+       {
+        "url": "https://opengovus.com/colorado-license",
+        "quote": "over one million"
+       }
+      ],
+      "why_relevant": "Free downloadable rosters by electrician and plumber type incl. apprentices, plus a larger all-programs file with API on data.colorado.gov.",
+      "scout_confidence": "high"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c1",
+      "name": "Colorado DORA licence rosters / data.colorado.gov",
+      "url": "https://apps2.colorado.gov/DORA/licensing/Lookup/GenerateRoster.aspx",
+      "fields": [
+       "firstName/lastName -> person_name",
+       "licensePrefix/subCategory -> trade/title (Journeyman Electrician, Plumbing Apprentice...)",
+       "licenseNumber -> licence_id",
+       "city/state -> location",
+       "licenseStatusDescription -> status",
+       "licenseExpirationDate -> expiry"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 1291321,
+       "individuals_in_scope": 101104,
+       "basis": "Total from data.colorado.gov/api/views/7s5z-vewr.json. In scope = Electrical Apprentice 52,922 + Journeyman Electrician 23,117 + Plumbing Apprentice 25,065 from the opengovus.com mirror (third party, status mix unknown, master counts not shown, so a lower bound that includes apprentices); my SoQL breakdown attempts failed"
+      },
+      "freshness": "rowsUpdatedAt 2026-12-15 (Socrata); roster page gives no frequency",
+      "access": "API",
+      "legal": {
+       "verdict": "usable",
+       "basis": "Public Domain licence on dataset; roster page states no use restrictions"
+      },
+      "estimated_new_people": 58236,
+      "issues": [
+       "Counts come from a mirror, unverified; apprentices may not match target roles (Electrical Technician, Piping Supervisor)",
+       "Roster page does not state format. Value proxy: individuals_in_scope x (1 - 0.424 MEP family coverage in US) = x0.576"
+      ],
+      "evidence_urls": [
+       "https://data.colorado.gov/api/views/7s5z-vewr.json",
+       "https://opengovus.com/colorado-license",
+       "https://apps2.colorado.gov/DORA/licensing/Lookup/GenerateRoster.aspx"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c1",
+      "name": "Colorado DORA licence rosters / data.colorado.gov",
+      "decision": "shortlist",
+      "gate_failed": null,
+      "score": {
+       "value": 12,
+       "uniqueness": 16,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 8,
+       "freshness": 10,
+       "total": 76
+      },
+      "rationale": "My SoQL count of active licences gives 27,634 licensed electricians and plumbers (JW journeyman electrician 10,835, ME master 6,838, RW 1,325, MP 5,039, JP 3,009, RP 588), plus codes AP 9,645 and APE 14,896 that are probably apprentices, against the analyst's 101K taken from a third-party mirror across all statuses; that is 16-30K new people in a public-domain API updated 16 Dec 2026. It is a known registry lead (not loaded), found by the scouts unaided; harvester must get the licence-code legend (licensetype/subcategory) and drop the EC/PC contractor-business codes.",
+      "rechecked": [
+       "data.colorado.gov SoQL active counts by licence code: JW 10,835, ME 6,838, RW 1,325, MP 5,039, JP 3,009, RP 588, AP 9,645, APE 14,896, EC 4,087, PC 3,230 (203 codes in all)",
+       "data.colorado.gov/api/views/7s5z-vewr.json: licence Public Domain, attribution DORA, rowsUpdatedAt 2026-12-16; fields first/last name, entityName, city, state, zip, licensetype, subcategory, licence number, status, dates; no code legend"
+      ]
+     },
+     "harvest": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c1",
+      "name": "Colorado DORA licence rosters / data.colorado.gov (7s5z-vewr)",
+      "verdict": "harvestable with conditions",
+      "download": {
+       "url": "https://data.colorado.gov/api/views/7s5z-vewr/rows.csv?accessType=DOWNLOAD",
+       "format": "CSV (bulk) / JSON via https://data.colorado.gov/resource/7s5z-vewr.json ($limit/$offset paging)",
+       "size": "about 1.29M rows, all professions (file size not stated)",
+       "updated": "2026-12-16 (rowsUpdatedAt 1797421269)"
+      },
+      "columns": [
+       "lastname",
+       "firstname",
+       "middlename",
+       "suffix",
+       "entityname",
+       "city",
+       "state",
+       "mailzipcode",
+       "licensetype",
+       "subcategory",
+       "licensenumber",
+       "licensefirstissuedate",
+       "licenselastreneweddate",
+       "licenseexpirationdate",
+       "licensestatusdescription",
+       "specialty",
+       "title",
+       "degrees",
+       "casenumber",
+       "programaction",
+       "disciplineeffectivedate",
+       "disciplinecompletedate",
+       "linktoverifylicense",
+       "linktoviewhealthcareprofile"
+      ],
+      "row_key": "licensenumber + licensetype (licence numbers recur across prefixes; person key = lastname+firstname+licensenumber)",
+      "robots": "data.colorado.gov/robots.txt: User-agent * Crawl-delay 1; /api/views and /resource not disallowed (only /api/odata/, /api/collocate*, /OData.svc/, /login, /tiles/, /browse/embed).",
+      "terms": "Public Domain (licenseId PUBLIC_DOMAIN); attribution DORA (colorado.gov/dora). No login or key needed; Socrata throttling without app token.",
+      "pattern": "bulk file",
+      "effort": "M",
+      "conditions": [
+       "Filter licensestatusdescription='Active' and licensetype in the MEP person codes: JW 10,835, ME 6,838, RW 1,325 (electrical), MP 5,039, JP 3,009, RP 588 (plumbing) = about 27.6K per lead count.",
+       "Drop contractor-business codes EC (4,087) and PC (3,230): entityname rows with no first/last name.",
+       "Apprentice codes AP 9,645 and APE 14,896: exclude by default (not licensed tradespeople); decide with the lead. Legend not published in the dataset: sampled MP/APE rows show subcategory empty, so code meanings (JW journeyman electrician, ME master electrician, RW residential wiring, MP master plumber, JP journeyman plumber, RP residential plumber) come from the lead's mapping and must be confirmed against DORA's licence-type page before load.",
+       "No phone or email columns. Drop linktoverifylicense/linktoviewhealthcareprofile and discipline/case columns (casenumber, programaction, discipline dates) unless a compliance use is agreed.",
+       "Dedupe by person (name+licensenumber); the table covers about 200 codes so always push the licensetype filter down in SoQL, never pull the whole table.",
+       "Out-of-state holders exist (e.g. TX, WY addresses): keep state field and scope to CO residents only if needed."
+      ],
+      "evidence_urls": [
+       "https://data.colorado.gov/robots.txt",
+       "https://data.colorado.gov/api/views/7s5z-vewr.json",
+       "https://data.colorado.gov/resource/7s5z-vewr.json?$limit=2&licensetype=APE"
+      ]
+     },
+     "stage": "harvest checked",
+     "recount": {
+      "n": 27634,
+      "basis": "active licensed electricians and plumbers, apprentice codes excluded (team lead SoQL count; analyst had 101K from a mirror, all statuses)"
+     }
+    },
+    {
+     "id": "us-mep-holdout-c2",
+     "scout": {
+      "id": "us-mep-holdout-c2",
+      "name": "Oregon Building Codes Division Active Contractor/Individual Licenses",
+      "url": "https://catalog.data.gov/dataset/building-codes-division-active-contractor-individual-licenses",
+      "publisher": "Oregon Building Codes Division (data.oregon.gov)",
+      "source_type": "open data portal",
+      "country": "United States",
+      "region": "Oregon",
+      "roles_covered": [
+       "electrical licences",
+       "plumbing licences",
+       "boiler",
+       "elevator",
+       "manufactured dwelling"
+      ],
+      "claimed_records": "unknown; last updated 2 Dec 2026 per catalog",
+      "individual_level": "yes",
+      "access_hint": "API",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://catalog.data.gov/dataset/building-codes-division-active-contractor-individual-licenses",
+        "quote": "Building Codes Division - Active Contractor/Individual Licenses"
+       }
+      ],
+      "why_relevant": "Socrata dataset (CSV/JSON/XML) mixing individuals and businesses across electrical and plumbing trades; actively refreshed.",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c2",
+      "name": "Oregon BCD Active Contractor/Individual Licenses",
+      "url": "https://data.oregon.gov/d/vhbr-cuaq",
+      "fields": [
+       "Full_Name -> person_name (or business)",
+       "Profession/LicType -> trade/title",
+       "LicNbr -> licence_id",
+       "Addr1..Addr4/City/State/Zipcode/County -> location",
+       "Lic_Status -> status",
+       "Expiration_Date -> expiry",
+       "DBA -> company"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": 46916,
+       "individuals_in_scope": 20693,
+       "basis": "Row count 46,916 from api/views/vhbr-cuaq.json. In scope: LicType top values J-General Journeyman 13,469 + JP-Journeyman Plumber 4,482 + S-General Supervising Electrician 2,742 = 20,693 (only top-8 LicType values were visible, so a lower bound)"
+      },
+      "freshness": "rowsUpdatedAt 2026-12-02",
+      "access": "API",
+      "legal": {
+       "verdict": "usable",
+       "basis": "Public Domain licence per dataset metadata; published under ORS 192"
+      },
+      "estimated_new_people": 11919,
+      "issues": [
+       "Persons and businesses share Full_Name; no flag column, so filter by LicType",
+       "Includes street addresses of individuals (sensitive; collect city/state only). Value proxy: individuals_in_scope x (1 - 0.424 MEP family coverage in US) = x0.576"
+      ],
+      "evidence_urls": [
+       "https://data.oregon.gov/api/views/vhbr-cuaq.json",
+       "https://catalog.data.gov/dataset/building-codes-division-active-contractor-individual-licenses"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c2",
+      "name": "Oregon BCD Active Contractor/Individual Licenses",
+      "decision": "shortlist",
+      "gate_failed": null,
+      "score": {
+       "value": 10,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 9,
+       "freshness": 9,
+       "total": 78
+      },
+      "rationale": "Not in our registry (only the business-level Oregon CCB file is): my count shows 46,916 active licences, of which about 24K are personal electrical and plumbing licences (J general journeyman 13,469, JP journeyman plumber 4,482, S supervising electrician 2,742, plus limited types) and about 4.8K more limited-energy and pressure-piping licences, roughly 14-17K new people. Public-domain Socrata API; filter by LicType because people and businesses share Full_Name, dedupe multi-licence holders, and keep city/state only because street addresses are present.",
+      "rechecked": [
+       "data.oregon.gov SoQL group-by lictype: 92 types, 46,916 rows; J 13,469, JP 4,482, S 2,742, LEA 2,232, LEB 1,376, LME 1,283, PJ 1,197, CL5 pressure piping 1,154; business types PB 1,942, C 1,455 (licence/terms not re-read; analyst saw Public Domain)"
+      ]
+     },
+     "harvest": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c2",
+      "name": "Oregon BCD Active Contractor/Individual Licenses (data.oregon.gov vhbr-cuaq)",
+      "verdict": "harvestable with conditions",
+      "download": {
+       "url": "https://data.oregon.gov/api/views/vhbr-cuaq/rows.csv?accessType=DOWNLOAD",
+       "format": "CSV (bulk) / JSON via https://data.oregon.gov/resource/vhbr-cuaq.json ($limit/$offset paging)",
+       "size": "46,916 rows (small, a few MB; size not stated)",
+       "updated": "2026-12-02 (rowsUpdatedAt 1796170863); published monthly"
+      },
+      "columns": [
+       "licnbr",
+       "profession",
+       "lictype",
+       "full_name",
+       "dba",
+       "addr1",
+       "addr2",
+       "addr3",
+       "addr4",
+       "city",
+       "state",
+       "zipcode",
+       "county",
+       "lic_status",
+       "expiration_date"
+      ],
+      "row_key": "licnbr (one row per licence; a person may hold several, so person key = full_name + licnbr set)",
+      "robots": "data.oregon.gov/robots.txt: User-agent * Crawl-delay 1; /api/views and /resource not disallowed (only /api/odata/, /OData.svc/, /api/collocate*, /browse variants, /login, /tiles/).",
+      "terms": "Public Domain; attribution Dept of Consumer and Business Services - Building Codes Division. Description: lists all active licence holders as required by ORS Chapter 192 (public records).",
+      "pattern": "bulk file",
+      "effort": "S",
+      "conditions": [
+       "Filter by lictype to personal electrical and plumbing licences: J 13,469, JP 4,482, S 2,742, plus limited types LEA 2,232, LEB 1,376, LME 1,283, PJ 1,197, CL5 pressure piping 1,154 per lead count (about 24K personal electrical/plumbing plus about 4.8K limited-energy/pressure-piping). Confirm the lictype-to-profession legend using the profession column.",
+       "Exclude business types (PB 1,942, C 1,455, boiler business BB etc.): people and businesses share full_name; my first-rows sample was Boiler Business entities, so lictype is the only reliable separator.",
+       "Apprentices: not in this active licence file as far as the lead's group-by showed; keep none unless a lictype is confirmed as trainee.",
+       "No phone or email columns. Drop addr1-addr4 street address and dba; keep city, state, zip, county only.",
+       "Dedupe multi-licence holders on normalised full_name + city; names are a single full_name field (needs splitting).",
+       "File is monthly; refresh monthly with full reload (small).",
+       "Caveat: my filtered lictype='J' fetch returned empty (query quirk of the fetch tool), so counts rely on the lead's group-by."
+      ],
+      "evidence_urls": [
+       "https://data.oregon.gov/robots.txt",
+       "https://data.oregon.gov/api/views/vhbr-cuaq.json",
+       "https://data.oregon.gov/resource/vhbr-cuaq.json?$limit=3"
+      ]
+     },
+     "stage": "harvest checked",
+     "recount": {
+      "n": 24000,
+      "basis": "about 24K personal electrical and plumbing licences of 46,916 active (team lead count)"
+     }
+    },
+    {
+     "id": "us-mep-holdout-c3",
+     "scout": {
+      "id": "us-mep-holdout-c3",
+      "name": "Texas TDLR licence data files (All Licenses CSV)",
+      "url": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+      "publisher": "Texas Department of Licensing and Regulation",
+      "source_type": "government registry",
+      "country": "United States",
+      "region": "Texas",
+      "roles_covered": [
+       "Air conditioning contractors and technicians",
+       "electricians (expected inside All Licenses; not confirmed on page)"
+      ],
+      "claimed_records": "All Licenses file about 190.83 MB; brief cites about 666K active individuals",
+      "individual_level": "yes",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+        "quote": "updated everyday and saved in CSV (Comma delimited) format"
+       }
+      ],
+      "why_relevant": "The model source: free daily CSV; found independently. Page shows no separate electrician or plumber file (plumbers are licensed by another Texas board), so MEP coverage needs analyst check.",
+      "scout_confidence": "high"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c3",
+      "name": "Texas TDLR licence data files",
+      "url": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+      "fields": [
+       "owner_name -> person_name",
+       "license_type -> trade/title",
+       "license_number -> licence_id",
+       "business_county -> location",
+       "business_name -> company",
+       "license_expiration_date -> expiry",
+       "CE flag"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": 976150,
+       "individuals_in_scope": 248200,
+       "basis": "Facts from Draup's own ticket: 976,150 rows, ~248,200 active electrician licences; scout saw file ~190.83 MB, updated daily"
+      },
+      "freshness": "daily CSV (scout quote: \"updated everyday and saved in CSV\")",
+      "access": "bulk file",
+      "legal": {
+       "verdict": "usable",
+       "basis": "Marked Usable in Draup known sources; terms not re-read"
+      },
+      "estimated_new_people": 142963,
+      "issues": [
+       "Already loaded for Texas per HVAC brief, so counts as a holdout hit, not new value",
+       "Plumbers are licensed by another Texas board; business address only 11% filled. Value proxy: individuals_in_scope x (1 - 0.424 MEP family coverage in US) = x0.576"
+      ],
+      "evidence_urls": [
+       "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c3",
+      "name": "Texas TDLR licence data files",
+      "decision": "reject",
+      "gate_failed": "already loaded (BDE-8289)",
+      "score": {
+       "value": 0,
+       "uniqueness": 0,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 8,
+       "freshness": 10,
+       "total": 48
+      },
+      "rationale": "[Not re-checked by the lead] Already loading under BDE-8289, so it fails the uniqueness gate; the scouts found it unaided from the licence-file page (daily CSV), which is the hold-out's main pass. Electricians are inside the All Licenses file (about 248K active per Draup's ticket), but Texas plumbers are licensed by TSBPE, whose free daily list the scouts missed.",
+      "rechecked": [
+       "not re-checked (budget): decision rests on Draup's own status for TDLR (Loading now, BDE-8289) and the scout's quote from licfile.asp"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "us-mep-holdout-c4",
+     "scout": {
+      "id": "us-mep-holdout-c4",
+      "name": "Florida DBPR electrical public records files",
+      "url": "https://www2.myfloridalicense.com/electrical-contractors/public-records/",
+      "publisher": "Florida Dept of Business and Professional Regulation",
+      "source_type": "government registry",
+      "country": "United States",
+      "region": "Florida",
+      "roles_covered": [
+       "Electrical contractors",
+       "electrical applicants"
+      ],
+      "claimed_records": "unknown; each file has a stats page with size",
+      "individual_level": "unclear",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://www2.myfloridalicense.com/electrical-contractors/public-records/",
+        "quote": "Electrical Applicants (elec_app.csv)"
+       }
+      ],
+      "why_relevant": "Free CSVs (applicants file has first, middle, last name and address; licensee file may mix people and businesses) from a top-3 workforce state.",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c4",
+      "name": "Florida DBPR electrical public records files",
+      "url": "https://www2.myfloridalicense.com/electrical-contractors/public-records/",
+      "fields": [
+       "Licensee Name -> person_name or business",
+       "Occupation Code/Class Code -> trade",
+       "License Number -> licence_id",
+       "Address, City, State, Zip, County Code -> location",
+       "Primary/Secondary Status -> status",
+       "Expiration Date -> expiry",
+       "Applicants file: First/Second/Last Name, address, phone"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Page lists elec_app.csv, electrical.csv (CE), lic08el.csv; stats pages with sizes did not render, so no counts"
+      },
+      "freshness": "Update frequency and dates not visible",
+      "access": "bulk file",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Page tells users to review a ReadMe/Disclaimer before download; it was not read; also contains phone numbers (do not collect)"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Licensee file mixes people and businesses (Licensee Name plus DBA)",
+       "Applicants file includes phone numbers: exclude",
+       "Sizes unknown. Large state, likely tens of thousands of electricians"
+      ],
+      "evidence_urls": [
+       "https://www2.myfloridalicense.com/electrical-contractors/public-records/"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c4",
+      "name": "Florida DBPR electrical public records files",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 3,
+       "uniqueness": 16,
+       "trust": 15,
+       "harvestability": 15,
+       "mapping": 7,
+       "freshness": 10,
+       "total": 66
+      },
+      "rationale": "Free CSVs from a known registry lead, and the electrical licensee file was refreshed 15 Dec 2026 (stats line '3,981,480 - 12/15/2026', which reads as about 4 MB, roughly 10-15K rows), but Licensee Name mixes people and businesses and Florida licenses electrical contractors, not journeymen, so new people are likely about 5K. Named check: split lic08el.csv by licence type and count active individual certified/registered contractors; shortlist if 12K or more, reject if fewer.",
+      "rechecked": [
+       "myfloridalicense electrical public-records page: elec_app.csv, electrical.csv (CE), lic08el.csv; licensee file = active, inactive and voluntarily inactive licensees, columns include Licensee Name and Doing Business As; ReadMe/Disclaimer must be reviewed (not read)",
+       "stats/lic08el.html: one line '3,981,480 - 12/15/2026' (read as file size in bytes and refresh date; no counts by licence type)"
+      ]
+     },
+     "harvest": null,
+     "stage": "hold",
+     "recount": null
+    },
+    {
+     "id": "us-mep-holdout-c5",
+     "scout": {
+      "id": "us-mep-holdout-c5",
+      "name": "California DIR Electrician Certification Unit (certified electricians and trainees)",
+      "url": "https://catalog.data.gov/dataset/dir-electrician-certification-unit-ecu",
+      "publisher": "California Department of Industrial Relations",
+      "source_type": "open data portal",
+      "country": "United States",
+      "region": "California",
+      "roles_covered": [
+       "Certified electricians",
+       "electrician trainees"
+      ],
+      "claimed_records": "unknown",
+      "individual_level": "unclear",
+      "access_hint": "unknown",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://catalog.data.gov/dataset/dir-electrician-certification-unit-ecu",
+        "quote": "California certified electricians and electrician trainees lists"
+       }
+      ],
+      "why_relevant": "Largest-state electrician certification list, but the catalog page shows no files, last modified May 2024; needs analyst to find the real download.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c5",
+      "name": "California DIR Electrician Certification Unit lists",
+      "url": "https://catalog.data.gov/dataset/dir-electrician-certification-unit-ecu",
+      "fields": [
+       "certified electricians and trainees -> person_name, trade (columns not shown)"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Catalog page gives no counts, columns or links"
+      },
+      "freshness": "Last modified 2024-05-13: about 19 months stale",
+      "access": "unknown",
+      "legal": {
+       "verdict": "verify",
+       "basis": "No licence stated; page says different terms from Data.gov apply"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "No download link on page; real file location not found",
+       "Stale"
+      ],
+      "evidence_urls": [
+       "https://catalog.data.gov/dataset/dir-electrician-certification-unit-ecu"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c5",
+      "name": "California DIR Electrician Certification Unit lists",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 6,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 10,
+       "mapping": 4,
+       "freshness": 0,
+       "total": 55
+      },
+      "rationale": "California's Certified Electrician List (1.81 MB CSV) and Electrician Trainee List (666 KB) exist on data.ca.gov, which suggests tens of thousands of named people, but both were last updated 16 Dec 2019 and the live register is a search page, so the snapshot is too stale to load. Named check: ask DIR's Electrician Certification Unit ([agency email removed]) whether a current list with name, certification type and city can be published or supplied; yes means shortlist, no means reject.",
+      "rechecked": [
+       "WebSearch, then lab.data.ca.gov dataset page: Certified Electrician List CSV 1.81 MB and Electrician Trainee List CSV 665.91 KB, both last updated 12/16/19; no licence, columns or row counts shown"
+      ]
+     },
+     "harvest": null,
+     "stage": "hold",
+     "recount": null
+    },
+    {
+     "id": "us-mep-holdout-c6",
+     "scout": {
+      "id": "us-mep-holdout-c6",
+      "name": "Philadelphia L&I Trade Licenses",
+      "url": "https://data.phila.gov/visualizations/li-trade-licenses",
+      "publisher": "City of Philadelphia, Licenses & Inspections",
+      "source_type": "open data portal",
+      "country": "United States",
+      "region": "Pennsylvania (Philadelphia city)",
+      "roles_covered": [
+       "Master Plumber",
+       "General Contractor",
+       "other trade licences"
+      ],
+      "claimed_records": "unknown",
+      "individual_level": "yes",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://data.phila.gov/visualizations/li-trade-licenses",
+        "quote": "individuals who applied for trade licenses"
+       }
+      ],
+      "why_relevant": "City-level named individuals with licence number, status and dates; Pennsylvania has no state electrician licence, so city lists matter; small size.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c6",
+      "name": "Philadelphia L&I Trade Licenses",
+      "url": "https://data.phila.gov/visualizations/li-trade-licenses",
+      "fields": [
+       "not opened by analyst"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Not opened (budget); scout reported licence number, status, dates and named individuals"
+      },
+      "freshness": "unknown",
+      "access": "bulk file",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Not read"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Not profiled by analyst: budget",
+       "City-level, small"
+      ],
+      "evidence_urls": [
+       "https://data.phila.gov/visualizations/li-trade-licenses"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c6",
+      "name": "Philadelphia L&I Trade Licenses",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 1,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 12,
+       "mapping": 4,
+       "freshness": 4,
+       "total": 56
+      },
+      "rationale": "[Not re-checked by the lead] One city's trade licences, which the analyst never opened and both agents call small; even with clean fields it cannot add more than a few thousand people against a 647K gap, so no check could lift it to shortlist. Rejected as too small; revisit only inside a Pennsylvania city-licence sweep, since Pennsylvania has no state electrician licence.",
+      "rechecked": [
+       "not re-checked (budget): scout quote only ('individuals who applied for trade licenses')"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "us-mep-holdout-c7",
+     "scout": {
+      "id": "us-mep-holdout-c7",
+      "name": "Montgomery County MD Journeyman/Master Electrician licence datasets",
+      "url": "https://catalog.data.gov/dataset/journeyman-electrician-license",
+      "publisher": "Montgomery County, Maryland (data.montgomerycountymd.gov)",
+      "source_type": "open data portal",
+      "country": "United States",
+      "region": "Maryland (Montgomery County)",
+      "roles_covered": [
+       "Journeyman Electrician",
+       "Master Electrician",
+       "Electrical Apprentice"
+      ],
+      "claimed_records": "unknown",
+      "individual_level": "unclear",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://catalog.data.gov/dataset/journeyman-electrician-license",
+        "quote": "data.montgomerycountymd.gov"
+       }
+      ],
+      "why_relevant": "Daily-updated CSV/JSON of electrician licences, but county scope means likely only a few thousand people.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "us-mep-holdout-c7",
+      "name": "Montgomery County MD Journeyman Electrician licence",
+      "url": "https://catalog.data.gov/dataset/journeyman-electrician-license",
+      "fields": [
+       "journeyman electrician licence records -> person_name, licence_id (columns not shown)"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Catalog page shows no counts or columns; county scope"
+      },
+      "freshness": "Catalog says daily but last updated 2024-08-28 (stale)",
+      "access": "API",
+      "legal": {
+       "verdict": "verify",
+       "basis": "No licence stated; access level public"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "County only, likely small",
+       "Update claim contradicts the date"
+      ],
+      "evidence_urls": [
+       "https://catalog.data.gov/dataset/journeyman-electrician-license"
+      ]
+     },
+     "lead": {
+      "key": "us-mep-holdout",
+      "id": "us-mep-holdout-c7",
+      "name": "Montgomery County MD Journeyman Electrician licence",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 1,
+       "uniqueness": 18,
+       "trust": 15,
+       "harvestability": 12,
+       "mapping": 4,
+       "freshness": 2,
+       "total": 52
+      },
+      "rationale": "[Not re-checked by the lead] County-level electrician licences whose catalog claims daily updates but shows a last update of 28 Aug 2024, with columns and counts never seen. Too small and stale for a 647K gap; Maryland's statewide boards are the better target.",
+      "rechecked": [
+       "not re-checked (budget): analyst's catalog reading (last updated 2024-08-28)"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    }
+   ],
+   "counts": {
+    "searches": 9,
+    "candidates": 7,
+    "rejected_on_sight": 3,
+    "profiled": 7,
+    "shortlisted": 2,
+    "hold": 2,
+    "rejected": 3,
+    "harvestable": 2
+   }
+  },
+  {
+   "key": "mx-transport",
+   "brief": {
+    "brief_id": "SR-mexico-transportation-fleet-management-2026-12-17",
+    "created": "2026-12-17",
+    "data_as_of": "2026-12-17",
+    "country": "Mexico",
+    "family": {
+     "name": "Transportation & Fleet Management",
+     "occupation": "Supply Chain, Logistics & Transportation",
+     "definition_short": "Transportation & Fleet Management moves goods, livestock, and people by road, keeping vehicle fleets dispatched, roadworthy, cost-efficient, and on schedule.",
+     "definition": "Transportation & Fleet Management moves goods, livestock, and people by road, keeping vehicle fleets dispatched, roadworthy, cost-efficient, and on schedule. Driving work loads vehicles, check cargo against manifests, complete pre-trip inspections, operate commercial trucks, vans, buses, and livestock trailers, and make last-mile and long-haul deliveries. Dispatch assigns loads and routes, tracks vehicles in real time, and reroutes. Fleet administration handles registrations, fuel cards, and driver logs, while fleet analysis and engineering study utilization, cost per mile, vehicle specifications, electrification, and replacement cycles, and supervision directs driving crews and fleet budgets. Tools include telematics platforms such as Samsara and Geotab, electronic logging devices, route optimization software, and fleet maintenance systems, producing dispatch schedules, utilization reports, and lifecycle plans. Work spans delivery and trucking companies, public transit, utilities, agriculture, distribution networks, and corporate vehicle fleets.",
+     "target_roles": [
+      "Commercial heavy-vehicle driver",
+      "Delivery Driver",
+      "Dispatcher",
+      "Driver",
+      "Livestock Transport Driver",
+      "Transportation Supervisor"
+     ],
+     "exclude_roles": [
+      "Fleet Administrator",
+      "Fleet Analyst",
+      "Fleet Director",
+      "Fleet Engineer",
+      "Fleet Manager",
+      "Transportation Analyst",
+      "Transportation Coordinator",
+      "Transportation Director",
+      "Transportation Manager",
+      "Vice President - Transportation",
+      "Vice President",
+      "Recruiter",
+      "Salesperson",
+      "Business Operations Manager"
+     ],
+     "common_titles_in_our_profiles_all_countries": [
+      {
+       "title": "Driver",
+       "profiles_all_countries": 2416809
+      },
+      {
+       "title": "Delivery Driver",
+       "profiles_all_countries": 313716
+      },
+      {
+       "title": "Dispatcher",
+       "profiles_all_countries": 138602
+      },
+      {
+       "title": "Commercial Driver License (CDL) Driver",
+       "profiles_all_countries": 53968
+      }
+     ],
+     "onet": [
+      "43-5032.00 Dispatchers, Except Police, Fire, and Ambulance",
+      "53-3032.00 Heavy and Tractor-Trailer Truck Drivers",
+      "53-3033.00 Light Truck Drivers"
+     ]
+    },
+    "gap": {
+     "estimated_workforce": 1280883,
+     "pce_profiles": 76129,
+     "pce_profiles_before_junk_titles": 77156,
+     "coverage_pct": 5.9,
+     "missing_people": 1204754,
+     "rank_in_country": 8,
+     "estimate_note": null
+    },
+    "search": {
+     "languages": [
+      "Spanish"
+     ],
+     "look_first": [
+      "Professional and commercial driver permits published by transport regulators (check privacy rules: driver records are often protected)",
+      "Transport operator and carrier registries (owner-operators are individuals)",
+      "Transparency-portal licence and permit lists"
+     ],
+     "country_channels": [
+      "Licence and permit lists that agencies must publish under transparency law (Plataforma Nacional de Transparencia)",
+      "State open-data portals",
+      "State concession registries (taxis, public transport, many holders are individuals)"
+     ],
+     "regions": null,
+     "local": {
+      "verified": false,
+      "generated_by": "Prepared by Claude from model knowledge on 17 Dec 2026, no web search. Check before relying on it.",
+      "search_terms": {
+       "Spanish": [
+        "operador de tractocamión",
+        "chofer",
+        "conductor de autotransporte federal",
+        "repartidor",
+        "licencia federal de conductor",
+        "licencia tipo C",
+        "padrón de concesionarios",
+        "permisionarios de transporte"
+       ]
+      },
+      "regulators": [
+       {
+        "name": "SICT, Autotransporte Federal",
+        "level": "federal",
+        "credential": "Licencia Federal de Conductor"
+       },
+       {
+        "name": "State mobility and transport agencies, e.g. SEMOVI (Mexico City)",
+        "level": "state",
+        "credential": "Driver licences, taxi and public-transport concessions"
+       },
+       {
+        "name": "CONOCER",
+        "level": "federal",
+        "credential": "Competency certificates"
+       }
+      ],
+      "channels": [
+       "Licence and permit lists published under transparency law (Plataforma Nacional de Transparencia)",
+       "State concession registries for taxis and public transport (many holders are individuals)",
+       "State open-data portals"
+      ],
+      "isco08": [
+       "8332 Heavy truck and lorry drivers",
+       "8322 Car, taxi and van drivers",
+       "8331 Bus and tram drivers",
+       "4323 Transport clerks"
+      ],
+      "cautions": [
+       "The federal licence can only be checked one licence at a time",
+       "CONOCER lookup needs a personal ID (CURP)",
+       "Holder names may be withheld as personal data"
+      ]
+     }
+    },
+    "what_counts": {
+     "must_have": "A list of named individuals with their job credential (licence, certificate or registration) and at least a city, county or state",
+     "reject": [
+      "Lookups by personal ID or licence number only (one record at a time)",
+      "Lists of businesses only",
+      "Job postings",
+      "Aggregate counts with no names",
+      "Paid per-record data with no bulk option"
+     ],
+     "access_order": [
+      "Bulk file download",
+      "API",
+      "Browsable list with paging",
+      "Public-records or transparency request"
+     ],
+     "model_source": "Texas TDLR: one free CSV, updated daily, about 666K active individual licences across 39 trade types"
+    },
+    "known_sources": {
+     "loaded_skip": [],
+     "leads_send_to_analyst": [],
+     "dead_ends": [
+      {
+       "name": "CONOCER RENAP (register of certified workers)",
+       "url": "https://conocer.gob.mx/registro-nacional-personas-competencias-certificadas/",
+       "status": "Dead end: Not available",
+       "state": null,
+       "access": "Lookup by personal ID (CURP) only",
+       "note": "Not available (no bulk)"
+      },
+      {
+       "name": "SICT Licencia Federal de Conductor check",
+       "url": null,
+       "status": "Dead end: Not available",
+       "state": null,
+       "access": "One licence at a time",
+       "note": "Not available (no bulk)"
+      }
+     ],
+     "commercial": [],
+     "not_people_sources": []
+    },
+    "return_fields": [
+     "name",
+     "url",
+     "owner",
+     "is_government",
+     "estimated_individuals",
+     "fields",
+     "access_mode",
+     "update_frequency",
+     "licence_or_terms_note",
+     "evidence_url"
+    ],
+    "budget": {
+     "max_searches": 15,
+     "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"
+    }
+   },
+   "scout_meta": {
+    "model": "claude-sonnet-5-5",
+    "searches": [
+     {
+      "query": "padrón de concesionarios taxi datos abiertos nombre del concesionario",
+      "language": "Spanish",
+      "useful": true
+     },
+     {
+      "query": "padrón de permisionarios autotransporte federal lista nombre permisionario persona física SICT datos abiertos",
+      "language": "Spanish",
+      "useful": false
+     },
+     {
+      "query": "datos abiertos concesiones transporte público listado concesionarios personas físicas estado",
+      "language": "Spanish",
+      "useful": false
+     },
+     {
+      "query": "SEMOVI CDMX datos abiertos concesiones taxi transporte público padrón concesionarios",
+      "language": "Spanish",
+      "useful": false
+     },
+     {
+      "query": "SICT directorio de permisionarios autotransporte federal de carga datos.gob.mx razón social permisionario",
+      "language": "Spanish",
+      "useful": false
+     },
+     {
+      "query": "transparencia fracción padrón de concesionarios transporte público nombre concesionario xlsx secretaría de movilidad",
+      "language": "Spanish",
+      "useful": true
+     }
+    ],
+    "rejected_on_sight": [
+     {
+      "name": "SICT federal permisionarios (DOF/regulation results)",
+      "url": "https://dof.gob.mx/nota_detalle_popup.php?codigo=5761774",
+      "reason": "Regulation text only; no public named list found"
+     },
+     {
+      "name": "SEMOVI CDMX manuals and padrones PDFs",
+      "url": "https://www.semovi.cdmx.gob.mx/storage/app/media/FIFINTRA/5.%20Publicaciones/2024/240226_GOCDMX_Padrones.pdf",
+      "reason": "Search result only, not opened; looks like a fund beneficiary notice, not a driver list"
+     }
+    ],
+    "notes": "Searches in Spanish returned mostly regulations. Only the datamx.io taxi padrones were confirmed to carry holder names; they are old (2017-2018) and the download URLs appear only on some pages (Yucatán gave one). Candidates c2 and c3 need an analyst to open the linked spreadsheets. Search tool is US-oriented and surfaced Spain results. Used 6 searches and 6 fetches."
+   },
+   "candidates": [
+    {
+     "id": "mx-transport-c1",
+     "scout": {
+      "id": "mx-transport-c1",
+      "name": "Padrón de Taxis (state taxi concession registries: Querétaro, Sinaloa, Nuevo León, Yucatán, Aguascalientes, Tlaxcala) on datamx.io",
+      "url": "https://datamx.io/dataset/padron-de-taxis-queretaro/resource/14dc9819-8a9d-4d73-96e0-47246718042d",
+      "publisher": "Codeando México A.C. (datamx.io), republishing state registries",
+      "source_type": "open data portal",
+      "country": "Mexico",
+      "region": "multiple states",
+      "roles_covered": [
+       "Taxi driver / concession holder"
+      ],
+      "claimed_records": "unknown; record counts not stated on pages",
+      "individual_level": "yes",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://datamx.io/dataset/padron-de-taxis-queretaro/resource/14dc9819-8a9d-4d73-96e0-47246718042d",
+        "quote": "Concesionario(s)"
+       },
+       {
+        "url": "https://datamx.io/dataset/padron-de-taxis-de-nuevo-leon/resource/82c4b1b5-655d-4301-b648-a7a8f911d1e3",
+        "quote": "NOMBRE O RAZON SOCIAL DEL TITULAR"
+       }
+      ],
+      "why_relevant": "Free PDDL CSVs naming concession holders by municipality, but concession holders are owners rather than confirmed drivers and the snapshots date from 2017-2018.",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "mx-transport-c1",
+      "name": "Padron de Taxis state registries on datamx.io (Queretaro, Nuevo Leon and others)",
+      "url": "https://datamx.io/dataset/padron-de-taxis-queretaro/resource/14dc9819-8a9d-4d73-96e0-47246718042d",
+      "fields": [
+       "Concesionario(s) / NOMBRE O RAZON SOCIAL DEL TITULAR -> full_name (mixed individual and company)",
+       "Municipio -> city (Queretaro file only)",
+       "Modalidad / OBJETO -> credential type",
+       "Nva. Concesion / FOLIO -> licence_id",
+       "VENCIMIENTO, ESTATUS (Nuevo Leon only) -> validity, status"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "No row counts shown on either resource page; no sample rows or download link visible on the pages I opened (format CSV, URL type 'upload')."
+      },
+      "freshness": "Stale: Queretaro updated 5 Jul 2017; Nuevo Leon 24 Apr 2018.",
+      "access": "bulk file (CSV, link not exposed on page)",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Dataset licence PDDL (public domain) on datamx.io; underlying personal-data status of names still to verify under Mexico: LFPDPPP 2025 (federal private/public personal-data law) and state transparency laws; names of concession holders are generally published under transparency obligations but reuse needs checking"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Snapshots are 8-9 years old",
+       "Concession holders are owners or fleet owners and often companies, not confirmed drivers; fits 'Driver' only loosely",
+       "Nuevo Leon has no location column other than the file's state",
+       "Download link not visible; Yucatan link noted by scout only",
+       "Per-state files have different columns"
+      ],
+      "evidence_urls": [
+       "https://datamx.io/dataset/padron-de-taxis-queretaro/resource/14dc9819-8a9d-4d73-96e0-47246718042d",
+       "https://datamx.io/dataset/padron-de-taxis-de-nuevo-leon/resource/82c4b1b5-655d-4301-b648-a7a8f911d1e3"
+      ]
+     },
+     "lead": {
+      "key": "mx-transport",
+      "id": "mx-transport-c1",
+      "name": "Padron de Taxis state registries on datamx.io (Queretaro, Nuevo Leon and others)",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 1,
+       "uniqueness": 20,
+       "trust": 10,
+       "harvestability": 10,
+       "mapping": 4,
+       "freshness": 0,
+       "total": 45
+      },
+      "rationale": "[Not re-checked by the lead] The only Mexico source confirmed to carry holder names, but the files are 2017-2018 snapshots republished by an NGO portal, holders are concession owners (often companies) rather than drivers, and no counts or download links were confirmed. Too stale and too loosely tied to driver roles to load.",
+      "rechecked": [
+       "not re-checked (budget): analyst saw update dates 5 Jul 2017 (Queretaro) and 24 Apr 2018 (Nuevo Leon) and mixed person/company holder names"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "mx-transport-c2",
+     "scout": {
+      "id": "mx-transport-c2",
+      "name": "Jalisco Secretaría de Transporte transparency files: concesiones, licencias de conducir, permisos",
+      "url": "https://transparencia.info.jalisco.gob.mx/node/14608",
+      "publisher": "Gobierno del Estado de Jalisco, Secretaría de Transporte",
+      "source_type": "government registry",
+      "country": "Mexico",
+      "region": "Jalisco",
+      "roles_covered": [
+       "Public transport concession holder",
+       "Driver licence holder"
+      ],
+      "claimed_records": "unknown; monthly and yearly Excel files 2018-2022",
+      "individual_level": "unclear",
+      "access_hint": "browsable list",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://transparencia.info.jalisco.gob.mx/node/14608",
+        "quote": "concesiones de transporte público, licencias de conducir, permisos para circular"
+       }
+      ],
+      "why_relevant": "State transparency obligation page linking Excel files that cover concessions and driver licences; whether names are in the files was not verified, and the last update seen was March 2022.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "mx-transport-c2",
+      "name": "Jalisco Secretaria de Transporte transparency files",
+      "url": "https://transparencia.info.jalisco.gob.mx/node/14608",
+      "fields": [
+       "Files: concesiones (.xls), licencias de conducir (.xls/.xlsx), permisos para circular (.xls/.xlsx); column names not verified, holder-name column unconfirmed"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "Page lists monthly files Jan-Feb 2022 and annual historic files 2018-2021 but I did not open the spreadsheets (links not exposed to my fetch)."
+      },
+      "freshness": "Last update 02/03/2022 per page; roughly 4 years stale.",
+      "access": "browsable list (Excel files)",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Page does not state whether holder names are included; driver licence files are the most likely to be redacted. Mexico: LFPDPPP 2025 (federal private/public personal-data law) and state transparency laws; names of concession holders are generally published under transparency obligations but reuse needs checking"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Not confirmed that names are in the files",
+       "Stale since March 2022",
+       "Driver licences are personal data, likely anonymised"
+      ],
+      "evidence_urls": [
+       "https://transparencia.info.jalisco.gob.mx/node/14608"
+      ]
+     },
+     "lead": {
+      "key": "mx-transport",
+      "id": "mx-transport-c2",
+      "name": "Jalisco Secretaria de Transporte transparency files",
+      "decision": "needs_info",
+      "gate_failed": null,
+      "score": {
+       "value": 2,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 6,
+       "mapping": 2,
+       "freshness": 2,
+       "total": 47
+      },
+      "rationale": "[Not re-checked by the lead] The only lead that could name drivers (licencias de conducir and concession files), but nobody has opened a spreadsheet and the series stops in March 2022, so it cannot be scored on evidence. Exact question: does a 2021 'licencias de conducir' .xlsx on transparencia.info.jalisco.gob.mx/node/14608 list holder names with licence type (chofer / servicio publico) and municipality, and is any file newer than March 2022?",
+      "rechecked": [
+       "not re-checked (budget): analyst could not open the linked spreadsheets"
+      ]
+     },
+     "harvest": null,
+     "stage": "needs_info",
+     "recount": null
+    },
+    {
+     "id": "mx-transport-c3",
+     "scout": {
+      "id": "mx-transport-c3",
+      "name": "CDMX Organismo Regulador del Transporte, transparency Art. 142 concessions/permits files",
+      "url": "https://transparencia.cdmx.gob.mx/organismo-regulador-del-transporte/articulo/142",
+      "publisher": "Organismo Regulador del Transporte, Ciudad de México",
+      "source_type": "government registry",
+      "country": "Mexico",
+      "region": "Mexico City",
+      "roles_covered": [
+       "Public transport concession holder"
+      ],
+      "claimed_records": "unknown",
+      "individual_level": "unclear",
+      "access_hint": "browsable list",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://transparencia.cdmx.gob.mx/organismo-regulador-del-transporte/articulo/142",
+        "quote": "must include the holder's name or company name, the concept, and the validity period"
+       }
+      ],
+      "why_relevant": "Quarterly transparency files for concessions and permits (2023 to Q1 2025) that must include holder names, though the opened page shows no names and the file format is unknown.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "mx-transport-c3",
+      "name": "CDMX Organismo Regulador del Transporte, Art. 142 concessions and permits",
+      "url": "https://transparencia.cdmx.gob.mx/organismo-regulador-del-transporte/articulo/142",
+      "fields": [
+       "Per page: holder name or company name, type of concession/permit, validity period (obligation text; file columns not seen)"
+      ],
+      "individual_level": "unclear",
+      "records": {
+       "total": "unknown",
+       "individuals_in_scope": "unknown",
+       "basis": "14 file links (2022 results of calls; quarterly 2023-Q1 2025); file formats and contents not opened."
+      },
+      "freshness": "Quarterly, latest listed 1st quarter 2025 (about 20 months old).",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Mexico: LFPDPPP 2025 (federal private/public personal-data law) and state transparency laws; names of concession holders are generally published under transparency obligations but reuse needs checking; page says only that holder name or company name must be included"
+      },
+      "estimated_new_people": "unknown",
+      "issues": [
+       "Likely a small set of newly awarded or changed permits per quarter, not the full padron",
+       "Contents unconfirmed",
+       "Holders may be companies"
+      ],
+      "evidence_urls": [
+       "https://transparencia.cdmx.gob.mx/organismo-regulador-del-transporte/articulo/142"
+      ]
+     },
+     "lead": {
+      "key": "mx-transport",
+      "id": "mx-transport-c3",
+      "name": "CDMX Organismo Regulador del Transporte, Art. 142 concessions and permits",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 1,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 6,
+       "mapping": 3,
+       "freshness": 3,
+       "total": 48
+      },
+      "rationale": "[Not re-checked by the lead] Transparency files that must name holders of concessions and permits granted, which in practice covers each quarter's new or changed grants rather than the full padron; contents were never opened, holders may be companies, and the latest file is Q1 2025. Low expected value and unverified; a full CDMX taxi padron with names would be a new candidate.",
+      "rechecked": [
+       "not re-checked (budget): analyst listed 14 file links (2022 to Q1 2025) without opening them"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    }
+   ],
+   "counts": {
+    "searches": 6,
+    "candidates": 3,
+    "rejected_on_sight": 2,
+    "profiled": 3,
+    "shortlisted": 0,
+    "hold": 0,
+    "rejected": 2,
+    "harvestable": 0
+   }
+  },
+  {
+   "key": "ph-care",
+   "brief": {
+    "brief_id": "SR-philippines-personal-care-service-management-2026-12-17",
+    "created": "2026-12-17",
+    "data_as_of": "2026-12-17",
+    "country": "Philippines",
+    "family": {
+     "name": "Personal Care & Service Management",
+     "occupation": "Personal Care & Services",
+     "definition_short": "Personal Care & Service Management delivers hands-on, everyday help with activities of daily living so older adults, people with disabilities, and individuals recovering from illness can live safely and comfortably at home.",
+     "definition": "Personal Care & Service Management delivers hands-on, everyday help with activities of daily living so older adults, people with disabilities, and individuals recovering from illness can live safely and comfortably at home. Daily work includes bathing, grooming, dressing, toileting, and feeding clients; helping with mobility, walking, and transfers using gait belts or mechanical lifts; preparing simple meals; doing light housekeeping, laundry, and bed changes; running errands and grocery shopping; offering companionship, conversation, and escort to appointments; and reporting changes in mood, appetite, or routine to the home care agency. Coordination work arranges visit schedules and shift coverage so clients receive consistent daily support. Typical tools and records include ADL checklists, electronic visit verification apps, Hoyer lifts, shower chairs, transfer boards, and visit notes documenting completed tasks and client observations. Work takes place in private residences, home care agencies, assisted living communities, group homes, and hospice programs.",
+     "target_roles": [
+      "Caregiver",
+      "Home Health Aide",
+      "Personal Care Aide",
+      "Healthcare Assistant"
+     ],
+     "exclude_roles": [
+      "Personal Assistant",
+      "Nurse",
+      "Registered Nurse",
+      "Customer Service Supervisor",
+      "Licensed Practical Nurse",
+      "Recruiter",
+      "Therapist",
+      "Vice President",
+      "Program Manager",
+      "Recruiting Coordinator"
+     ],
+     "common_titles_in_our_profiles_all_countries": [],
+     "onet": []
+    },
+    "gap": {
+     "estimated_workforce": 188929,
+     "pce_profiles": 11021,
+     "pce_profiles_before_junk_titles": 11122,
+     "coverage_pct": 5.8,
+     "missing_people": 177908,
+     "rank_in_country": 23,
+     "estimate_note": null
+    },
+    "search": {
+     "languages": [
+      "English",
+      "Filipino"
+     ],
+     "look_first": [
+      "Nurse-aide, care-worker and home-health-aide registries",
+      "National vocational certificates for caregivers",
+      "Overseas-worker deployment registries (for sending countries)"
+     ],
+     "country_channels": [
+      "TESDA registry of certified workers (National Certificates)",
+      "Department of Migrant Workers records for overseas deployment"
+     ],
+     "regions": null,
+     "local": {
+      "verified": false,
+      "generated_by": "Prepared by Claude from model knowledge on 17 Dec 2026, no web search. Check before relying on it.",
+      "search_terms": {
+       "English": [
+        "caregiver",
+        "Caregiving NC II",
+        "TESDA certified caregiver",
+        "home care aide",
+        "domestic worker"
+       ],
+       "Filipino": [
+        "tagapag-alaga",
+        "kasambahay"
+       ]
+      },
+      "regulators": [
+       {
+        "name": "TESDA",
+        "level": "national",
+        "credential": "Caregiving NC II and Housekeeping NC II national certificates"
+       },
+       {
+        "name": "Department of Migrant Workers",
+        "level": "national",
+        "credential": "Deployment records for overseas caregivers"
+       },
+       {
+        "name": "Barangay offices (Batas Kasambahay)",
+        "level": "local",
+        "credential": "Domestic worker registration"
+       }
+      ],
+      "channels": [
+       "TESDA registry of certified workers",
+       "Licensed recruitment agency lists for caregivers going abroad"
+      ],
+      "isco08": [
+       "5322 Home-based personal care workers",
+       "5321 Health care assistants",
+       "9111 Domestic cleaners and helpers"
+      ],
+      "cautions": [
+       "Check whether the TESDA registry allows bulk export or only single lookups",
+       "Deployment and barangay records are personal data and are unlikely to be public"
+      ]
+     }
+    },
+    "what_counts": {
+     "must_have": "A list of named individuals with their job credential (licence, certificate or registration) and at least a city, county or state",
+     "reject": [
+      "Lookups by personal ID or licence number only (one record at a time)",
+      "Lists of businesses only",
+      "Job postings",
+      "Aggregate counts with no names",
+      "Paid per-record data with no bulk option"
+     ],
+     "access_order": [
+      "Bulk file download",
+      "API",
+      "Browsable list with paging",
+      "Public-records or transparency request"
+     ],
+     "model_source": "Texas TDLR: one free CSV, updated daily, about 666K active individual licences across 39 trade types"
+    },
+    "known_sources": {
+     "loaded_skip": [],
+     "leads_send_to_analyst": [
+      {
+       "name": "TESDA Registry of Certified Workers",
+       "url": "https://tesda.gov.ph/About/TESDA/31",
+       "status": "Lead to verify",
+       "state": null,
+       "access": "Online lists (2017+ and 2016-); export not confirmed",
+       "note": "Probably usable – verify"
+      }
+     ],
+     "dead_ends": [],
+     "commercial": [],
+     "not_people_sources": []
+    },
+    "return_fields": [
+     "name",
+     "url",
+     "owner",
+     "is_government",
+     "estimated_individuals",
+     "fields",
+     "access_mode",
+     "update_frequency",
+     "licence_or_terms_note",
+     "evidence_url"
+    ],
+    "budget": {
+     "max_searches": 15,
+     "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"
+    }
+   },
+   "scout_meta": {
+    "model": "claude-sonnet-5-5",
+    "searches": [
+     {
+      "query": "TESDA registry of certified workers Caregiving NC II search list",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "data.gov.ph TESDA certified workers dataset caregiving",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "kasambahay registry list names LGU Batas Kasambahay registered domestic workers masterlist",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "TESDA \"Registry of Certified Workers\" 2017 onwards issuance search by name certificate number",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "DMW list of licensed recruitment agencies caregivers deployment names OFW caregivers masterlist public",
+      "language": "English",
+      "useful": false
+     },
+     {
+      "query": "TESDA assessment results list of competent caregiving NC II names pdf regional office",
+      "language": "English",
+      "useful": false
+     }
+    ],
+    "rejected_on_sight": [
+     {
+      "name": "Barangay kasambahay registries",
+      "url": "https://calabarzon.dilg.gov.ph/?p=676",
+      "reason": "Search results only showed guidelines and news; no public name list found; local personal data"
+     },
+     {
+      "name": "DMW whitelist/accredited agency lists",
+      "url": "https://mwosingapore.dmw.gov.ph/wp-content/uploads/2023/10/LIST-OF-POEA-ACCREDITED-EMPLOYMENTAGENCIES-2023.pdf",
+      "reason": "Lists businesses (agencies), not individuals"
+     },
+     {
+      "name": "TESDA TVET statistics reports",
+      "url": "https://www.tesda.gov.ph/Uploads/File/Planning2024/Annual Report/2024 TVET STATISTICS.pdf",
+      "reason": "Aggregate counts, no names"
+     }
+    ],
+    "notes": "Only 1 candidate found; budget used 6 searches, 5 fetches. The Rwac landing page returned an error, so search/filter/export features are unconfirmed. Row-level fields lack city or region (brief needs a location), so mapping is weak; the NC Details link may add assessment centre or region (not opened). No data.gov.ph or DMW individual-level list surfaced. Legal/terms and robots not checked (analyst/harvester stage)."
+   },
+   "candidates": [
+    {
+     "id": "ph-care-c1",
+     "scout": {
+      "id": "ph-care-c1",
+      "name": "TESDA T2MIS Registry of Certified Workers (paged table of NC/COC holders)",
+      "url": "https://t2mis.tesda.gov.ph/Rwac/TableData?page=1341",
+      "publisher": "TESDA (Technical Education and Skills Development Authority)",
+      "source_type": "government registry",
+      "country": "Philippines",
+      "region": "national",
+      "roles_covered": [
+       "Caregiving NC II (likely, not seen in sampled page)",
+       "Housekeeping NC II",
+       "other NC/COC qualifications (welding, food services, etc.)"
+      ],
+      "claimed_records": "Page states a total of about 9.6 million certified workers, 962,288 pages",
+      "individual_level": "yes",
+      "access_hint": "browsable list",
+      "known_lead": true,
+      "evidence": [
+       {
+        "url": "https://t2mis.tesda.gov.ph/Rwac/TableData?page=1341",
+        "quote": "Total of 9622874 Certified Workers"
+       },
+       {
+        "url": "https://tesda.gov.ph/About/TESDA/31",
+        "quote": "2017 Onwards Issuance / 2016 Issuance and Earlier"
+       }
+      ],
+      "why_relevant": "New evidence: the registry is a public paged table of Name, Certificate Number, Qualification Title, Certificate Type (no location column seen, no export control seen), so Caregiving NC II rows would need filtering by qualification title.",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "ph-care-c1",
+      "name": "TESDA T2MIS Registry of Certified Workers",
+      "url": "https://t2mis.tesda.gov.ph/Rwac/TableData?page=1341",
+      "fields": [
+       "Name -> full_name",
+       "Certificate Number -> licence_id",
+       "Qualification Title -> job_title/credential (filter 'Caregiving NC II', 'Housekeeping NC II')",
+       "Type of Certificate (NC/COC) -> credential_type",
+       "NC/COC Details link -> unopened, may add issue date/assessment centre (unconfirmed)",
+       "location: NOT present in the table"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": "9622874",
+       "individuals_in_scope": "approx 300000 (range 150000-450000, low confidence)",
+       "basis": "Total 9,622,874 certified workers on page (962,288 pages of 10). Caregiving share not published in what I could open; the sampled page 1341 (10 rows) had 0 caregiving and 4 Housekeeping rows, so no sample basis. Assumed ~3% share for Caregiving NC II as an analyst judgement. TESDA 2022 report: 844,368 certified in one year (all sectors), 1.3M per-year scale not tied to caregiving. 2021 news: 1,299 OFWs finished Caregiving NC II training in H1 2021 (11.56% of OFW trainees), showing caregiving is a top OFW course. Must be measured by paging, not trusted."
+      },
+      "freshness": "Update frequency not stated. Page 1341 stored copy undated; TESDA page lists '2017 Onwards Issuance' and '2016 Issuance and Earlier' sets.",
+      "access": "browsable list",
+      "legal": {
+       "verdict": "verify",
+       "basis": "Philippines Data Privacy Act 2012 (RA 10173) applies to named personal data; page states no terms (page shows no privacy notice). RA 7796 mandates the registry to verify certificate status, a public-purpose argument. Needs Data Protection Officer / counsel review before bulk collection; TESDA contact [agency email removed] could confirm bulk terms."
+      },
+      "estimated_new_people": "approx 282600 (proxy: 300000 x (1-0.058)); treat as unverified, many holders work overseas so overlap with Draup's PH profiles may differ",
+      "issues": [
+       "No filter, search or export visible; the only route seen is paging 962,288 pages, caregiving rows must be picked by Qualification Title (full crawl needed to find them, ~10 rows per page)",
+       "No location column in the table; location may be on the NC Details page (not opened); brief needs at least a region",
+       "/Rwac and TableData?page=1 returned 'Something went wrong' on my fetch, so the service is unstable or rate-limited; page 1341 came from a stored copy",
+       "Names with certificate numbers are personal data; no terms or robots checked (harvester stage)",
+       "Roles: Caregiving NC II is a good match to Caregiver; Housekeeping NC II is a weaker match (domestic cleaners, ISCO 9111)",
+       "Draup workforce estimate for the family is 188,929 but registry caregivers likely exceed it because many are deployed abroad"
+      ],
+      "evidence_urls": [
+       "https://t2mis.tesda.gov.ph/Rwac/TableData?page=1341",
+       "https://tesda.gov.ph/About/TESDA/31",
+       "https://tesda.gov.ph/Uploads/File/Planning2022/Annual%20Report/2022%20TVET%20Statistics%20Annual%20Report.pdf",
+       "https://mb.com.ph/2021/07/17/caregiving-top-course-prefered-by-ofws-among-tesda-trainings/"
+      ]
+     },
+     "lead": {
+      "key": "ph-care",
+      "id": "ph-care-c1",
+      "name": "TESDA T2MIS Registry of Certified Workers",
+      "decision": "hold",
+      "gate_failed": null,
+      "score": {
+       "value": 10,
+       "uniqueness": 16,
+       "trust": 15,
+       "harvestability": 4,
+       "mapping": 6,
+       "freshness": 5,
+       "total": 56
+      },
+      "rationale": "Government register of 9,622,874 certified workers with name, certificate number and qualification title (Caregiving NC II maps to Caregiver), but it has no location, no filter or export, 962,288 pages of 10 rows and unstable pages, and the analyst's 300K caregiver figure is a guess larger than the family's whole workforce. Named check: ask TESDA ([agency email removed]) or test T2MIS for a qualification filter or extract that returns only Caregiving NC II holders; if yes, measure the count and shortlist subject to a Data Privacy Act review, if no, reject to partnership targets.",
+      "rechecked": [
+       "t2mis TableData?page=1341 (stored copy): columns Name, Certificate Number, Qualification Title, Type of Certificate; 'Total of 9622874 Certified Workers'; page 1341 of 962288 with 10 rows; no search, filter, export or privacy notice; NC/COC Details link per row"
+      ]
+     },
+     "harvest": null,
+     "stage": "hold",
+     "recount": null
+    }
+   ],
+   "counts": {
+    "searches": 6,
+    "candidates": 1,
+    "rejected_on_sight": 3,
+    "profiled": 1,
+    "shortlisted": 0,
+    "hold": 1,
+    "rejected": 0,
+    "harvestable": 0
+   }
+  },
+  {
+   "key": "in-construction",
+   "brief": {
+    "brief_id": "SR-india-construction-trades-management-2026-12-17",
+    "created": "2026-12-17",
+    "data_as_of": "2026-12-17",
+    "country": "India",
+    "family": {
+     "name": "Construction Trades & Management",
+     "occupation": "Construction & Extraction",
+     "definition_short": "Construction Trades & Management delivers buildings, pipelines, and infrastructure on the jobsite, combining hands-on trade work with the planning and control of construction crews.",
+     "definition": "Construction Trades & Management delivers buildings, pipelines, and infrastructure on the jobsite, combining hands-on trade work with the planning and control of construction crews. Daily work includes sequencing site activities, directing crews and subcontractors, building formwork and placing concrete, applying paint and protective coatings, supervising rigging crews during heavy lifts, and laying pipeline spreads for onshore projects. Estimating prepares quantity takeoffs and bid estimates, inspection checks completed work against drawings, permits, and building codes, and site coordination tracks deliveries, labor, and daily logs, while oversight across multiple projects covers construction budgets and contractor performance. Tools include Procore, Bluebeam, estimating software, laser levels, total stations, and lift plans, producing look-ahead schedules, punch lists, inspection reports, daily logs, and change-order records. Work takes place on residential, commercial, industrial, highway, energy, and oil and gas construction sites.",
+     "target_roles": [
+      "Construction Estimator",
+      "Construction Inspector",
+      "Construction Specialist",
+      "Construction Supervisor",
+      "Construction Technician",
+      "Paint Operator",
+      "Rigging Supervisor"
+     ],
+     "exclude_roles": [
+      "Construction Manager",
+      "Director of Construction",
+      "Onshore Construction Manager",
+      "Site Coordinator",
+      "Site Manager",
+      "Vice President - Construction",
+      "Project Manager",
+      "Vice President",
+      "Project Coordinator",
+      "AI Trainer"
+     ],
+     "common_titles_in_our_profiles_all_countries": [
+      {
+       "title": "Construction Supervisor",
+       "profiles_all_countries": 45374
+      },
+      {
+       "title": "Construction Specialist",
+       "profiles_all_countries": 39848
+      },
+      {
+       "title": "Construction Inspector",
+       "profiles_all_countries": 15302
+      },
+      {
+       "title": "Paint Operator",
+       "profiles_all_countries": 5482
+      }
+     ],
+     "onet": [
+      "47-1011.00 First-Line Supervisors of Construction Trades and Extraction Workers",
+      "47-2061.00 Construction Laborers",
+      "47-4011.00 Construction and Building Inspectors",
+      "47-4099.00 Construction and Related Workers, All Other",
+      "51-9124.00 Coating, Painting, and Spraying Machine Setters, Operators, and Tenders"
+     ]
+    },
+    "gap": {
+     "estimated_workforce": 31977937,
+     "pce_profiles": 367936,
+     "pce_profiles_before_junk_titles": 402063,
+     "coverage_pct": 1.2,
+     "missing_people": 31610001,
+     "rank_in_country": 2,
+     "estimate_note": null
+    },
+    "search": {
+     "languages": [
+      "English",
+      "Hindi",
+      "state languages (e.g. Tamil, Marathi, Bengali)"
+     ],
+     "look_first": [
+      "Contractor and trade licensing boards",
+      "Building regulator licence registers",
+      "Apprenticeship registries"
+     ],
+     "country_channels": [
+      "National Council for Vocational Training certificates",
+      "Skill India / NSDC certification records",
+      "State labour department registrations"
+     ],
+     "regions": null,
+     "local": {
+      "verified": false,
+      "generated_by": "Prepared by Claude from model knowledge on 17 Dec 2026, no web search. Check before relying on it.",
+      "search_terms": {
+       "English": [
+        "construction worker registration",
+        "BOCW welfare board registration",
+        "licensed electrical contractor",
+        "wireman licence",
+        "ITI certificate holders"
+       ],
+       "Hindi": [
+        "निर्माण श्रमिक पंजीकरण",
+        "राजमिस्त्री",
+        "बिजली मिस्त्री"
+       ]
+      },
+      "regulators": [
+       {
+        "name": "State Building and Other Construction Workers Welfare Boards",
+        "level": "state",
+        "credential": "Construction worker registration cards"
+       },
+       {
+        "name": "State electrical licensing boards",
+        "level": "state",
+        "credential": "Wireman, supervisor and contractor licences"
+       },
+       {
+        "name": "DGT / NCVT",
+        "level": "national",
+        "credential": "ITI trade certificates"
+       }
+      ],
+      "channels": [
+       "State welfare board portals",
+       "State open-data portals",
+       "Skill India / NSDC certification records"
+      ],
+      "isco08": [
+       "7112 Bricklayers and related workers",
+       "7411 Building and related electricians",
+       "7126 Plumbers and pipe fitters",
+       "9313 Building construction labourers"
+      ],
+      "cautions": [
+       "Welfare board and e-Shram records hold personal data and are unlikely to be public",
+       "India's DPDP Act 2023 applies once data is collected"
+      ]
+     }
+    },
+    "what_counts": {
+     "must_have": "A list of named individuals with their job credential (licence, certificate or registration) and at least a city, county or state",
+     "reject": [
+      "Lookups by personal ID or licence number only (one record at a time)",
+      "Lists of businesses only",
+      "Job postings",
+      "Aggregate counts with no names",
+      "Paid per-record data with no bulk option"
+     ],
+     "access_order": [
+      "Bulk file download",
+      "API",
+      "Browsable list with paging",
+      "Public-records or transparency request"
+     ],
+     "model_source": "Texas TDLR: one free CSV, updated daily, about 666K active individual licences across 39 trade types"
+    },
+    "known_sources": {
+     "loaded_skip": [],
+     "leads_send_to_analyst": [],
+     "dead_ends": [
+      {
+       "name": "India NCVT MIS (ITI certificates)",
+       "url": "https://www.ncvtmis.gov.in",
+       "status": "Dead end: Not available",
+       "state": null,
+       "access": "One-by-one verification",
+       "note": "Not available (no bulk)"
+      }
+     ],
+     "commercial": [],
+     "not_people_sources": []
+    },
+    "return_fields": [
+     "name",
+     "url",
+     "owner",
+     "is_government",
+     "estimated_individuals",
+     "fields",
+     "access_mode",
+     "update_frequency",
+     "licence_or_terms_note",
+     "evidence_url"
+    ],
+    "budget": {
+     "max_searches": 15,
+     "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"
+    }
+   },
+   "scout_meta": {
+    "model": "claude-sonnet-5-5",
+    "searches": [
+     {
+      "query": "electrical wireman licence holders list state electrical licensing board India",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "data.gov.in construction workers registered list BOCW welfare board dataset",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "बिजली मिस्त्री वायरमैन लाइसेंस धारक सूची विद्युत लाइसेंसिंग बोर्ड",
+      "language": "Hindi",
+      "useful": false
+     },
+     {
+      "query": "electrical contractor licence holders list PDF Karnataka OR Maharashtra OR Telangana wireman supervisor name licence number district",
+      "language": "English",
+      "useful": true
+     },
+     {
+      "query": "data.gov.in ITI trade certificate OR skill certified OR electrician licence individuals dataset download",
+      "language": "English",
+      "useful": true
+     }
+    ],
+    "rejected_on_sight": [
+     {
+      "name": "Maharashtra BOCW registered workers dashboard",
+      "url": "https://mahabocw.in/en/dashboard/",
+      "reason": "Aggregate counts only (1,610,619 registrations), no names"
+     },
+     {
+      "name": "BBMP contractor licence block PDF",
+      "url": "https://site.bbmp.gov.in/documents/2-Licence Block 2015 -2020 ELE CLASS - 1.pdf",
+      "reason": "Not opened: robots.txt unreachable"
+     },
+     {
+      "name": "data.gov.in PMKVY district-wise certified",
+      "url": "https://www.data.gov.in/resource/district-wise-enrolled-trained-assessed-certified-placed-under-pmkvy-21-april-2022",
+      "reason": "Aggregate counts, not opened as individual list"
+     }
+    ],
+    "notes": "No bulk named-individual list of 10K+ people found. Best scale is Kerala (lookup only). State electrical boards publish contractor (firm) lists. Welfare board and e-Shram data not public. Hindi search returned nothing useful. Used 5 searches and 6 fetches; did not exhaust budget. Possible follow-ups: Karnataka, Maharashtra, Delhi labour dept lists, Kerala bulk route via RTI."
+   },
+   "candidates": [
+    {
+     "id": "in-construction-c1",
+     "scout": {
+      "id": "in-construction-c1",
+      "name": "Goa Electricity Dept - List of licensed LT contractors with supervisors and wiremen",
+      "url": "https://www.goaelectricity.gov.in/Regulations/Annexure1-2024-25%20%20-%20List%20of%20contractors.pdf",
+      "publisher": "Goa Electricity Department",
+      "source_type": "government registry",
+      "country": "India",
+      "region": "Goa",
+      "roles_covered": [
+       "electrical supervisor",
+       "wireman"
+      ],
+      "claimed_records": "about 400 contractor rows, each with named supervisor and wireman",
+      "individual_level": "yes",
+      "access_hint": "browsable list",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://www.goaelectricity.gov.in/Regulations/Annexure1-2024-25%20%20-%20List%20of%20contractors.pdf",
+        "quote": "Name of Supervisor, Supervisor's Permit No., Name of Wireman, Wireman's Permit No."
+       }
+      ],
+      "why_relevant": "Named supervisors and wiremen with permit numbers, but tiny (state of Goa).",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "in-construction-c1",
+      "name": "Goa Electricity Dept list of licensed LT contractors with supervisors and wiremen",
+      "url": "https://www.goaelectricity.gov.in/Regulations/Annexure1-2024-25%20%20-%20List%20of%20contractors.pdf",
+      "fields": [
+       "Contractor name and address -> company/city",
+       "Supervisor name + permit no (GSP/GSC) -> full_name, licence_id, title 'Electrical Supervisor'",
+       "Wireman name + permit no (GWP) -> full_name, licence_id, title 'Wireman'",
+       "Valid-up-to -> validity",
+       "town in address -> city (state Goa)"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": "about 399 contractor entries",
+       "individuals_in_scope": "approx 800-1200",
+       "basis": "399 numbered entries, several list multiple supervisors/wiremen; assumed 2-3 named individuals per entry (my estimate, not counted)."
+      },
+      "freshness": "Licences valid to 31 Dec 2024 or 2025; FY 2024-25 list, publication date not stated.",
+      "access": "browsable list (single PDF)",
+      "legal": {
+       "verdict": "verify",
+       "basis": "India DPDP Act 2023 (rules phased in); publicly available personal data is carved out only if made public by the person or by law, so government-published lists need counsel review; page states no terms"
+      },
+      "estimated_new_people": "approx 1000 x 0.988 = about 990 (proxy)",
+      "issues": [
+       "Electrical trades, only a partial match to Construction Trades & Management (the family centres on supervisors, inspectors, estimators, painters)",
+       "Tiny",
+       "PDF parsing needed; columns jumbled"
+      ],
+      "evidence_urls": [
+       "https://www.goaelectricity.gov.in/Regulations/Annexure1-2024-25%20%20-%20List%20of%20contractors.pdf"
+      ]
+     },
+     "lead": {
+      "key": "in-construction",
+      "id": "in-construction-c1",
+      "name": "Goa Electricity Dept list of licensed LT contractors with supervisors and wiremen",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 0,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 6,
+       "mapping": 8,
+       "freshness": 2,
+       "total": 51
+      },
+      "rationale": "[Not re-checked by the lead] Named supervisors and wiremen with permit numbers, but about 400 entries (roughly 1K people) against a 31.6M-person gap, in a jumbled FY2024-25 PDF whose permits ran to Dec 2024/2025. Too small for any check to matter, so reject.",
+      "rechecked": [
+       "not re-checked (budget): scout and analyst agree on about 399 entries"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "in-construction-c2",
+     "scout": {
+      "id": "in-construction-c2",
+      "name": "Tamil Nadu Electrical Licensing Board - EA/ESA approved contractor lists",
+      "url": "https://tnelb.gov.in/EALIST.pdf",
+      "publisher": "TNELB",
+      "source_type": "government registry",
+      "country": "India",
+      "region": "Tamil Nadu",
+      "roles_covered": [
+       "electrical contractor"
+      ],
+      "claimed_records": "about 878 rows in EA list; ESA list not opened",
+      "individual_level": "unclear",
+      "access_hint": "browsable list",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://tnelb.gov.in/",
+        "quote": "EA List ... ESA List approved contractors as of 21.10.2026"
+       }
+      ],
+      "why_relevant": "Licence number, holder name, issue and validity dates; mostly firms, some individuals.",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "in-construction-c2",
+      "name": "Tamil Nadu Electrical Licensing Board EA list",
+      "url": "https://tnelb.gov.in/EALIST.pdf",
+      "fields": [
+       "Certificate Holder Name -> full_name (mostly firms)",
+       "EA NO -> licence_id",
+       "Issue Date, Valid Upto -> validity",
+       "no location, no title"
+      ],
+      "individual_level": "mixed",
+      "records": {
+       "total": "878",
+       "individuals_in_scope": "under 100 (low confidence)",
+       "basis": "878 rows; of 8 names sampled from the opened list 3 were individuals and 5 firms/institutions, which suggests a minority of individuals; a count was not made."
+      },
+      "freshness": "Latest issue date 12/10/2026 in the list (current).",
+      "access": "browsable list (PDF)",
+      "legal": {
+       "verdict": "verify",
+       "basis": "India DPDP Act 2023 (rules phased in); publicly available personal data is carved out only if made public by the person or by law, so government-published lists need counsel review; page states no terms"
+      },
+      "estimated_new_people": "under 100 (proxy, below useful scale)",
+      "issues": [
+       "Mostly firms",
+       "No location column and no role title",
+       "EA = electrical contractor approval, not a worker credential"
+      ],
+      "evidence_urls": [
+       "https://tnelb.gov.in/EALIST.pdf"
+      ]
+     },
+     "lead": {
+      "key": "in-construction",
+      "id": "in-construction-c2",
+      "name": "Tamil Nadu Electrical Licensing Board EA list",
+      "decision": "reject",
+      "gate_failed": "no individual people (mostly firms)",
+      "score": {
+       "value": 0,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 7,
+       "mapping": 3,
+       "freshness": 9,
+       "total": 54
+      },
+      "rationale": "[Not re-checked by the lead] The EA list holds electrical contractor approvals, mostly firms (5 of 8 sampled names), with no location or role, so it names businesses rather than people. About 878 rows in all and under 100 likely individuals.",
+      "rechecked": [
+       "not re-checked (budget): analyst's sample of 8 names (3 individuals, 5 firms)"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "in-construction-c3",
+     "scout": {
+      "id": "in-construction-c3",
+      "name": "Kerala CEI Samraksha licence search (wireman, supervisor, contractor)",
+      "url": "https://samraksha.ceikerala.gov.in/",
+      "publisher": "Chief Electrical Inspectorate Kerala",
+      "source_type": "government registry",
+      "country": "India",
+      "region": "Kerala",
+      "roles_covered": [
+       "wireman",
+       "electrical supervisor",
+       "contractor"
+      ],
+      "claimed_records": "dashboard: Wireman 160,897; Supervisor B 14,243; Supervisor A 2,051",
+      "individual_level": "yes",
+      "access_hint": "lookup only",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://samraksha.ceikerala.gov.in/",
+        "quote": "License Search by licence number, e.g. WP-XXXXX wireman permit"
+       }
+      ],
+      "why_relevant": "Largest named-individual electrician base found (~177K), but search is by licence number only; fails what_counts unless a bulk route exists.",
+      "scout_confidence": "medium"
+     },
+     "analyst": {
+      "id": "in-construction-c3",
+      "name": "Kerala CEI Samraksha licence search",
+      "url": "https://samraksha.ceikerala.gov.in/",
+      "fields": [
+       "License Number (input only) -> licence_id; output fields not seen",
+       "Dashboard counts only"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": "about 177191 individuals (Wireman 160,897 + Supervisor B 14,243 + Supervisor A 2,051), plus 4,491 apprentices and 30,474 contractors",
+       "individuals_in_scope": "177191",
+       "basis": "Dashboard counts on the page, last updated 2026-12-17 12:12:30. Whether these are all in the construction family is doubtful (electrical trades)."
+      },
+      "freshness": "Live, dashboard updated the day I opened it.",
+      "access": "lookup only",
+      "legal": {
+       "verdict": "restricted",
+       "basis": "India DPDP Act 2023 (rules phased in); publicly available personal data is carved out only if made public by the person or by law, so government-published lists need counsel review; search is by licence number only, no list or export on the page; privacy policy link with no text seen. Route would be RTI or partnership."
+      },
+      "estimated_new_people": "unknown (theoretically about 175000 = 177191 x 0.988 if a bulk route existed; not collectable now)",
+      "issues": [
+       "Fails what_counts: lookup by licence number only",
+       "Guessing licence numbers would be scraping personal data, do not do it",
+       "Candidate for a partnership/RTI request to the CEI Kerala"
+      ],
+      "evidence_urls": [
+       "https://samraksha.ceikerala.gov.in/"
+      ]
+     },
+     "lead": {
+      "key": "in-construction",
+      "id": "in-construction-c3",
+      "name": "Kerala CEI Samraksha licence search",
+      "decision": "reject",
+      "gate_failed": "legal restricted or no lawful bulk route (lookup by licence number only; partnership targets)",
+      "score": {
+       "value": 4,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 0,
+       "mapping": 6,
+       "freshness": 10,
+       "total": 55
+      },
+      "rationale": "[Not re-checked by the lead] The largest named electrical base found (dashboard: 160,897 wiremen and 16,294 supervisors), but it is a lookup by licence number only with no list or export, so it fails the bulk-route gate. Partnership target: ask the Chief Electrical Inspectorate Kerala for a bulk extract via RTI or a data-sharing agreement; do not enumerate licence numbers.",
+      "rechecked": [
+       "not re-checked (budget): scout and analyst both saw only licence-number search plus dashboard counts"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    },
+    {
+     "id": "in-construction-c4",
+     "scout": {
+      "id": "in-construction-c4",
+      "name": "DGT CTS Trade-Wise Toppers 2025 (ITI trainees)",
+      "url": "https://www.dgt.gov.in/sites/default/files/2025-10/Trade-Wise-Toppers-CTS-Mains-2025_0.pdf",
+      "publisher": "DGT, Ministry of Skill Development",
+      "source_type": "government registry",
+      "country": "India",
+      "region": "national",
+      "roles_covered": [
+       "electrician",
+       "plumber",
+       "mason"
+      ],
+      "claimed_records": "357 toppers across 148 trades",
+      "individual_level": "yes",
+      "access_hint": "bulk file",
+      "known_lead": false,
+      "evidence": [
+       {
+        "url": "https://www.dgt.gov.in/sites/default/files/2025-10/Trade-Wise-Toppers-CTS-Mains-2025_0.pdf",
+        "quote": "trainee_name, gender, state_name, iti_name, prnnumber, DOB"
+       }
+      ],
+      "why_relevant": "Named ITI trainees with state; free PDF but tiny and includes DOB (personal data).",
+      "scout_confidence": "low"
+     },
+     "analyst": {
+      "id": "in-construction-c4",
+      "name": "DGT CTS Trade-Wise Toppers 2025",
+      "url": "https://www.dgt.gov.in/sites/default/files/2025-10/Trade-Wise-Toppers-CTS-Mains-2025_0.pdf",
+      "fields": [
+       "trainee_name -> full_name",
+       "trade -> credential/trade",
+       "state_name -> state",
+       "iti_name -> institution",
+       "prnnumber -> id",
+       "DOB, gender -> not to be mapped (sensitive)"
+      ],
+      "individual_level": "yes",
+      "records": {
+       "total": "357",
+       "individuals_in_scope": "under 30",
+       "basis": "357 rows over 148 trades; only electrician, plumber, mason-type trades would be in scope, my estimate under 30."
+      },
+      "freshness": "Dated 1 Oct 2025 (All India Trade Test July 2025); one-off annual list.",
+      "access": "bulk file (PDF)",
+      "legal": {
+       "verdict": "verify",
+       "basis": "India DPDP Act 2023 (rules phased in); publicly available personal data is carved out only if made public by the person or by law, so government-published lists need counsel review; the file includes DOB of trainees, which should not be collected"
+      },
+      "estimated_new_people": "under 30 (proxy)",
+      "issues": [
+       "Tiny and one-off",
+       "Contains DOB",
+       "Trainees, not working professionals"
+      ],
+      "evidence_urls": [
+       "https://www.dgt.gov.in/sites/default/files/2025-10/Trade-Wise-Toppers-CTS-Mains-2025_0.pdf"
+      ]
+     },
+     "lead": {
+      "key": "in-construction",
+      "id": "in-construction-c4",
+      "name": "DGT CTS Trade-Wise Toppers 2025",
+      "decision": "reject",
+      "gate_failed": null,
+      "score": {
+       "value": 0,
+       "uniqueness": 20,
+       "trust": 15,
+       "harvestability": 7,
+       "mapping": 6,
+       "freshness": 3,
+       "total": 51
+      },
+      "rationale": "[Not re-checked by the lead] 357 named ITI toppers across 148 trades, under 30 in this family, trainees rather than workers, and the PDF includes dates of birth. Too small and too sensitive to load.",
+      "rechecked": [
+       "not re-checked (budget): analyst's row count of 357"
+      ]
+     },
+     "harvest": null,
+     "stage": "reject",
+     "recount": null
+    }
+   ],
+   "counts": {
+    "searches": 5,
+    "candidates": 4,
+    "rejected_on_sight": 3,
+    "profiled": 4,
+    "shortlisted": 0,
+    "hold": 0,
+    "rejected": 4,
+    "harvestable": 0
+   }
+  }
+ ],
+ "agents": [
+  {
+   "file": "scout_mx-transport.json",
+   "agent": "scout",
+   "model": "claude-sonnet-5-5",
+   "key": "mx-transport"
+  },
+  {
+   "file": "scout_us-hvac.json",
+   "agent": "scout",
+   "model": "claude-sonnet-5-5",
+   "key": "us-hvac"
+  },
+  {
+   "file": "lead.json",
+   "agent": "team_lead",
+   "model": "claude-opus-5-5",
+   "key": null
+  },
+  {
+   "file": "analyst_in-construction.json",
+   "agent": "analyst",
+   "model": null,
+   "key": "in-construction"
+  },
+  {
+   "file": "analyst_ph-care.json",
+   "agent": "analyst",
+   "model": null,
+   "key": "ph-care"
+  },
+  {
+   "file": "scout_us-mep-holdout.json",
+   "agent": "scout",
+   "model": "claude-sonnet-5-5",
+   "key": "us-mep-holdout"
+  },
+  {
+   "file": "scout_in-construction.json",
+   "agent": "scout",
+   "model": "claude-sonnet-5-5",
+   "key": "in-construction"
+  },
+  {
+   "file": "harvest.json",
+   "agent": "harvester",
+   "model": null,
+   "key": null
+  },
+  {
+   "file": "analyst_us-hvac.json",
+   "agent": "analyst",
+   "model": null,
+   "key": "us-hvac"
+  },
+  {
+   "file": "analyst_mx-transport.json",
+   "agent": "analyst",
+   "model": null,
+   "key": "mx-transport"
+  },
+  {
+   "file": "analyst_us-mep-holdout.json",
+   "agent": "analyst",
+   "model": null,
+   "key": "us-mep-holdout"
+  },
+  {
+   "file": "scout_ph-care.json",
+   "agent": "scout",
+   "model": "claude-sonnet-5-5",
+   "key": "ph-care"
+  }
+ ],
+ "holdout_result": "Yes for Texas: the scouts found Texas TDLR unaided (already loading under BDE-8289) and also Colorado DORA and Florida DBPR, so 3 of the 10 hidden known states (AL, CO, CT, DE, FL, GA, NJ, OH, PA, TX in our registry), plus one strong state not in our registry (Oregon BCD, shortlisted) and three weak or stale ones (California DIR 2019 lists, Philadelphia, Montgomery County MD). They missed the Texas plumbers board (TSBPE free daily list, the plumbing half of Texas), Connecticut (data.ct.gov holds about 21.9K active individual electrical and plumbing credentials, which I saw while rechecking HVAC), Delaware, New Jersey, Pennsylvania, Georgia, Ohio and the Alabama Electrical Contractors board; Georgia, Ohio and North Carolina were never searched, and only 9 of 15 searches were used.",
+ "lead_notes": "1) Settle size and people-vs-business with one Socrata group-by call through WebFetch (/resource/<id>.json?$select=<type>,count(*)&$group=<type>; shell access to state portals is blocked), not mirrors or top-values: the opengovus count for Colorado (101K, all statuses) was 2-4x the active figure I measured, and analysts spent their budget on catalog pages while five HVAC leads (Florida DBPR construction, NJ, PA, GA, OH) were never profiled. 2) Scouts spent most of their budget on contractor-business boards and lookup pages in open states (HVAC: 8 searches, 10 fetches, 3 weak candidates); next run, list statewide open-data portals and multi-trade board files first, and for HVAC use the EPA 608 rule that every non-federal certifying program must publish its technician list (NATE plus the other approved certifiers). Non-US scouts should open the transparency spreadsheets themselves; Mexico and India searches mostly returned regulations. 3) Judge multi-family files once across briefs: Connecticut also holds about 21.9K MEP electricians and plumbers that the MEP scouts missed, and Delaware's 995 HVACR masters only make sense as a rider on a multi-family Delaware load. Scoring note: when a source's size caps value at 0-1 of 30 (one small state, county or city), I rejected it as too small even where perfect trust, harvest and freshness put the total at 50-69, because no check could lift it to 70; holds are only used where one named check could. Lead recheck budget used: 15/15 WebFetch, 1/4 WebSearch; decisions marked [Not re-checked by the lead] rest on scout and analyst evidence."
+}
