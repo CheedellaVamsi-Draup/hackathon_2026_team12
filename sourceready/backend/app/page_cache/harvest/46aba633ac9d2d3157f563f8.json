@@ -1,0 +1,67 @@
+{
+ "about": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+ "saved_at": "2026-12-17 22:35",
+ "value": {
+  "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+  "kind": "page",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The site offers the people as a file, so no harvesting is needed.",
+  "who": "Licensed structural pest control businesses, applicators, technicians and apprentices in Texas",
+  "people": [],
+  "fields": [],
+  "route": {
+   "title": "Download the file",
+   "owner": "Big data team",
+   "steps": [
+    "Download the file on a schedule. No harvesting is needed.",
+    "Continue to column mapping to see where each column goes."
+   ],
+   "link": "https://texasagriculture.gov/Portals/0/Reports/PIR/spcs_certified_applicator.csv"
+  },
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [
+   {
+    "label": "Effort",
+    "value": "One download"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "pass",
+    "detail": "The page links to a file: https://texasagriculture.gov/Portals/0/Reports/PIR/spcs_certified_applicator.csv"
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "The site has no robots.txt."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "1 of 1 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "warn",
+    "detail": "None recognised. Look at a page to be sure."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T17:05:26.347249Z",
+  "saved_at": null
+ }
+}

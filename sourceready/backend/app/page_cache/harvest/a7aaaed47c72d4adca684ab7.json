@@ -1,0 +1,84 @@
+{
+ "about": "https://data.texas.gov/d/beaa-5hsm",
+ "saved_at": "2026-12-17 22:43",
+ "value": {
+  "url": "https://data.texas.gov/d/beaa-5hsm",
+  "kind": "file",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "One file holds the data, so no harvesting is needed.",
+  "who": null,
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": null
+   },
+   {
+    "label": "Location",
+    "example": null
+   }
+  ],
+  "route": {
+   "title": "Download the file",
+   "owner": "Big data team",
+   "steps": [
+    "Download the file on a schedule. No harvesting is needed.",
+    "Continue to column mapping to see where each column goes."
+   ],
+   "link": "https://data.texas.gov/resource/beaa-5hsm.csv?$limit=5000000"
+  },
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "rules",
+  "facts": [
+   {
+    "label": "Rows",
+    "value": "437,448"
+   },
+   {
+    "label": "Effort",
+    "value": "One download"
+   },
+   {
+    "label": "Updated",
+    "value": "2 Dec 2026"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "pass",
+    "detail": "Direct CSV download."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "Yes, status 200."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, it is a file."
+   },
+   {
+    "name": "Our key fields",
+    "status": "warn",
+    "detail": "Found: Name, Location. Not seen: Current job title, Current company."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "pass",
+    "detail": "Last updated 2 Dec 2026."
+   }
+  ],
+  "checked_at": "2026-12-17T17:13:00.839503Z",
+  "saved_at": null
+ }
+}
