@@ -56,10 +56,35 @@ def all_targets() -> list[dict]:
     return targets
 
 
+def sample_rows(rows: list[tuple], size: int = SAMPLE_ROWS) -> list[int]:
+    """Which rows the AI sees, in file order. Half are the fullest rows, so it sees what every
+    column can hold; half are spread evenly through the file, so it also sees ordinary rows.
+    Fullest rows alone can mislead: in a licence file they are the businesses, which have an
+    address and phone filled in, though most rows are people."""
+    by_fullness = sorted(range(len(rows)), key=lambda i: -sum(bool(v) for v in rows[i]))
+    picked = by_fullness[: (size + 1) // 2]
+    spread = size - len(picked)
+    if spread and rows:
+        step = len(rows) / spread
+        for k in range(spread):
+            i = int(k * step + step / 2)  # the middle of each slice of the file
+            while i in picked and i + 1 < len(rows):
+                i += 1
+            if i not in picked:
+                picked.append(i)
+    for i in by_fullness:  # a short file: top up with the next fullest
+        if len(picked) >= min(size, len(rows)):
+            break
+        if i not in picked:
+            picked.append(i)
+    return sorted(picked)
+
+
 def build_request(table: Table, source_name: str) -> MapRequest:
-    """The fullest rows, with contact details and house numbers hidden. The AI doesn't need real ones."""
+    """Sample rows (see sample_rows), with contact details and house numbers hidden. The AI
+    doesn't need real ones."""
     rows = list(zip(*(c.values for c in table.columns)))
-    fullest = sorted(range(len(rows)), key=lambda i: -sum(bool(v) for v in rows[i]))[:SAMPLE_ROWS]
+    fullest = sample_rows(rows)
 
     def clean(column, value: str):
         if not value:
