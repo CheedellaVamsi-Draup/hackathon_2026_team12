@@ -1,0 +1,57 @@
+# How a column is decided after Claude has proposed where it goes.
+#
+# Claude proposes (llm_mapper.py), JEV decides (jev.py), and ladder.py applies the steps below
+# with these numbers. Read on every mapping, so a change here applies to the next one.
+# JEV is TypeSafe's decision model: it answers each question with numbers, never text.
+
+model: jev-latest          # TypeSafe model name (the API's, without "typesafe/")
+max_parallel: 8            # JEV calls at once (one per column with values)
+timeout_seconds: 30
+max_candidates: 6          # DPD columns offered to JEV per column, before "none of these"
+examples: 10               # example values JEV sees per column (contact details hidden)
+
+# Step 1b, rules only: a column with only a few different values whose header says it
+# compares or describes another column ("Same Address or not": "Same address" / "not the same";
+# "Mailing address that mentions BOX": 0 / 4) is a flag the file computed, left to decide.
+# A flag that is its own information (CONTINUING EDUCATION FLAG) has no such header.
+derived_flag_header: '(?i)\bsame\b|\bmentions?\b|\bmatch(es|ing)?\b|\bcontains?\b|\bdiffers?\b|\bor not\b|-same\b'
+derived_flag_max_values: 3
+
+# The ladder. Each column goes down it until one step decides.
+not_person_below: 0.3      # step 2: about_person below this -> left to decide
+sure_at: 0.7               # step 3: target confidence at or above this -> mapped, High
+consider_at: 0.25          # step 4 also runs when JEV picked "none" but a real place had at least this
+second_check_at: 0.7       # step 4: holds_field at or above this -> mapped, Medium (0.6 let a business name in as a person's name)
+new_at: 0.5                # step 6: is_new at or above this -> column addition
+new_needs_person_at: 0.5   # ...and about_person at least this: ids and counts of the file are not added (0.7 also stopped CONTINUING EDUCATION FLAG, at 0.50)
+next_choice_at: 0.2        # a column that loses its place takes its next choice only above this
+
+# JEV's questions. {field} and {description} are filled in for the second check.
+questions:
+  about_person:
+    type: noul
+    instructions: >-
+      Is this column real information about the person in the row (a name, job, licence,
+      place, education, skill, contact detail or similar)? Answer no for a row number, an
+      internal code or id of the file, or a yes/no flag computed from other columns.
+  target:
+    type: choice
+    instructions: >-
+      Which DPD field should hold this column's values? Pick "none" when none of the listed
+      fields holds this kind of information.
+  # {fields} is the list offered in `target` (JEV answers each question on its own, so it
+  # must see the list here too: without it, new columns scored 0.2 instead of 0.6 to 0.9).
+  is_new:
+    type: noul
+    instructions: >-
+      These are the existing DPD fields that could take it: {fields}. Would storing this
+      column's values in any of them lose or distort what they mean, so that a new DPD column
+      is needed to keep this information about the person? A part of a field fits that field
+      (a first name or a suffix fits a name, a city or a state fits a location): answer no.
+  # A value that fills part of the field counts: a county for a location, a first name for a
+  # name. ("exactly that kind" scored a county 0.5 against DPD's "city, region, country".)
+  holds_field:
+    type: noul
+    instructions: >-
+      Are this column's values a correct value for the DPD field "{field}" ({description}),
+      even if each covers only part of it (a county for a location, a first name for a name)?

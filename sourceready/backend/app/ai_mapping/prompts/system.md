@@ -70,6 +70,11 @@ Rules
 - unmapped_source_fields: the source fields that are empty in every sample record (reason
   "empty in the sample") and the ones not worth a DPD column (reason: why not). List every
   source column in exactly one of mappings, new_columns or here; never leave one out.
+- candidates: for every source field that has a value, up to 3 places it could go, best
+  first, written as a DPD column (fullName) or a column's field (certification.name), or an
+  extra column (zip). Include your answer above and the next ones you considered, even weak
+  ones. A second check picks between them, so a good second option matters more than
+  certainty. A field you would put in new_columns still gets the closest existing places.
 - source_summary: at most two short sentences, for a product manager: what one record of
   this file is, and how well the file fits people-profile data.
 - looks_like_profiles: true when the records describe people (one person per record, or a

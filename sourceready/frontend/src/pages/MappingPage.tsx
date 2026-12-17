@@ -130,6 +130,10 @@ export default function MappingPage() {
           <div className="min-w-0 flex-1 basis-56">
             <div className="text-tiny font-semibold tracking-wider text-muted uppercase">File being mapped</div>
             <div className="font-semibold break-all text-heading">{sample.note}</div>
+            {journey?.mapping?.method_note && !map.isFetching && (
+              // Who decided: "Claude proposed, JEV (jev-1.14.0) decided, from 30 rows."
+              <div className="mt-0.5 text-small text-muted">{journey.mapping.method_note}</div>
+            )}
           </div>
           <button
             type="button"
@@ -146,7 +150,7 @@ export default function MappingPage() {
         </Panel>
       )}
 
-      {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="15 to 60 seconds with AI" slowAfter={90} />}
+      {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="20 to 60 seconds with AI" slowAfter={90} />}
       {error && !map.isFetching && <StateMessage tone="error">Could not read this source: {error.message}</StateMessage>}
       {targets.error && <StateMessage tone="error">Could not load our column list: {targets.error.message}</StateMessage>}
       {!sample && (
@@ -524,6 +528,13 @@ function Row({ column, choice, targets, onChange }: {
           <span className={`${PILL} border-primary-100 bg-primary-50 text-action`}><Pencil size={11} aria-hidden /> Your choice</span>
         ) : (
           <span className={`${PILL} ${confidence.className}`}><span className={`size-1.5 rounded-full ${confidence.dot}`} aria-hidden /> {confidence.label}</span>
+        )}
+        {column.check && !changed && (
+          // Which step of the ladder decided it (Claude proposes, JEV decides), and JEV's score.
+          <p className="mt-1.5 text-small whitespace-nowrap text-muted" title="Which check decided this column">
+            {column.check.step}
+            {column.check.score != null ? ` · JEV ${column.check.score.toFixed(2)}` : column.check.by === 'rules' ? ' · rules' : ''}
+          </p>
         )}
       </td>
       <td className={`${CELL} min-w-56 text-general text-body`}>

@@ -93,3 +93,6 @@ class MapResponse(BaseModel):
         [], description="Proposals removed because they named an unknown DPD column or source field"
     )
     mapper_dict: str = Field("", description="Python mapper_dict draft for etl-framework's SchemaCorrector")
+    candidates: Dict[str, List[str]] = Field(
+        {}, description="Source field -> up to 3 DPD places Claude considered, best first, for JEV to choose from"
+    )

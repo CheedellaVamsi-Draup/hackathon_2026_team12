@@ -31,6 +31,14 @@ class NewColumn(BaseModel):
     description: str = ""
 
 
+class MappingCheck(BaseModel):
+    """Which step of the ladder (ai_mapping/ladder.py) decided a column, and with what score."""
+
+    by: Literal["jev", "claude", "rules"]
+    step: str  # "JEV's pick", "Second check", "Claude's pick, JEV unsure", "New column · ...", "Empty", ...
+    score: float | None = None  # JEV's number for that step, 0 to 1
+
+
 class ColumnMapping(BaseModel):
     source_column: str
     # mapped: it has a target (confidence "none" means check it). column_addition: no DPD column
@@ -45,6 +53,7 @@ class ColumnMapping(BaseModel):
     distinct: int
     examples: list[str]
     new_column: NewColumn | None = None
+    check: MappingCheck | None = None  # None when JEV did not run (MAPPING_USE_JEV=0)
 
 
 class MappingResult(BaseModel):

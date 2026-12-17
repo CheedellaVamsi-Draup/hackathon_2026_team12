@@ -97,17 +97,29 @@ def output_schema(dpd_columns: List[str]) -> dict:
             "confidence": {"type": "number"},
         },
     }
+    # Up to 3 places each source field could go, for JEV to choose between (see ladder.py).
+    candidates = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["source_field", "targets"],
+        "properties": {
+            "source_field": {"type": "string"},
+            "targets": {"type": "array", "items": {"type": "string"}},
+        },
+    }
     # The summary comes first, so Claude says what the file is before mapping it.
     return {
         "type": "object",
         "additionalProperties": False,
-        "required": ["source_summary", "looks_like_profiles", "mappings", "new_columns", "unmapped_source_fields"],
+        "required": ["source_summary", "looks_like_profiles", "mappings", "new_columns", "unmapped_source_fields",
+                     "candidates"],
         "properties": {
             "source_summary": {"type": "string"},
             "looks_like_profiles": {"type": "boolean"},
             "mappings": {"type": "array", "items": mapping},
             "new_columns": {"type": "array", "items": new_column},
             "unmapped_source_fields": {"type": "array", "items": unmapped},
+            "candidates": {"type": "array", "items": candidates},
         },
     }
 
@@ -147,14 +159,22 @@ def user_message(request: MapRequest) -> str:
 
 
 @lru_cache(maxsize=1)
-def anthropic_key() -> str:
-    """The Anthropic key from SSM. Needs the AWS credentials in .env; read once per process."""
+def _api_keys() -> str:
+    """The SSM parameter's value. Needs the AWS credentials in .env; read once per process."""
     ssm = boto3.client("ssm", region_name=os.environ.get("AWS_DEFAULT_REGION", "us-east-2"))
-    value = ssm.get_parameter(Name=SSM_PARAMETER, WithDecryption=True)["Parameter"]["Value"]
+    return ssm.get_parameter(Name=SSM_PARAMETER, WithDecryption=True)["Parameter"]["Value"]
+
+
+def api_key(provider: str) -> str:
+    """A provider's key from SSM: anthropic for Claude, typesafe for JEV."""
     try:
-        return json.loads(value)[SSM_ENV]["anthropic"]
+        return json.loads(_api_keys())[SSM_ENV][provider]
     except (KeyError, TypeError, json.JSONDecodeError) as e:
-        raise MappingError(f"No anthropic key under '{SSM_ENV}' in {SSM_PARAMETER}") from e
+        raise MappingError(f"No {provider} key under '{SSM_ENV}' in {SSM_PARAMETER}") from e
+
+
+def anthropic_key() -> str:
+    return api_key("anthropic")
 
 
 @lru_cache(maxsize=1)
@@ -206,3 +226,38 @@ def call_claude(request: MapRequest, client=None) -> dict:
         raise MappingError(f"Reply is not valid JSON: {e}") from e
     result["_model"] = response.model
     return result
+
+
+def name_new_columns(columns: list[dict], source_summary: str = "", client=None) -> dict:
+    """Names a new DPD column for each source column JEV found no place for, when Claude's first
+    answer had not proposed one. `columns`: [{"source_field", "examples"}]. Returns
+    {source_field: {"name", "parent", "type", "description"}}; the caller checks each one."""
+    client = client or make_client()
+    groups = {c: list(f) for c, spec in load_catalog()["columns"].items() if (f := spec.get("fields"))}
+    item = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["source_field", "name", "parent", "type", "description"],
+        "properties": {
+            "source_field": {"type": "string"},
+            "name": {"type": "string"},
+            "parent": {"type": "string"},
+            "type": {"type": "string", "enum": NEW_COLUMN_TYPES},
+            "description": {"type": "string"},
+        },
+    }
+    response = client.beta.messages.create(
+        model=MODEL,
+        max_tokens=2000,
+        output_config={"format": {"type": "json_schema", "schema": {
+            "type": "object", "additionalProperties": False, "required": ["columns"],
+            "properties": {"columns": {"type": "array", "items": item}}}}},
+        system=_prompt("name_columns", groups=yaml.safe_dump(groups, sort_keys=False)),
+        messages=[{"role": "user", "content": json.dumps(
+            {"file": source_summary, "columns": columns}, indent=2, default=str)}],
+    )
+    text = next((b.text for b in response.content if b.type == "text"), None)
+    if response.stop_reason != "end_turn" or text is None:
+        raise MappingError(f"No column names (stop_reason={response.stop_reason})")
+    return {c["source_field"]: {k: c[k] for k in ("name", "parent", "type", "description")}
+            for c in json.loads(text)["columns"]}

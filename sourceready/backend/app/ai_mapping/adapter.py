@@ -1,6 +1,7 @@
 """Run the AI mapper on a CSV and return the same result shape as the rules in app/mapping."""
 
 import logging
+import os
 import re
 from functools import cache
 from importlib.util import find_spec
@@ -53,22 +54,24 @@ def sample_rows(rows: list[tuple], size: int = ANALYSIS_ROWS) -> list[int]:
     return pick_rows([sum(bool(v) for v in row) for row in rows], size)
 
 
+def clean(column, value: str):
+    """A value as the AI may see it: contact details and house numbers hidden. The AI doesn't
+    need real ones. Used for Claude's sample rows and JEV's example values alike."""
+    if not value:
+        return None
+    # A phone column's number is hidden, but not a flag in it ("Phone-same or not": Y/N),
+    # or the AI would read the flag as a phone number.
+    if re.search(r"phone|mobile|(^|_)tel(_|$)|fax", column.key) and len(re.findall(r"\d", value)) >= 7:
+        return HIDDEN["phone"]
+    if re.search(r"address|street", column.key):
+        return re.sub(r"\d", "1", value[:200])
+    return HIDDEN.get(value_kind(value), value[:200])
+
+
 def build_request(table: Table, source_name: str) -> MapRequest:
-    """Sample rows (see sample_rows), with contact details and house numbers hidden. The AI
-    doesn't need real ones."""
+    """Sample rows (see sample_rows), with values passed through clean()."""
     rows = list(zip(*(c.values for c in table.columns)))
     fullest = sample_rows(rows)
-
-    def clean(column, value: str):
-        if not value:
-            return None
-        # A phone column's number is hidden, but not a flag in it ("Phone-same or not": Y/N),
-        # or the AI would read the flag as a phone number.
-        if re.search(r"phone|mobile|(^|_)tel(_|$)|fax", column.key) and len(re.findall(r"\d", value)) >= 7:
-            return HIDDEN["phone"]
-        if re.search(r"address|street", column.key):
-            return re.sub(r"\d", "1", value[:200])
-        return HIDDEN.get(value_kind(value), value[:200])
 
     return MapRequest(
         source_name=source_name,
@@ -168,15 +171,30 @@ def _why_not(exc: Exception) -> str:
     return f"the AI call failed ({type(exc).__name__})"
 
 
-def map_with_ai_or_rules(table: Table, source_name: str, llm=None) -> dict:
-    """The AI when it is set up and answers, otherwise the rules. The result says which."""
-    reason = "it is not set up on this computer"
+def map_with_ai_or_rules(table: Table, source_name: str, llm=None, use_jev: bool | None = None,
+                         jev_call=None, name_columns=None) -> dict:
+    """Claude proposes (or the rules, when Claude is not set up or fails), then JEV decides each
+    column down the ladder in ladder.py. MAPPING_USE_JEV=0 skips JEV. The result says what ran."""
+    if use_jev is None:
+        use_jev = os.environ.get("MAPPING_USE_JEV", "1") != "0"
+    reason, result, candidates = "it is not set up on this computer", None, {}
     if llm or find_spec("anthropic"):
         try:
             if llm is None:
                 from .llm_mapper import call_claude as llm
-            return to_result(table, map_source(build_request(table, source_name), llm))
+            answer = map_source(build_request(table, source_name), llm)
+            result, candidates = to_result(table, answer), answer.candidates
         except Exception as exc:
             log.warning("AI mapping failed: %s", type(exc).__name__)
             reason = _why_not(exc)
-    return map_table(table) | {"method": "rules", "method_note": f"Mapped by our rules, not by AI, because {reason}.", "draft_code": ""}
+    if result is None:
+        result = map_table(table) | {"method": "rules", "method_note": f"Mapped by our rules, not by AI, because {reason}.",
+                                     "draft_code": ""}
+    if use_jev:
+        from . import ladder
+        try:
+            ladder.run(table, result, source_name, candidates, jev_call, name_columns)
+        except Exception as exc:
+            log.warning("JEV step failed: %s", type(exc).__name__)
+            result["method_note"] += f" JEV's check did not run ({type(exc).__name__})."
+    return result

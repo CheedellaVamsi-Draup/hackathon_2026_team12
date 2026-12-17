@@ -111,6 +111,9 @@ def validate(proposal: dict, request: MapRequest) -> MapResponse:
         needs_review=needs_review,
         dropped=dropped,
         mapper_dict=mapper_dict(mappings),
+        # Checked against our column list later (ladder.py), where unknown names are dropped.
+        candidates={top(c["source_field"]): [str(t) for t in c.get("targets", [])][:3]
+                    for c in proposal.get("candidates", []) if top(c.get("source_field", "")) in known_paths},
     )
 
 

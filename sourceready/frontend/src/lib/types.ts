@@ -36,6 +36,17 @@ export interface ColumnMapping {
   distinct: number
   examples: string[]
   new_column?: NewColumn | null
+  /** Which step of the ladder decided it, and JEV's score. Null when JEV did not run. */
+  check?: MappingCheck | null
+}
+
+/** Claude proposes, JEV decides, code applies the ladder (backend ai_mapping/ladder.py). */
+export interface MappingCheck {
+  by: 'jev' | 'claude' | 'rules'
+  /** "JEV's pick", "Second check", "Claude's pick, JEV unsure", "New column · ...", "Empty", ... */
+  step: string
+  /** JEV's number for that step, 0 to 1. */
+  score?: number | null
 }
 
 export interface MappingResult {

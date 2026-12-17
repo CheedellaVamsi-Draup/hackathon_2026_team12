@@ -50,7 +50,7 @@ assert len(build_request(whole, "Texas").sample_rows) == ANALYSIS_ROWS
 private = build_request(read_table("name,tel,contact,address\nA B,5125557788,a.b@mail.com,742 Evergreen Rd\n"), "x").model_dump_json()
 assert not any(v in private for v in ("5125557788", "a.b@mail.com", "742")), "contact details were sent to the AI"
 
-result = map_with_ai_or_rules(table, "Texas", llm=lambda _: fake)
+result = map_with_ai_or_rules(table, "Texas", llm=lambda _: fake, use_jev=False)
 show(result, ANSWER)
 rows = {r["source_column"]: r for r in result["columns"]}
 assert result["method"] == "ai"
@@ -92,7 +92,7 @@ def broken(_):
     raise RuntimeError("secret detail")
 
 
-fallback = map_with_ai_or_rules(table, "Texas", llm=broken)
+fallback = map_with_ai_or_rules(table, "Texas", llm=broken, use_jev=False)
 assert fallback["method"] == "rules" and "secret" not in fallback["method_note"]
 print(fallback["method_note"])
 print("AI path: all right")
