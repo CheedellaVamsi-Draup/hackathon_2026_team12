@@ -366,6 +366,7 @@ class AgentResult(BaseModel):
     cost_usd: float | None
     finished: str | None
     saved: bool  # one of the saved 17 Dec runs, not a live one
+    problems: list[str] = []  # agents that gave no usable answer; the run went on without them
 
 
 class AgentCost(BaseModel):

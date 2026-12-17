@@ -5,12 +5,15 @@ read the same; to_result() turns one brief of it into what the Source tab shows.
 """
 
 import json
+import logging
 import time
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable
 
 from . import config, prompts
 from .sanitize import clean
+
+log = logging.getLogger(__name__)
 
 PARTS = ("value", "uniqueness", "trust", "harvestability", "mapping", "freshness")
 
@@ -29,6 +32,7 @@ class Run:
         if progress:
             client.usage.on_change = progress
         self.key = brief.get("brief_id") or "brief"
+        self.problems: list[str] = []  # agents that gave no usable answer; the run goes on without them
 
     def _stage(self, stage: str, **kw):
         self.status(stage=stage, cost=self.client.usage.summary(), **kw)
@@ -37,21 +41,37 @@ class Run:
         def one(angle):
             prefix = angle if angle != "main" else self.key
             user = f'Today is {time.strftime("%Y-%m-%d")}. Brief:\n{_brief_text(self.brief)}\n\n{{"angle_key": "{angle}"}}'
-            data = self.client.run("scout", prompts.scout(angle, prefix), user, config.MODEL_SCOUT)
+            try:
+                data = self.client.run("scout", prompts.scout(angle, prefix), user, config.MODEL_SCOUT)
+            except Exception as exc:  # noqa: BLE001 - one scout can't sink the run
+                log.warning("Scout %s gave no usable answer: %s", angle, exc)
+                return angle, {"failed": f"{type(exc).__name__}: {str(exc)[:200]}"}
             for c in data.get("candidates", []):
                 c["angle"] = angle
                 if angle != "main" and not str(c.get("id", "")).startswith(angle):
                     c["id"] = f"{angle}-{c.get('id')}"
             return angle, data
         with ThreadPoolExecutor(max_workers=config.MAX_PARALLEL) as ex:
-            return dict(ex.map(one, self.angles or ["main"]))
+            found = dict(ex.map(one, self.angles or ["main"]))
+        failed = [a for a, d in found.items() if "failed" in d]
+        if failed and len(failed) == len(found):
+            raise RuntimeError(f"Every scout failed; the first said: {found[failed[0]]['failed']}")
+        if failed:
+            self.problems.append(f"{len(failed)} of {len(found)} scouts gave no usable answer ({', '.join(failed)}); "
+                                 "the run went on with the others.")
+        return {a: d for a, d in found.items() if a not in failed}
 
     def analyst(self, cands: list[dict]) -> list[dict]:
         chunks = [cands[i:i + config.ANALYST_CHUNK] for i in range(0, len(cands), config.ANALYST_CHUNK)]
 
         def one(chunk):
             user = f"Brief:\n{_brief_text(self.brief)}\n\nCandidates to profile (open their URLs):\n" + json.dumps(chunk, ensure_ascii=False, indent=1)
-            return self.client.run("analyst", prompts.analyst(), user, config.MODEL_ANALYST).get("profiles", [])
+            try:
+                return self.client.run("analyst", prompts.analyst(), user, config.MODEL_ANALYST).get("profiles", [])
+            except Exception as exc:  # noqa: BLE001 - those candidates stay unprofiled; the others go on
+                log.warning("An analyst batch gave no usable answer: %s", exc)
+                self.problems.append(f"The analyst gave no usable answer for {len(chunk)} candidates; they were not profiled.")
+                return []
         with ThreadPoolExecutor(max_workers=config.MAX_PARALLEL) as ex:
             return [p for ps in ex.map(one, chunks) for p in ps]
 
@@ -93,7 +113,12 @@ class Run:
         lead = self.lead(cands, profiles) if cands else {"decisions": [], "partnership_targets": [], "recommendation":
                                                           "The scouts found no candidate worth a closer look."}
         self._stage("harvester", candidates=len(cands))
-        harvest = self.harvester(cands, profiles, lead)
+        try:
+            harvest = self.harvester(cands, profiles, lead)
+        except Exception as exc:  # noqa: BLE001 - the shortlist still stands without the collection check
+            log.warning("The harvester gave no usable answer: %s", exc)
+            self.problems.append("The harvester gave no usable answer, so the shortlist has no collection check.")
+            harvest = {"reports": []}
         return self.merge(scouts, cands, profiles, lead, harvest)
 
     def merge(self, scouts: dict, cands: list[dict], profiles: list[dict], lead: dict, harvest: dict) -> dict:
@@ -119,7 +144,7 @@ class Run:
             "briefs": [{"key": self.key, "brief": brief, "candidates": rows, "counts": counts,
                         "scout_meta": {"model": config.MODEL_SCOUT, "searches": searches, "rejected_on_sight": rejected}}],
             "recommendation": lead.get("recommendation"), "partnership_targets": lead.get("partnership_targets"),
-            "lead_notes": lead.get("notes"), "cost": self.client.usage.summary(),
+            "lead_notes": lead.get("notes"), "cost": self.client.usage.summary(), "problems": self.problems,
         })
 
 
@@ -173,4 +198,5 @@ def to_result(entry: dict, run: dict, saved: bool) -> dict:
         "rejected_on_sight": [{"name": str(x.get("name") or ""), "reason": str(x.get("reason") or "")}
                               for x in meta.get("rejected_on_sight") or [] if isinstance(x, dict)],
         "cost_usd": (run.get("cost") or {}).get("usd"), "finished": (run.get("run") or {}).get("finished"), "saved": saved,
+        "problems": [str(x) for x in run.get("problems") or []],
     }

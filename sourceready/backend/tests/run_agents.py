@@ -228,3 +228,91 @@ assert agent3.usage.calls and agent3.usage.calls[-1]["searches"] == fake3.stream
 assert settle({"role": "user", "content": "x"}) == {"role": "user", "content": "x"}
 agent_config.FINISH_AT = old_finish
 print("agents: no budget, finishing near the limit, all right")
+
+# Fallbacks: a reply cut off at its length cap is continued and read whole; a reply that isn't JSON gets a
+# second chance from the agent itself (tools off); one failed agent can't sink the run.
+from app.discover.agents.llm import JSON_NOTE, reply_json  # noqa: E402
+
+assert reply_json([NS(content=[NS(type="text", text='{"a": ')]), NS(content=[NS(type="text", text='1}')])]) == {"a": 1}, \
+    "a reply split across parts is read whole"
+
+
+class Replies:
+    """Claude whose turn ends with the given (stop_reason, text) parts in order; create() answers `second`."""
+
+    def __init__(self, parts, second='{"candidates": [], "notes": "second chance"}'):
+        self.parts, self.second, self.asked = list(parts), second, []
+
+    def stream(self, **kw):
+        stop, text = self.parts.pop(0)
+
+        class S(LiveStream):
+            def __iter__(self):
+                return iter([])
+
+            def get_final_message(self):
+                return NS(usage=usage(1), stop_reason=stop, content=[NS(type="text", text=text)])
+        return S()
+
+    def create(self, **kw):
+        self.asked.append(kw)
+        return NS(usage=usage(1), stop_reason="end_turn", content=[NS(type="text", text=self.second)])
+
+
+cut = Replies([("max_tokens", 'Here it is: {"candidates": [{"id": "c1"'), ("end_turn", '}], "notes": "done"}')])
+got = ClaudeClient(client=NS(messages=NS(stream=cut.stream, create=cut.create))).run("scout", "s", "u", "claude-sonnet-5-5")
+assert got == {"candidates": [{"id": "c1"}], "notes": "done"} and not cut.asked, "a cut-off reply is continued and joined"
+
+prose = Replies([("end_turn", "I found several registers but ran out of room to write them up.")])
+got = ClaudeClient(client=NS(messages=NS(stream=prose.stream, create=prose.create))).run("scout", "s", "u", "claude-sonnet-5-5")
+assert got["notes"] == "second chance" and prose.asked[0]["messages"][-1]["content"] == JSON_NOTE, \
+    "a reply that isn't JSON: the agent is asked again, with tools off"
+assert prose.asked[0]["tool_choice"] == {"type": "none"}
+
+hopeless = Replies([("end_turn", "no json here")], second="still not json")
+try:
+    ClaudeClient(client=NS(messages=NS(stream=hopeless.stream, create=hopeless.create))).run("scout", "s", "u", "claude-sonnet-5-5")
+    raise SystemExit("BAD: a reply that never becomes JSON should fail that agent")
+except ValueError as exc:
+    assert "even after asking it again" in str(exc)
+assert len(hopeless.asked) == 2, "second chance, then the text-only repair"
+
+
+class OneScoutFails(FakeClaude):
+    def run(self, role, system, user, model):
+        if role == "scout" and '"angle_key": "gov"' in user:
+            raise ValueError("The scout's reply was not valid JSON, even after asking it again")
+        return super().run(role, system, user, model)
+
+
+went_on = Run(brief, OneScoutFails(), angles=["gov", "industry", "local", "platforms"]).go()
+assert went_on["briefs"][0]["counts"]["candidates"] == 6, "the other three scouts' candidates go on"
+assert any("1 of 4 scouts" in p for p in went_on["problems"]), went_on["problems"]
+shown = to_result(went_on["briefs"][0], went_on, saved=False)
+assert shown["problems"] and AgentResult(**shown).problems == shown["problems"], "the page is told what went missing"
+
+
+class AllScoutsFail(FakeClaude):
+    def run(self, role, system, user, model):
+        if role == "scout":
+            raise ValueError("no answer")
+        return super().run(role, system, user, model)
+
+
+try:
+    Run(brief, AllScoutsFail(), angles=["gov", "industry"]).go()
+    raise SystemExit("BAD: with every scout failed there is nothing to go on")
+except RuntimeError as exc:
+    assert "Every scout failed" in str(exc)
+
+
+class HarvesterFails(FakeClaude):
+    def run(self, role, system, user, model):
+        if role == "harvester":
+            raise ValueError("no answer")
+        return super().run(role, system, user, model)
+
+
+no_check = Run(brief, HarvesterFails(), angles=["gov"]).go()
+assert no_check["briefs"][0]["counts"]["shortlisted"] == 1 and any("harvester" in p for p in no_check["problems"])
+print("agents: fallbacks all right")

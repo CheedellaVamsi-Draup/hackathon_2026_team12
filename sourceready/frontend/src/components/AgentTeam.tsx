@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileSearch, Handshake, LoaderCircle, Search, ShieldCheck, Bookmark } from 'lucide-react'
+import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileSearch, Handshake, LoaderCircle, Search, ShieldCheck, Bookmark, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -50,7 +50,8 @@ export default function AgentTeam({ country, family, run, onRun }: {
     queryKey: ['agent-run', run],
     queryFn: () => api.agentRun(run),
     enabled: run !== '' && !savedKey,
-    refetchInterval: (q) => (q.state.data && ['done', 'failed'].includes(q.state.data.stage) ? false : 3000),
+    // Stop asking once it ended, or once the server says it no longer has the run.
+    refetchInterval: (q) => (q.state.error || (q.state.data && ['done', 'failed'].includes(q.state.data.stage)) ? false : 3000),
     retry: false,
   })
   const example = useQuery({ queryKey: ['agent-example', savedKey], queryFn: () => api.agentExample(savedKey), enabled: savedKey !== '', staleTime: Infinity })
@@ -155,6 +156,12 @@ function Result({ result }: { result: AgentResult }) {
         {result.deep && ' · deep dive'}
         {result.cost_usd != null && ` · cost $${result.cost_usd.toFixed(2)}`}
       </p>
+      {(result.problems ?? []).map((p) => (
+        // An agent that gave no usable answer: the run went on without it, and says so.
+        <p key={p} className="flex gap-2 rounded-md border border-warning-100 bg-warning-50 px-3 py-2 text-body">
+          <TriangleAlert size={16} className="mt-1 shrink-0 text-warning-600" aria-hidden /> {p}
+        </p>
+      ))}
       <KeyMetrics
         title="What the team found"
         metrics={[

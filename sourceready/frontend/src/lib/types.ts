@@ -334,6 +334,8 @@ export interface AgentResult {
   finished: string | null
   /** One of the saved 17 Dec runs, not a live one. */
   saved: boolean
+  /** Agents that gave no usable answer; the run went on without them. */
+  problems?: string[]
 }
 
 export interface AgentRun {

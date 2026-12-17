@@ -20,7 +20,8 @@ MODEL_REPAIR = _env("SR_MODEL_REPAIR", "claude-sonnet-5-5")  # only to fix a rep
 # run never fails on it. FINISH_AT is that point, as an estimate of the next request's size.
 CLAUDE_MAX_TOKENS = 1_000_000
 FINISH_AT = int(_env("SR_FINISH_AT", 800_000))
-MAX_TOKENS = {"scout": 16000, "analyst": 24000, "lead": 32000, "harvester": 16000}
+MAX_TOKENS = {"scout": 32000, "analyst": 48000, "lead": 64000, "harvester": 32000}  # room for a long answer
+MAX_CONTINUES = 4  # a reply cut off at MAX_TOKENS is continued at most this often, so a runaway reply can't loop
 ANALYST_CHUNK = int(_env("SR_ANALYST_CHUNK", 8))  # candidates per analyst call; more are split and run in parallel
 MAX_PARALLEL = int(_env("SR_MAX_PARALLEL", 4))
 FETCH_MAX_CONTENT_TOKENS = int(_env("SR_FETCH_MAX_TOKENS", 100_000))  # one page; without a cap one huge page could pass Claude's 1M by itself

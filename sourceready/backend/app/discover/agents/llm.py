@@ -114,47 +114,69 @@ class ClaudeClient:
 
     def run(self, role: str, system: str, user: str, model: str) -> dict:
         """One agent turn, as long as the agent needs. Claude pauses a long tool turn and we send it back to
-        go on. Each continuation resends everything found so far, so when the next request would come near
-        Claude's 1M-token limit (config.FINISH_AT) the agent is asked to answer from what it has instead.
-        Every part's cost is counted, even when the call fails. Returns the parsed JSON reply."""
-        messages, usages = [{"role": "user", "content": user}], []
+        go on; a reply cut off at its length cap is continued the same way. Each continuation resends
+        everything found so far, so when the next request would come near Claude's 1M-token limit
+        (config.FINISH_AT) the agent is asked to answer from what it has instead.
+
+        The answer is looked for in the whole turn, not only its last part. If it still isn't JSON, the
+        agent itself is asked, with tools off, to write its final JSON from everything it found; then the
+        text alone is repaired. Every part's cost is counted, even when the call fails. Returns the JSON."""
+        messages, usages, parts, cut_off = [{"role": "user", "content": user}], [], [], 0
         try:
             msg = self._stream(role, system, messages, model)
             usages.append(msg.usage)
-            while msg.stop_reason == "pause_turn":
+            parts.append(msg)
+            while msg.stop_reason in ("pause_turn", "max_tokens"):
+                if msg.stop_reason == "max_tokens":
+                    cut_off += 1
+                    if cut_off > config.MAX_CONTINUES:  # a reply that never ends: let the fallbacks below take over
+                        break
                 grown = messages + [{"role": "assistant", "content": msg.content}]
                 if approx_tokens(system, grown) >= config.FINISH_AT:
                     msg = self._finish(role, system, grown, model, usages)
+                    parts.append(msg)
                     break
                 try:
-                    msg = self._stream(role, system, grown, model)
-                except Exception as exc:  # noqa: BLE001 - only Claude's size limit is handled here
-                    if "prompt is too long" not in str(exc):
-                        raise
-                    msg = self._finish(role, system, messages, model, usages)  # one step back: that size was accepted
-                    break
-                usages.append(msg.usage)
-                messages = grown
-            text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
-            data = extract_json(text)
-            if data is None:  # one repair call, without tools
+                    nxt = self._stream(role, system, grown, model)
+                except Exception as exc:  # noqa: BLE001 - Claude's size limit and a refused continuation are handled
+                    if "prompt is too long" in str(exc):
+                        msg = self._finish(role, system, messages, model, usages)  # one step back: that size was accepted
+                        parts.append(msg)
+                        break
+                    if msg.stop_reason == "max_tokens":
+                        log.warning("%s: continuing a cut-off reply was refused (%s)", role, str(exc)[:200])
+                        break
+                    raise
+                usages.append(nxt.usage)
+                parts.append(nxt)
+                messages, msg = grown, nxt
+            data = reply_json(parts)
+            if data is None:
+                why_not_json(role, parts)
+                full = messages + [{"role": "assistant", "content": msg.content}]
+                second = self._finish(role, system, full, model, usages, note=JSON_NOTE)
+                parts.append(second)
+                data = reply_json([second])
+            if data is None:  # the last resort: repair the text alone, without tools
+                text = "\n".join(texts(parts))
                 fix = self.client.messages.create(model=config.MODEL_REPAIR, max_tokens=config.MAX_TOKENS[role],
-                                                  messages=[{"role": "user", "content": prompts.repair() + "\n\n" + text}])
+                                                  messages=[{"role": "user", "content": prompts.repair() + "\n\n" + text[-200_000:]}])
                 usages.append(fix.usage)
-                data = extract_json("".join(b.text for b in fix.content if getattr(b, "type", "") == "text"))
+                data = reply_json([fix])
         finally:
             self.usage.add(role, model, usages)
         if data is None:
-            raise ValueError(f"The {role}'s reply was not valid JSON")
+            raise ValueError(f"The {role}'s reply was not valid JSON, even after asking it again")
         return data
 
-    def _finish(self, role: str, system: str, messages: list, model: str, usages: list):
+    def _finish(self, role: str, system: str, messages: list, model: str, usages: list, note: str | None = None):
         """The agent's final answer from what it has found, with no more searching or reading. Tools stay
         defined (the conversation holds their results) but switched off; if Claude won't take that, the
-        found material goes in as plain text."""
-        log.warning("%s conversation near Claude's limit (~%s tokens): finishing from what it found", role,
+        found material goes in as plain text. `note` is what it is asked (FINISH_NOTE by default)."""
+        note_text = note or FINISH_NOTE
+        log.warning("%s: asking for the final answer from what it found (~%s tokens so far)", role,
                     f"{approx_tokens(system, messages):,}")
-        note = {"role": "user", "content": FINISH_NOTE}
+        note = {"role": "user", "content": note_text}
         settled = [settle(m) for m in messages] + [note]
         tries = [dict(tools=self.tools(role), tool_choice={"type": "none"}), {}]
         for extra in tries:
@@ -166,13 +188,41 @@ class ClaudeClient:
             except Exception as exc:  # noqa: BLE001 - the next form is tried
                 log.warning("%s finish attempt failed: %s", role, str(exc)[:200])
         fin = self.client.messages.create(model=model, max_tokens=config.MAX_TOKENS[role], system=system,
-                                          messages=[{"role": "user", "content": digest(messages) + "\n\n" + FINISH_NOTE}])
+                                          messages=[{"role": "user", "content": digest(messages) + "\n\n" + note_text}])
         usages.append(fin.usage)
         return fin
 
 
 FINISH_NOTE = ("Stop searching and opening pages now. Using only what you have found so far, give your final answer "
                "in the required JSON. Say in notes that you stopped because the material grew too large.")
+
+
+JSON_NOTE = ("Your last reply was not the JSON object the instructions ask for. Without searching or opening anything "
+             "more, give your final answer now: that JSON object only, built from everything you found above.")
+
+
+def texts(parts: list) -> list[str]:
+    """The text of each part of a turn, in order."""
+    return ["".join(b.text for b in p.content if getattr(b, "type", "") == "text") for p in parts]
+
+
+def reply_json(parts: list):
+    """The JSON object a turn answered with: from all its parts joined (a reply cut off and continued
+    is split across them), else from its last part, else from any one text block, the latest first."""
+    joined = texts(parts)
+    blocks = [b.text for p in parts for b in p.content if getattr(b, "type", "") == "text"]
+    for text in ["".join(joined), joined[-1] if joined else "", *reversed(blocks)]:
+        data = extract_json(text)
+        if isinstance(data, dict):
+            return data
+    return None
+
+
+def why_not_json(role: str, parts: list) -> None:
+    """Logs how a reply that isn't JSON ended and what it looked like, so the next failure shows its cause."""
+    text = "".join(texts(parts))
+    log.warning("%s reply is not JSON: %s parts, ended with %s, %s characters; starts %r ... ends %r", role, len(parts),
+                getattr(parts[-1], "stop_reason", "?") if parts else "?", f"{len(text):,}", text[:300], text[-300:])
 
 
 def _dump(block) -> dict:
