@@ -219,7 +219,7 @@ class GapCountry(GapTotals):
 
 
 class GapCountries(BaseModel):
-    """Step 0: every country with a workforce estimate, ranked by people missing (saved figures)."""
+    """Step 0: every country with a workforce estimate, in name order, with its stored totals."""
 
     as_of: str
     frontline: bool
@@ -247,10 +247,10 @@ class GapFamily(BaseModel):
 
 
 class GapAnalysis(BaseModel):
-    """Step 0 for one country: live from Trino, or the saved figures when Trino can't be reached."""
+    """Step 0 for one country, from its stored file (app/gap_data/): no Trino at run time."""
 
     country: str
-    source: Literal["trino", "stored", "saved"]  # live; the stored file (gap_data/); the saved families, numbers 0
+    source: Literal["stored", "saved"]  # the country's stored file (gap_data/); no file: the families, numbers 0
     as_of: str
     note: str
     frontline: bool
@@ -284,7 +284,7 @@ class GapFamilyDetail(BaseModel):
     over_estimate: bool
     rank: int
     of: int
-    source: Literal["trino", "stored", "saved"]  # live; the stored file (gap_data/); the saved families, numbers 0
+    source: Literal["stored", "saved"]  # the country's stored file (gap_data/); no file: the families, numbers 0
     as_of: str
     known: list[KnownSource]
     look_first: list[str]

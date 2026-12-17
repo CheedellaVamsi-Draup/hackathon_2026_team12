@@ -1,16 +1,19 @@
 """Step 0 of Find a source: where are Draup's people profiles thin?
 
-Pick a country and we ask Draup's Trino, live, for two things per job family: the estimated
-workforce, and how many PCE profiles we hold (junk titles removed). Coverage and people missing
-follow, the families are ranked by people missing, and a chosen family becomes the search that the
-rest of Find a source runs. Nothing here touches the later steps.
+Pick a country and we read two numbers per job family from the country's stored file: the
+estimated workforce, and how many PCE profiles we hold (junk titles removed). Coverage and people
+missing follow, the families are ranked by people missing, and a chosen family becomes the search
+that the rest of Find a source runs. Nothing here touches the later steps.
+
+No Trino at run time. The stored files (app/gap_data/, one per country) hold the rows of the two
+queries below, measured once through Trino and kept in git; tools/build_gap_files.py makes them
+from two exports, and running it again with fresh exports is how they are refreshed.
 
 The rules, the queries and the fixed data come from Chetan's SourceReady Step 0 (sourceready_full:
 sourceready/briefs.py, sourceready/step0/build.py, sql/):
 - mock_data/gaps.json is his web/data.json, pulled from Trino on 17 Dec 2026: the job families
   with their frontline flag and roles, the languages, the known-sources registry (Sriram's sheet,
-  sources already loaded, Step 1 verdicts), and the 17 Dec workforce and profile counts, which are
-  shown when Trino can't be reached.
+  sources already loaded, Step 1 verdicts), and the 17 Dec workforce and profile counts.
 - The two queries are his sql/workforce.sql and sql/pce_clean.sql, filtered to one country.
 """
 
@@ -20,9 +23,6 @@ from datetime import date
 from functools import lru_cache
 import json
 from pathlib import Path
-from typing import Callable
-
-from ..value import draup
 
 log = logging.getLogger(__name__)
 DATA = Path(__file__).parents[1] / "mock_data" / "gaps.json"
@@ -150,7 +150,9 @@ def family_index(name: str) -> int:
     raise UnknownFamily(f'No job family called "{name.strip()}".')
 
 
-# ---------- the numbers: live from Trino, or the 17 Dec figures ----------
+# ---------- the numbers: the country's stored file ----------
+# The two queries the stored files were made from. Nothing here runs them; to refresh the files,
+# run them for every country (with a country column) and give the exports to tools/build_gap_files.py.
 
 def _quote(text: str) -> str:
     return "'" + text.replace("'", "''") + "'"
@@ -179,23 +181,17 @@ FROM p
 GROUP BY 1"""
 
 
-def _live(country: str, query: Callable[[str], list[list]]) -> dict:
-    """Workforce and profiles per family for one country, from Trino."""
-    return numbers(country, query(workforce_sql(country)), lambda: query(profiles_sql(country)))
-
-
 def numbers(country: str, workforce_rows, profile_rows) -> dict:
     """Step 0's numbers from the two queries' rows: [(family, workforce)] and
-    [(family, profiles, junk_a, junk_b)] (or a function giving them, so Trino isn't asked for
-    profiles when there is no workforce). Used for live Trino and for the stored files alike."""
+    [(family, profiles, junk_a, junk_b)]. Used to read a stored file and to make one."""
     fams, index = data()["fam"], _family_index()
     W, P, PR, no_family = [0] * len(fams), [0] * len(fams), [0] * len(fams), 0
     for name, size in workforce_rows:
         if name in index:
             W[index[name]] += int(size or 0)
     if not any(W):
-        raise RuntimeError(f"Trino has no workforce estimate for {country}")
-    for name, profiles, junk_a, junk_b in (profile_rows() if callable(profile_rows) else profile_rows):
+        raise RuntimeError(f"There is no workforce estimate for {country}")
+    for name, profiles, junk_a, junk_b in profile_rows:
         if name == "(no family)" or name not in index:
             no_family += int(profiles)
             continue
@@ -222,11 +218,10 @@ def _odd(W: list[int]) -> set[int]:
     return out
 
 
-_cache: dict[tuple[int, str], dict] = {}
 # One JSON file per country with the two queries' rows, made by tools/build_gap_files.py from Trino
 # exports and kept in git, so every machine shows real numbers at once, with no Trino and no waiting.
 STORE = Path(__file__).parents[1] / "gap_data"
-REAL = ("trino", "stored")  # sources whose numbers are shown; "saved" shows families with 0
+REAL = ("stored",)  # sources whose numbers are shown; "saved" (no file) shows families with 0
 
 
 def slug(name: str) -> str:
@@ -242,34 +237,24 @@ def stored(name: str, store: Path | None = None) -> dict | None:
     f = json.loads(path.read_text(encoding="utf-8"))
     rows = numbers(name, f["workforce"].items(), [(k, *v) for k, v in f["profiles"].items()])
     return rows | {"source": "stored", "as_of": f["measured"][:10],
-                   "note": f"Saved measurement from {f['measured'].replace('T', ' ')[:16]}, so no live query is needed."}
+                   "note": f"Saved measurement from {f['measured'].replace('T', ' ')[:16]}."}
 
 
-def analyse(country: str, query: Callable[[str], list[list]] = draup.query, today: str | None = None,
-            store: Path | None = None) -> dict:
-    """The country's numbers: its stored file first (instant, same on every machine); else live from
-    Trino, kept for the day; else the saved families with 0 (not kept, so the next try asks again)."""
+def analyse(country: str, store: Path | None = None) -> dict:
+    """The country's numbers from its stored file. A country without one (none today: all 70 are
+    stored) shows its families with 0, and says why."""
     ci = country_index(country)
-    name, today = data()["countries"][ci], today or date.today().isoformat()
-    if (ci, today) in _cache:
-        return _cache[(ci, today)]
+    name = data()["countries"][ci]
     found = stored(name, store)
     if found:
-        _cache[(ci, today)] = found
         return found
-    try:
-        live = _live(name, query) | {"source": "trino", "as_of": today, "note": ""}
-        _cache[(ci, today)] = live
-        return live
-    except (draup.NotConnected, RuntimeError, OSError) as exc:
-        log.warning("Step 0 analysis for %s fell back to the saved figures: %s", name, exc)
-        why = "Trino isn't connected" if isinstance(exc, draup.NotConnected) else f"Trino failed ({str(exc)[:120]})"
-        return _saved(ci) | {"source": "saved", "as_of": data()["asOf"],
-                             "note": f"{why}, so the numbers show 0. The families are from the list saved on {data()['asOf']}."}
+    log.warning("Step 0 has no stored numbers for %s", name)
+    return _saved(ci) | {"source": "saved", "as_of": data()["asOf"],
+                         "note": f"There is no saved measurement for {name} yet, so the numbers show 0."}
 
 
-# Without Trino only the families are shown: which ones a country has comes from the saved list, but
-# every number shows 0, and the families are in name order, since there is nothing live to rank them by.
+# A country without a stored file shows only its families: which ones it has comes from the saved list,
+# every number shows 0, and the families are in name order, since there is nothing to rank them by.
 ZERO = {"workforce": 0, "profiles": 0, "coverage_pct": 0.0, "missing": 0, "over_estimate": False}
 
 
@@ -389,7 +374,7 @@ BUCKETS = (("loaded_skip", "loaded"), ("leads_send_to_analyst", "lead"), ("dead_
 def brief(country: str, family: str) -> dict:
     """What the agents get for one family in one country: who to look for, the gap, where and how to
     search, what counts as a usable source, and every source we already know (so it isn't searched again).
-    The gap uses Trino's numbers when Trino answers, else the saved ones (the page shows 0 instead)."""
+    The gap uses the country's stored numbers."""
     ci, i = country_index(country), family_index(family)
     D, f = data(), data()["fam"][i]
     name = D["countries"][ci]
@@ -450,15 +435,19 @@ def search_text(i: int, country: str = "") -> str:
 
 
 def countries(frontline: bool = True) -> dict:
-    """Every country with a workforce estimate, in name order. The numbers need Trino, so they show 0 here."""
+    """Every country with a workforce estimate, in name order, with its stored totals (0 without a file)."""
     D = data()
-    out = [{"country": name, "workforce": 0, "profiles": 0, "missing": 0, "coverage_pct": None} for name in sorted(D["countries"])]
+    out = []
+    for name in sorted(D["countries"]):
+        found = stored(name)
+        t = _totals(_rows(found, frontline)[0]) if found else {"workforce": 0, "profiles": 0, "missing": 0, "coverage_pct": None}
+        out.append({"country": name} | t)
     return {"as_of": D["asOf"], "frontline": frontline, "countries": out, "without_estimate": [o[0] for o in D.get("others", [])]}
 
 
-def country_view(country: str, frontline: bool = True, query: Callable[[str], list[list]] = draup.query) -> dict:
+def country_view(country: str, frontline: bool = True, store: Path | None = None) -> dict:
     ci = country_index(country)
-    numbers = analyse(country, query)
+    numbers = analyse(country, store)
     rows, hidden = _rows(numbers, frontline)
     live = numbers["source"] in REAL
     D = data()
@@ -474,10 +463,10 @@ def country_view(country: str, frontline: bool = True, query: Callable[[str], li
             "no_family": numbers["no_family"] if live else 0}
 
 
-def family_view(country: str, family: str, query: Callable[[str], list[list]] = draup.query) -> dict:
+def family_view(country: str, family: str, store: Path | None = None) -> dict:
     ci, i = country_index(country), family_index(family)
     D, f = data(), data()["fam"][i]
-    numbers = analyse(country, query)
+    numbers = analyse(country, store)
     w, p = numbers["W"][i], numbers["P"][i]
     if w <= 0:
         raise UnknownFamily(f"There is no workforce estimate for {f['n']} in {D['countries'][ci]}.")

@@ -8,15 +8,12 @@ from app.discover.agents.pipeline import Run, to_result
 from app.schemas import AgentResult, AgentRun
 
 HVAC = "HVAC Service & Maintenance"
-QUIET = lambda _: []  # no Trino: the brief uses the saved numbers
 
-# The brief: who to look for, the gap, where to search, and what we already know.
-gaps._cache.clear()
-original = gaps.analyse
-gaps.analyse = lambda country, query=None, today=None: original(country, query=QUIET, today=today)
+# The brief: who to look for, the gap (from the USA's stored file), where to search, and what we already know.
 brief = gaps.brief("USA", HVAC)
 assert brief["country"] == "United States of America" and brief["family"]["name"] == HVAC
 assert brief["family"]["target_roles"] and brief["gap"]["estimated_workforce"] > 0 and brief["search"]["languages"]
+assert brief["data_as_of"] == gaps.stored("United States of America")["as_of"], "the brief's gap comes from the stored file"
 assert brief["search"]["regions"]["level"] == "state", "US briefs say which states are known and open"
 known = [s["name"] for bucket in brief["known_sources"].values() for s in bucket]
 assert any("Connecticut" in n for n in known), "the agents are told what we already know"
@@ -119,6 +116,5 @@ assert runs.example("run-44a4a7c8d7be")["deep"] and runs.example("run-44a4a7c8d7
 assert [e["finished"] for e in runs.examples()] == sorted((e["finished"] for e in runs.examples()), reverse=True)
 
 assert extract_json('Here you go: ```json\n{"a": 1}\n```') == {"a": 1}
-gaps.analyse = original
 print(f"agents: {len(keys)} saved runs; US HVAC shortlist: {hvac['sources'][0]['name']}")
 print("agents: all right")

@@ -7,7 +7,7 @@ import { PRIMARY, SMALL } from './buttons'
 import { Combobox } from './Combobox'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from './ui'
 
-// The first two tabs of Find a source: Country (Trino measures where our profiles are thin) and Job
+// The first two tabs of Find a source: Country (the stored measurement of where our profiles are thin) and Job
 // family (pick one of the families that measurement gave; it becomes the search on the Source tab).
 // Used only on the Find a source page.
 
@@ -29,7 +29,7 @@ const fmt = (n: number) => {
 }
 const cov = (c: number | null) => (c == null ? 'n/a' : c >= 100 ? '100%+' : c > 0 && c < 0.1 ? '<0.1%' : `${c < 10 ? c.toFixed(1) : Math.round(c)}%`)
 
-// One measurement per country and job scope, shared by both tabs and kept, so switching tabs never asks Trino again.
+// One measurement per country and job scope, shared by both tabs and kept, so switching tabs never asks again.
 const analysisQuery = (country: string, frontline: boolean) => ({
   queryKey: ['gap-analysis', country, frontline],
   queryFn: () => api.gapAnalyse(country, frontline),
@@ -64,7 +64,7 @@ export function CountryStep({ country, frontline, onFrontline, onMeasure, onNext
       </label>
 
       {country && analysis.isFetching ? (
-        <LoadingState title={`Measuring the gaps in ${country}`} detail="Comparing each job family's estimated workforce with the profiles Draup holds" expected="1 to 3 minutes" slowAfter={150} />
+        <LoadingState title={`Measuring the gaps in ${country}`} detail="Comparing each job family's estimated workforce with the profiles Draup holds" expected="a second" slowAfter={10} />
       ) : country && analysis.error ? (
         <StateMessage tone="error">{analysis.error.message}</StateMessage>
       ) : analysis.data ? (
@@ -99,7 +99,7 @@ export function FamilyStep({ country, family, frontline, onFamily, onNext, onBac
       {country === '' ? (
         <StateMessage>Choose a country first. {back}</StateMessage>
       ) : analysis.isFetching ? (
-        <LoadingState title={`Measuring the gaps in ${country}`} detail="Comparing each job family's estimated workforce with the profiles Draup holds" expected="1 to 3 minutes" slowAfter={150} />
+        <LoadingState title={`Measuring the gaps in ${country}`} detail="Comparing each job family's estimated workforce with the profiles Draup holds" expected="a second" slowAfter={10} />
       ) : analysis.error ? (
         <StateMessage tone="error">{analysis.error.message} {back}</StateMessage>
       ) : data && data.families.length === 0 ? (
@@ -167,14 +167,12 @@ function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }
   const [all, setAll] = useState(false)
   const shown = all ? data.families : data.families.slice(0, 15)
   const t = data.totals
-  // Real numbers come live from Trino or from the country's stored file (gap_data/). With neither,
-  // every number is 0 and the families are in name order, not ranked.
+  // Real numbers come from the country's stored file (gap_data/). Without one, every number is 0
+  // and the families are in name order, not ranked.
   const live = data.source !== 'saved'
   return (
     <div className="space-y-5">
-      {data.source === 'trino' ? (
-        <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> Live from Draup's data · {data.as_of}</p>
-      ) : data.source === 'stored' ? (
+      {data.source === 'stored' ? (
         <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> {data.note}</p>
       ) : (
         <p className="flex gap-2 rounded-md border border-warning-100 bg-warning-50 px-3 py-2 text-body">
@@ -195,7 +193,7 @@ function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }
       <section>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-general font-semibold text-ink">
-            {data.families.length} families{live ? ' ranked by people missing' : <span className="font-normal text-muted"> · in name order, because the numbers need a live connection to Draup's data</span>}
+            {data.families.length} families{live ? ' ranked by people missing' : <span className="font-normal text-muted"> · in name order, because there is no saved measurement for this country</span>}
           </h3>
           {data.families.length > 0 && (
             <button type="button" className={PRIMARY} onClick={onNext}>Choose a job family <ArrowRight size={16} aria-hidden /></button>
@@ -259,7 +257,7 @@ function FamilyPanel({ country, family, onNext }: { country: string; family: str
           <p className="text-body">
             {d.source !== 'saved'
               ? <>{cov(d.coverage_pct)} covered, about <b>{fmt(d.missing)}</b> people missing · rank {d.rank || '–'} of {d.of} by people missing</>
-              : <>0% covered, <b>0</b> people missing <span className="text-muted">· the numbers need a live connection to Draup's data</span></>}
+              : <>0% covered, <b>0</b> people missing <span className="text-muted">· no saved measurement for this country</span></>}
           </p>
           {d.over_estimate && <p className="flex gap-1.5 text-small text-warning-600"><CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden /> More profiles than the estimate: the estimate may be low or profiles over-tagged.</p>}
           <p className="text-small text-muted">{d.definition}</p>
