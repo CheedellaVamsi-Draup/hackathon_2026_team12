@@ -6,7 +6,7 @@ import re
 from functools import cache
 from importlib.util import find_spec
 
-from ..mapping.engine import DECISIONS, load_targets, map_table
+from ..mapping.engine import DECISIONS, filled, load_targets, map_table
 from ..mapping.profiler import ANALYSIS_ROWS, Table, pick_rows, value_kind
 from .catalog import OUR_ID, target_columns
 from .mapper import map_source
@@ -153,12 +153,55 @@ def to_result(table: Table, answer: MapResponse) -> dict:
                        reason=ai_reason or "The AI did not say where this column goes, and its name matches none of ours.")
 
     used = {t for row in rules["columns"] for t in row["targets"]}
-    rules["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in used]
+    rules["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in filled(used)]
     rules["needs_ai"] = []
     rules["summary"] = {d: sum(r["decision"] == d for r in rules["columns"]) for d in DECISIONS}
     return rules | {"method": "ai", "method_note": f"Mapped by AI ({answer.model}) from {plural(min(ANALYSIS_ROWS, table.rows), 'row')}.",
                     "draft_code": answer.mapper_dict, "source_summary": answer.source_summary,
                     "looks_like_profiles": answer.looks_like_profiles, "dropped": dropped}
+
+
+NAME_PART = re.compile(r"^(first|given|fore|middle|last|family|sur)_?names?$|^(mid|middle)_?init(ial)?$")
+
+
+def keep_names_whole(table: Table, result: dict) -> None:
+    """First, middle and last name go to our full name together. Judged one at a time, some get left out, and half a name is no name."""
+    keys = {c.name: c.key for c in table.columns}
+    parts = [r for r in result["columns"] if NAME_PART.match(keys.get(r["source_column"], "")) and r["fill_pct"]]
+    if not any(re.search("last|family|sur", keys[r["source_column"]]) for r in parts):
+        return
+    whole = any("fullName" in r["targets"] for r in result["columns"] if r not in parts)
+    for row in parts:
+        if whole and not row["targets"]:
+            row.update(decision="left_to_decide", confidence="none", new_column=None, reason="The full name is already in another column.",
+                       check={"by": "rules", "step": "Part of a name", "score": None})
+        elif not whole and "fullName" not in row["targets"]:
+            row.update(targets=["fullName"], decision="mapped", confidence="medium", new_column=None, warnings=[],
+                       how="Join the first, middle and last name.", reason="It is a part of the person's name.",
+                       check={"by": "rules", "step": "Part of a name", "score": None})
+
+
+JOB_WORD = re.compile(r"(^|_)(job_?title|title|position|occupation|designation)(_|$)")
+NOT_A_JOB = re.compile(r"date|code|number|(^|_)(id|no|status|year)(_|$)")
+
+
+def keep_the_job(table: Table, result: dict) -> None:
+    """When no column went to the job title but one is named like a job and holds words, use it, for a person to check."""
+    if "title" in filled(t for r in result["columns"] for t in r["targets"]):
+        return
+    columns = {c.name: c for c in table.columns}
+    for row in result["columns"]:
+        column = columns.get(row["source_column"])
+        if column and not row["targets"] and JOB_WORD.search(column.key) and not NOT_A_JOB.search(column.key) and any(re.search(r"[^\W\d_]{4}", v) for v in column.values):
+            row.update(targets=["currentPositions.title"], decision="mapped", confidence="none", new_column=None, warnings=[], how="",
+                       reason="Its name says it is a job, and no other column gives one.", check={"by": "rules", "step": "Named like a job", "score": None})
+            return
+
+
+def _recount(result: dict) -> None:
+    used = {t for row in result["columns"] for t in row["targets"]}
+    result["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in filled(used)]
+    result["summary"] = {d: sum(r["decision"] == d for r in result["columns"]) for d in DECISIONS}
 
 
 def _why_not(exc: Exception) -> str:
@@ -197,4 +240,7 @@ def map_with_ai_or_rules(table: Table, source_name: str, llm=None, use_jev: bool
         except Exception as exc:
             log.warning("JEV step failed: %s", type(exc).__name__)
             result["method_note"] += f" JEV's check did not run ({type(exc).__name__})."
+    keep_names_whole(table, result)
+    keep_the_job(table, result)
+    _recount(result)
     return result

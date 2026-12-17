@@ -6,7 +6,6 @@ import { INPUT, PRIMARY, SECONDARY, SMALL } from '../components/buttons'
 import { Combobox } from '../components/Combobox'
 import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage } from '../components/ui'
 import { TicketButton } from '../components/TicketButton'
-import { WhatWeGet } from '../components/WhatWeGet'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { ColumnMapping, MappingResult, NewColumn, Target } from '../lib/types'
@@ -120,8 +119,6 @@ export default function MappingPage() {
         </Panel>
       )}
 
-      {sample && journey?.harvest && <WhatWeGet result={journey.harvest} columns={sample.columns} invented={sample.invented} />}
-
       {take.isFetching && <LoadingState title="Reading the first rows from the source" detail={journey?.url} expected="5 seconds for a file, up to a minute for a website" slowAfter={90} />}
       {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="20 to 60 seconds with AI" slowAfter={90} />}
       {error && !map.isFetching && <StateMessage tone="error">Could not read this source: {error.message}</StateMessage>}
@@ -160,6 +157,13 @@ const VIEW_LABEL: Record<Exclude<View, 'all'>, string> = { mapped: 'Mapped', add
 const RANK = { high: 0, medium: 1, none: 2 }
 const group = (c: ColumnMapping) => (c.targets.length ? RANK[c.confidence] : c.new_column ? 3 : 4)
 const rank = (a: ColumnMapping, b: ColumnMapping) => group(a) - group(b) || (b.check?.score ?? -1) - (a.check?.score ?? -1)
+/** licenseExpiryDate or license_expiry_date becomes "License expiry date". */
+const words = (name: string) => {
+  const text = name.replace(/_/g, ' ').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase()
+  return text.charAt(0).toUpperCase() + text.slice(1)
+}
+// A job title or a place kept with the current job is still the person's job title or place (engine.py has the same list).
+const SAME: Record<string, string> = { 'currentPositions.title': 'title', 'currentPositions.raw_title': 'title', 'currentPositions.location': 'location' }
 const NAME = /^[A-Za-z][A-Za-z0-9_]*$/
 
 function Review({ source, targets }: { source: Source; targets: Target[] }) {
@@ -216,7 +220,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
   // An addition needs a usable name before it can be approved.
   const badName = all.some((c) => IN_VIEW.additions(c) && !NAME.test(c.addition!.name))
   const core = targets.filter((t) => t.core)
-  const used = new Set(all.flatMap((c) => c.targets))
+  const used = new Set(all.flatMap((c) => c.targets.flatMap((t) => [t, SAME[t] ?? t])))
   const missing = core.filter((t) => !used.has(t.id))
 
   const submit = () =>
@@ -264,6 +268,22 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
           { label: VIEW_LABEL.left, value: String(left), icon: CircleHelp, tone: 'orange', onClick: () => show('left'), active: view.kind === 'left' },
         ]}
       />
+
+      {additions > 0 && (
+        <section>
+          <SectionTitle>New columns we would get</SectionTitle>
+          <Panel>
+            <ul className="grid sm:grid-cols-2">
+              {sorted.filter((c) => IN_VIEW.additions(choices[c.source_column])).map((c) => (
+                <li key={c.source_column} className="min-w-0 border-b border-divider px-5 py-3">
+                  <p className="font-semibold break-words text-ink">{words(choices[c.source_column].addition!.name)}</p>
+                  <p className="truncate text-small text-muted">{c.examples[0] ? `For example: ${c.examples[0]}` : `From ${c.source_column}`}</p>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        </section>
+      )}
 
       {(result.warnings.length > 0 || missing.length > 0) && (
         <section>

@@ -8,6 +8,7 @@ import re
 from collections import Counter
 from urllib.parse import urlsplit
 
+from ..mapping.engine import SAME
 from ..mapping.profiler import Table
 from .compare import JOB_FIELDS, BLUE_COLLAR, PLACES, STATES, _columns, _place_sql, _state_column, read_people
 from .summary import EVERYONE, FIELDS
@@ -22,7 +23,7 @@ SOURCE_FIELDS = {
 }
 
 # Only these are read from a big file. Links, dates and the rest say nothing about the impact.
-NEEDED = {"fullName", "country", *JOB_FIELDS, *(t for targets in SOURCE_FIELDS.values() for t in targets)}
+NEEDED = {"fullName", "country", *SAME, *JOB_FIELDS, *(t for targets in SOURCE_FIELDS.values() for t in targets)}
 
 NAMES = {"Licence number": "licence numbers", "Job title": "job titles", "Company": "companies", "Location": "locations"}
 

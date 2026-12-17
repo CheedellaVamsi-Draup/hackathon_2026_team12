@@ -64,6 +64,7 @@ def catalogue() -> list[CatalogueSource]:
                 tone=_tone(r["harvest_verdict"]),
                 note=r["harvest_note"].strip(),
                 priority=r["priority"].strip(),
+                top=int(r["top"]) if (r.get("top") or "").strip() else None,
             )
         )
     return sources

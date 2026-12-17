@@ -163,7 +163,7 @@ export default function DecisionPage() {
   const has = people?.fields.filter((f) => f.pct >= 50).map((f) => f.label.toLowerCase()) ?? []
   const summaryLine = people && [
     `${peopleCount(people)} people${who ? `: ${who.replace(/\.$/, '')}` : ''}.`,
-    has.length ? `Most have a ${has.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '',
+    has.length ? `Most have ${has.join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '',
   ].join(' ')
   const metrics = [
     { label: 'Profiles to add', value: found.isFetching ? 'Counting…' : peopleCount(people), icon: Users, tone: 'indigo' as const },

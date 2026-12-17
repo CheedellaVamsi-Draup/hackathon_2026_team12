@@ -24,7 +24,7 @@ import logging
 import re
 from functools import cache
 
-from ..mapping.engine import DECISIONS, load_targets, map_table
+from ..mapping.engine import DECISIONS, filled, load_targets, map_table
 from ..mapping.profiler import Table
 from . import jev
 from .adapter import all_targets, clean, plural
@@ -265,7 +265,7 @@ def run(table: Table, result: dict, source_name: str, candidates: dict | None = 
             row.pop(key, None)
 
     used = {t for row in result["columns"] for t in row["targets"]}
-    result["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in used]
+    result["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in filled(used)]
     result["summary"] = {d: sum(r["decision"] == d for r in result["columns"]) for d in DECISIONS}
     first = "Claude proposed" if by_claude else "Our rules proposed (Claude was not available)"
     if failed == len(jobs) and jobs:

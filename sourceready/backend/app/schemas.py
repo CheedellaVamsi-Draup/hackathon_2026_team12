@@ -650,3 +650,4 @@ class CatalogueSource(BaseModel):
     tone: Literal["green", "amber", "red", "untested"]
     note: str
     priority: str
+    top: int | None = None  # 1 is shown first in its group

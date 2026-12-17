@@ -29,6 +29,15 @@ DECISIONS = ("mapped", "column_addition", "left_to_decide")
 MIN_ROWS_FOR_KEY = 200
 
 
+# A job title or a place kept with the current job is still the person's job title or place.
+SAME = {"currentPositions.title": "title", "currentPositions.raw_title": "title", "currentPositions.location": "location"}
+
+
+def filled(targets) -> set[str]:
+    """Our columns these targets fill, with the key column a current job's field stands for."""
+    return set(targets) | {SAME[t] for t in targets if t in SAME}
+
+
 @cache
 def load_targets(source_type: str) -> dict:
     path = TARGETS_DIR / f"{source_type}.json"
@@ -221,7 +230,7 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
         if len(key) == 1 and categories:
             note += f" If it repeats there, try {categories[0].name} + {key[0]}."
         warnings.append(note)
-    missing = [t["label"] for t in spec["targets"] if t.get("core") and t["id"] not in chosen]
+    missing = [t["label"] for t in spec["targets"] if t.get("core") and t["id"] not in filled(chosen)]
     rows = [out[c.name] for c in table.columns]
     return {
         "source_type": source_type, "rows_checked": table.rows, "rows_in_file": table.rows_in_file or table.rows,

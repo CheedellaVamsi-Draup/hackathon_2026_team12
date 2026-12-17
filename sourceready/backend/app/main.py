@@ -67,7 +67,7 @@ MOCK_DIR = Path(__file__).parent / "mock_data"
 SAMPLE_DIR = Path(__file__).parent / "samples"
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
-app = FastAPI(title="SourceReady API")
+app = FastAPI(title="Gapzilla API")
 # Lets a page running on any local port call the API directly.
 app.add_middleware(
     CORSMiddleware,
@@ -216,7 +216,8 @@ def check_harvestability(body: HarvestRequest) -> HarvestResult:
         CHECKED[url] = (time.time(), result)
         data = result.model_dump(mode="json")
         # Full on this machine; in git without the example people the page showed.
-        page_cache.put("harvest", k, data, shared=data | {"people": []}, about=url)
+        if result.result != "unknown":  # a site that didn't answer may answer next time
+            page_cache.put("harvest", k, data, shared=data | {"people": []}, about=url)
         return result
     except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc

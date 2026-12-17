@@ -189,6 +189,8 @@ export interface CatalogueSource {
   tone: 'green' | 'amber' | 'red' | 'untested'
   note: string
   priority: string
+  /** 1 is shown first in its group. */
+  top: number | null
 }
 
 export interface Recommendation {

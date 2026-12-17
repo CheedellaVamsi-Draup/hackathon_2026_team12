@@ -1,0 +1,54 @@
+{
+ "about": "https://Queensland engineers",
+ "saved_at": "2026-12-17 22:02",
+ "value": {
+  "url": "https://Queensland engineers",
+  "kind": "page",
+  "result": "unknown",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "queensland engineers could not be found. This may be our network, so try again before deciding.",
+  "who": null,
+  "people": [],
+  "fields": [],
+  "route": null,
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "rules",
+  "facts": [],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Opens without login",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Needs a browser",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Our key fields",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Not checked"
+   }
+  ],
+  "checked_at": "2026-12-17T16:32:34.761755Z",
+  "saved_at": null
+ }
+}

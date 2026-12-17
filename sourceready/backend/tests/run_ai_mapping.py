@@ -119,3 +119,36 @@ fallback = map_with_ai_or_rules(table, "Texas", llm=broken, use_jev=False)
 assert fallback["method"] == "rules" and "secret" not in fallback["method_note"]
 print(fallback["method_note"])
 print("AI path: all right")
+
+# First and last name travel together, even when only one was picked. A full name column makes the parts spare.
+from app.ai_mapping.adapter import keep_names_whole  # noqa: E402
+
+
+def _named(header: str, picked: dict) -> dict:
+    t = read_table(header + "\n" + "\n".join(",".join(f"Ana{i}" for _ in header.split(",")) for i in range(5)))
+    r = {"columns": [{"source_column": c.name, "fill_pct": 100, "targets": picked.get(c.name, []), "new_column": None, "decision": "left_to_decide"} for c in t.columns]}
+    keep_names_whole(t, r)
+    return {c["source_column"]: c["targets"] for c in r["columns"]}
+
+
+assert _named("first_name,last_name,agency_name", {"last_name": ["fullName"]}) == {"first_name": ["fullName"], "last_name": ["fullName"], "agency_name": []}
+assert _named("full_name,first_name,last_name", {"full_name": ["fullName"]}) == {"full_name": ["fullName"], "first_name": [], "last_name": []}
+print("name parts: all right")
+
+from app.mapping.engine import filled  # noqa: E402
+
+assert filled(["currentPositions.title", "currentPositions.location"]) >= {"title", "location"} and "title" not in filled(["summary"])
+
+from app.ai_mapping.adapter import keep_the_job  # noqa: E402
+
+
+def _job(header: str, picked: dict, value: str = "6 - STAFF NURSE") -> dict:
+    t = read_table(header + "\n" + "\n".join(",".join(value for _ in header.split(",")) for _ in range(3)))
+    r = {"columns": [{"source_column": c.name, "targets": picked.get(c.name, []), "new_column": None} for c in t.columns]}
+    keep_the_job(t, r)
+    return {c["source_column"]: c["targets"] for c in r["columns"]}
+
+
+assert _job("practice_position_type,setting", {}) == {"practice_position_type": ["currentPositions.title"], "setting": []}
+assert _job("position_type,job", {"job": ["title"]})["position_type"] == [] and _job("position_code", {})["position_code"] == []
+print("job title: all right")

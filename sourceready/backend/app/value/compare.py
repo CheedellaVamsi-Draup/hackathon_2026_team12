@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from functools import lru_cache
 
-from ..mapping.engine import load_targets, map_table
+from ..mapping.engine import SAME, load_targets, map_table
 from ..mapping.profiler import ORG_WORDS, Table
 from . import draup
 
@@ -111,6 +111,9 @@ def _columns(table: Table, chosen: dict[str, list[str]]) -> dict[str, list]:
         for target in dict.fromkeys("education.university" if t == "education" else t for t in targets):
             if source in by_name:
                 out.setdefault(target, []).append(by_name[source])
+    for target, same in SAME.items():
+        if target in out and same not in out:
+            out[same] = out[target]
     return out
 
 

@@ -28,7 +28,7 @@ function showResult(r) {
   const verdict = r.already_collected ? ['Draup already collects this', 'good'] : r.result === 'easy' && r.needs_approval ? ['Yes, once someone approves it', 'warn'] : [label, tone]
   const facts = r.facts.filter((f) => f.label !== 'List found at')
   const open = el('a', { cls: 'button primary', text: 'See the full check', href: `${APP}/harvest?${new URLSearchParams({ url: r.url, from: 'extension' })}`, target: '_blank', rel: 'noreferrer' })
-  const again = el('button', { cls: 'secondary', type: 'button', text: 'Check again', onclick: () => check(r.url) })
+  const again = el('button', { cls: 'secondary', type: 'button', text: 'Check again', onclick: () => check(r.url, true) })
   return [
     card(null, el('span', { cls: `verdict ${verdict[1]}`, text: verdict[0] }), r.who && el('p', { cls: 'strong', text: r.who }), el('p', { text: r.reason }),
       r.similar_to && el('p', { cls: 'muted', text: `Similar to ${r.similar_to}, which Draup already collects.` })),
@@ -64,19 +64,20 @@ function show() {
   $('answer').replaceChildren(...(found?.started ? showWaiting(found.started) : found?.error ? [card(null, el('p', { text: found.error }))] : found?.result ? showResult(found.result) : []))
 }
 
-async function check(url) {
+/** The backend gives its kept answer for a link it knows. fresh opens the site again. */
+async function check(url, fresh = false) {
   answers.set(url, { started: Date.now() })
   show()
   const clock = setInterval(() => link === url && show(), 1000)
   try {
-    const res = await fetch(`${API}/api/harvestability`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
+    const res = await fetch(`${API}/api/harvestability`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, fresh }) })
     const body = await res.json().catch(() => null)
     if (!res.ok) throw new Error(typeof body?.detail === 'string' ? body.detail : 'The check did not work. Try again.')
     answers.set(url, { result: body })
     // Kept until Chrome closes, so closing the panel doesn't lose it.
     chrome.storage.session.set({ [url]: body }).catch(() => {})
   } catch (e) {
-    answers.set(url, { error: e instanceof TypeError ? 'SourceReady is not running. Start it with "make backend", then try again.' : e.message })
+    answers.set(url, { error: e instanceof TypeError ? 'Gapzilla is not running. Start it with "make backend", then try again.' : e.message })
   } finally {
     clearInterval(clock)
   }

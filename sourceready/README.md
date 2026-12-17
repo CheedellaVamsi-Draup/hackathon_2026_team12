@@ -1,6 +1,6 @@
-# SourceReady (Team 12)
+# Gapzilla (Team 12)
 
-SourceReady helps product managers decide whether a new profile source is worth adding, before anyone
+Gapzilla helps product managers decide whether a new profile source is worth adding, before anyone
 builds it. One source goes through four steps, and nobody uploads the same data twice:
 
 1. **Find a source**: say which people you need and where, and get sources to check.
@@ -65,7 +65,7 @@ The `extension/` folder is a Chrome extension. On any website, click its icon an
 1. Keep `make backend` and `make frontend` running.
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
 3. Press **Load unpacked** and choose the `extension` folder.
-4. Pin SourceReady from the puzzle icon, so it is always one click away.
+4. Pin Gapzilla from the puzzle icon, so it is always one click away.
 
 It sends only the link of the page, and only when you press the button. It sees what our harvester would see, not what you see when signed in.
 

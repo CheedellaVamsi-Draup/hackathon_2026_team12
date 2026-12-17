@@ -50,7 +50,7 @@ export default function SourceCatalogue({ picked, onPick }: { picked: string; on
         const text = `${s.id} ${s.name} ${s.where} ${s.gives} ${s.why_add_it} ${s.platform_benefit}`.toLowerCase()
         return words.every((w) => text.includes(w))
       })
-      .sort((a, b) => rank(PRIORITY_ORDER, a.priority) - rank(PRIORITY_ORDER, b.priority) || TONE_ORDER.indexOf(a.tone) - TONE_ORDER.indexOf(b.tone))
+      .sort((a, b) => (a.top ?? 99) - (b.top ?? 99) || rank(PRIORITY_ORDER, a.priority) - rank(PRIORITY_ORDER, b.priority) || TONE_ORDER.indexOf(a.tone) - TONE_ORDER.indexOf(b.tone))
   }, [all, query, priority])
   const shown = section ? matching.filter((s) => s.section === section) : matching
   const chosen = all.find((s) => s.id === picked)

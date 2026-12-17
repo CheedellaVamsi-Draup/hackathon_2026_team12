@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ..schemas import Approval
 from ..ai_mapping.adapter import all_targets
+from .engine import filled
 
 APPROVED_DIR = Path(__file__).parents[2] / "data" / "approved"
 
@@ -37,7 +38,7 @@ def ticket_text(approval: Approval, about: list[str] = ()) -> str:
             full = f"{n.parent}.{n.name}" if n.parent else n.name
             lines.append(f"- {full} ({n.type}) <- {c.source_column}" + (f". {n.description}" if n.description else ""))
     missing = [t["label"] for t in all_targets()
-               if t["core"] and not any(t["id"] in c.targets for c in mapped)]
+               if t["core"] and not any(t["id"] in filled(c.targets) for c in mapped)]
     if missing:
         lines += ["", f"Missing from this source: {', '.join(missing)}"]
     if approval.warnings:
