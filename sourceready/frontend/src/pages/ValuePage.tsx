@@ -3,6 +3,7 @@ import { CircleHelp, UserCheck, UserPlus, Users } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PRIMARY } from '../components/buttons'
+import ProfileCard from '../components/ProfileCard'
 import Steps from '../components/Steps'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
 import { api } from '../lib/api'
@@ -90,7 +91,8 @@ export default function ValuePage() {
 
 function Result({ value, saved }: { value: ValueResult; saved: boolean }) {
   const verdict = VALUES[value.value]
-  const biggest = Math.max(...value.groups.flatMap((g) => [g.in_source, g.in_draup ?? 0]), 1)
+  // A sample's counts can't share a scale with all of Draup's.
+  const biggest = Math.max(...value.groups.flatMap((g) => [g.in_source, saved ? (g.in_draup ?? 0) : 0]), 1)
   const of = (x: number) => `${Math.round((100 * x) / value.compared)}%`
   return (
     <>
@@ -120,29 +122,60 @@ function Result({ value, saved }: { value: ValueResult; saved: boolean }) {
       />
 
       <section>
-        <SectionTitle>{value.counts_hidden ? 'Who is in this source' : 'This source next to Draup today'}</SectionTitle>
+        <SectionTitle>By job family</SectionTitle>
         <Panel className="space-y-4 px-4 py-4">
           <div className="flex gap-4 text-small text-body">
             <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-action" /> {saved ? 'In this source' : 'In this sample'}</span>
             {saved && !value.counts_hidden && <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-neutral-300" /> In Draup, {value.place}</span>}
           </div>
           {value.groups.map((g) => (
-            <div key={g.label} className="grid gap-x-4 gap-y-1 sm:grid-cols-[180px_minmax(0,1fr)]">
-              <span className="font-medium text-ink">{g.label}</span>
+            <div key={g.label} className="grid gap-x-4 gap-y-1 sm:grid-cols-[260px_minmax(0,1fr)]">
+              <div>
+                <div className="font-medium text-ink">{g.job_family ?? g.label}</div>
+                {g.job_family && <div className="text-small text-muted">{g.label}</div>}
+              </div>
               <div className="space-y-1">
-                {saved ? (
-                  <>
-                    <Bar width={g.in_source / biggest} className="bg-action" text={n(g.in_source)} />
-                    {g.in_draup !== null && <Bar width={g.in_draup / biggest} className="bg-neutral-300" text={n(g.in_draup)} />}
-                  </>
-                ) : (
-                  <p className="text-body">{n(g.in_source)} people, {n(g.new)} clearly new.{g.in_draup !== null && ` Draup has ${n(g.in_draup)} in ${value.place} today.`}</p>
-                )}
+                <Bar width={g.in_source / biggest} className="bg-action" text={`${n(g.in_source)} · ${g.new_pct}% new`} />
+                {g.in_draup !== null && (saved
+                  ? <Bar width={g.in_draup / biggest} className="bg-neutral-300" text={n(g.in_draup)} />
+                  : <p className="text-small text-muted">Draup has {n(g.in_draup)} in {value.place} today.</p>)}
               </div>
             </div>
           ))}
+          <p className="text-small text-muted">Job families are Draup's own names, taken from the profiles it already has for the same work.</p>
         </Panel>
       </section>
+
+      {value.breakdowns.length > 0 && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {value.breakdowns.map((b) => (
+            <section key={b.title}>
+              <SectionTitle>By {b.title.toLowerCase()}</SectionTitle>
+              <Panel className="space-y-3 px-4 py-4">
+                {b.items.map((item) => (
+                  <div key={item.label}>
+                    <div className="flex justify-between gap-4 text-body">
+                      <span className="text-ink">{item.label}</span>
+                      <span className="shrink-0">{n(item.in_source)} · {item.new_pct}% new</span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-sm bg-neutral-100">
+                      <div className="h-full rounded-sm bg-action" style={{ width: `${(100 * item.in_source) / b.items[0].in_source}%` }} />
+                    </div>
+                  </div>
+                ))}
+                {b.others > 0 && <p className="text-small text-muted">And {n(b.others)} more.</p>}
+              </Panel>
+            </section>
+          ))}
+        </div>
+      )}
+
+      {value.card && (
+        <section>
+          <SectionTitle>How a person would look on Draup</SectionTitle>
+          <ProfileCard card={value.card} invented={saved} />
+        </section>
+      )}
 
       <section>
         <SectionTitle>Which details it adds</SectionTitle>

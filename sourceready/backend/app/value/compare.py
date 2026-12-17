@@ -6,6 +6,7 @@ A name alone doesn't prove it is the same person, so every answer is a range, no
 
 import random
 import re
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -82,6 +83,58 @@ def _columns(table: Table, chosen: dict[str, list[str]]) -> dict[str, list]:
     return out
 
 
+def _where_column(columns: list):
+    """The column to group places by: a county, city or state rather than a street address."""
+    ranked = [c for word in ("county", "city", "metro", "state", "location", "region", "country") for c in columns if word in c.key and "code" not in c.key]
+    return next((c for c in ranked if c.distinct > 1), None)
+
+
+def _tidy_place(value: str, column) -> str:
+    """"HOUSTON TX 77002" becomes "Houston, TX", and "FORT BEND" in a county column "Fort Bend County"."""
+    place = re.sub(r"[\s,]*\b\d{5}(-\d{4})?$", "", value).strip()
+    state = re.fullmatch(r"(.*?)[ ,]+([A-Z]{2})", place)
+    if state:
+        place = f"{state[1].title() if state[1].isupper() else state[1]}, {state[2]}"
+    elif place.isupper() and len(place) > 3:
+        place = place.title()
+    return f"{place} County" if place and "county" in column.key and "county" not in place.lower() else place
+
+
+def make_card(table: Table, columns: dict[str, list]) -> dict:
+    """The fullest person, as a profile. Contact details are never shown."""
+    def get(i, *targets):
+        for target in targets:
+            found = [c.values[i] for c in columns.get(target, []) if c.values[i]]
+            if found:
+                return found
+        return []
+
+    def build(i):
+        names = sorted(columns["fullName"], key=lambda c: 2 if re.search("last|surname|family", c.key) else 1 if "middle" in c.key else 0)
+        full = " ".join(c.values[i] for c in names if c.values[i])
+        last, comma, first = full.partition(",")
+        full = f"{first.strip()} {last.strip()}" if comma and set(re.findall(r"[a-z]+", first.lower())) - SUFFIX else full
+        where = _where_column(columns.get("location", []))
+        skills = [s.strip() for v in get(i, "skills") for s in re.split(r"[;|,]", v) if s.strip()]
+        job = " ".join(get(i, "title", "certification.name", "specialty"))
+        return {"name": full.title() if full.isupper() else full, "title": job, "company": " ".join(get(i, "currentPositions.companyName")),
+                "location": _tidy_place(where.values[i], where) if where else ", ".join(get(i, "location"))[:80], "skills": skills[:8],
+                "education": " ".join(get(i, "education.university"))[:120],
+                "licence": " ".join(get(i, "certification.name"))[:120], "licence_number": " ".join(get(i, "certification.licenseNumber")),
+                "licence_expires": " ".join(get(i, "certification.endDate")), "job_family": None, "job_role": None, "group": line_of_work(job)[0]}
+
+    best = None
+    for i in range(min(table.rows, 300)):
+        full = " ".join(c.values[i] for c in columns["fullName"])
+        if ORG_WORDS.search(full) or not split_name(full):
+            continue
+        card = build(i)
+        score = sum(bool(v) for v in card.values()) + (card["group"] != "Other")
+        if best is None or score > best[0]:
+            best = (score, card)
+    return best[1] if best else {}
+
+
 def read_people(table: Table, columns: dict[str, list]) -> tuple[list[dict], dict[str, int]]:
     names = columns.get("fullName")
     if not names:
@@ -91,6 +144,7 @@ def read_people(table: Table, columns: dict[str, list]) -> tuple[list[dict], dic
     jobs = next((columns[t] for t in ("title", "certification.name", "specialty") if t in columns), [])
     people, left_out, seen = [], {"Businesses, not people": 0, "No full name": 0, "Outside the place": 0, "Repeated rows": 0}, set()
     places = columns.get("location", [])
+    where = _where_column(places)
     for i in range(table.rows):
         full = " ".join(c.values[i] for c in names if c.values[i])
         job = " ".join(c.values[i] for c in jobs if c.values[i])
@@ -107,7 +161,7 @@ def read_people(table: Table, columns: dict[str, list]) -> tuple[list[dict], dic
         else:
             seen.add(key)
             group, words = line_of_work(job)
-            people.append({"first": name[0], "last": name[1], "group": group, "words": words})
+            people.append({"first": name[0], "last": name[1], "group": group, "words": words, "job": job[:80].strip(), "place": _tidy_place(where.values[i], where) if where else ""})
     return people, {k: n for k, n in left_out.items() if n}
 
 
@@ -124,8 +178,31 @@ FROM s JOIN d ON s.f = d.f AND s.l = d.l GROUP BY 1"""
 
 
 def _size_sql(groups: list[tuple[str, str]], place: str) -> str:
-    counts = ", ".join(f"count_if(regexp_like(job, '{words}'))" for _, words in groups)
-    return f"SELECT {counts} FROM (SELECT {JOB_SQL} job FROM {draup.table()} WHERE {_place_sql(place)})"
+    """Per line of work: how many people Draup has, and the job families and roles it gives them."""
+    labels = ", ".join(f"IF(regexp_like(job, '{words}'), '{label}')" for label, words in groups)
+    return f"""SELECT g, count(*), histogram(coalesce(job_family, '')), histogram(coalesce(role, ''))
+FROM (SELECT {JOB_SQL} job, job_family, element_at(job_role, 1) role FROM {draup.table()} WHERE {_place_sql(place)})
+CROSS JOIN UNNEST(filter(ARRAY[{labels}], x -> x IS NOT NULL)) t(g) GROUP BY 1"""
+
+
+def most_common(counts: dict[str, int], share: float) -> str | None:
+    """The most common name, if at least this share of people have it."""
+    named = {k: n for k, n in counts.items() if k}
+    top = max(named, key=named.get, default=None)
+    return top if top and named[top] >= share * sum(counts.values()) else None
+
+
+def breakdown(title: str, rows: list[tuple[str, str]]) -> dict | None:
+    """rows: (value, "new" | "already" | "unsure") for every person. The biggest values first."""
+    tally: dict[str, Counter] = {}
+    for value, kind in rows:
+        if value:
+            tally.setdefault(value, Counter())[kind] += 1
+    top = sorted(tally.items(), key=lambda x: -sum(x[1].values()))[:MAX_GROUPS]
+    if len(tally) < 2:
+        return None
+    return {"title": title, "others": len(tally) - len(top),
+            "items": [{"label": v, "in_source": sum(c.values()), "new_pct": round(100 * c["new"] / sum(c.values()))} for v, c in top]}
 
 
 def compare(table: Table, place: str, source_name: str, chosen: dict[str, list[str]] | None = None, query=draup.query) -> dict:
@@ -145,25 +222,37 @@ def compare(table: Table, place: str, source_name: str, chosen: dict[str, list[s
     with ThreadPoolExecutor(2) as pool:
         match = pool.submit(query, _match_sql(people, place))
         size = pool.submit(query, _size_sql(groups, place)) if groups else None
-        found, sizes = {r[0]: r[1:] for r in match.result()}, dict(zip(words, size.result()[0])) if size else {}
+        found, sizes = {r[0]: r[1:] for r in match.result()}, {r[0]: r[1:] for r in size.result()} if size else {}
 
     tally: dict[str, dict] = {}
     have = {"Job title": 0, "Company": 0, "Skills": 0, "Licence number": 0}
+    kinds = []
     for i, p in enumerate(people):
-        row = tally.setdefault(p["group"], {"label": p["group"], "in_source": 0, "in_draup": sizes.get(p["group"]), "new": 0, "already": 0, "unsure": 0})
+        row = tally.setdefault(p["group"], {"label": p["group"], "in_source": 0, "in_draup": sizes[p["group"]][0] if p["group"] in sizes else 0 if p["group"] in dict(groups) else None, "new": 0, "already": 0, "unsure": 0})
         row["in_source"] += 1
         same_name, same_job, *flags = found.get(i, (0, 0, False, False, False, False))
-        row["new" if not same_name else "already" if same_job else "unsure"] += 1
+        kinds.append("new" if not same_name else "already" if same_job else "unsure")
+        row[kinds[-1]] += 1
         if same_job:
             for label, yes in zip(have, flags):
                 have[label] += bool(yes)
     rows = sorted(tally.values(), key=lambda g: (g["label"] == "Other", -g["in_source"]))
+    for g in rows:
+        _, families, roles = sizes.get(g["label"], (0, {}, {}))
+        g["job_family"], g["job_role"] = most_common(families, 0.2), most_common(roles, 0.4)
+    card = make_card(table, columns)
+    tagged = next((g for g in rows if g["label"] == card.get("group")), {})
+    card = card | {"job_family": tagged.get("job_family"), "job_role": tagged.get("job_role")} if card else None
+    breakdowns = [b for b in (breakdown("Location", [(p["place"], k) for p, k in zip(people, kinds)]),
+                              breakdown("Job title", [(p["job"], k) for p, k in zip(people, kinds)])) if b]
     already = sum(g["already"] for g in rows)
     return finish(source_name, place, rows, [{"label": k, "have": n, "of": already} for k, n in have.items()], left_out,
-                  chosen_targets=set(columns), total=len(everyone), sampled=len(people) < len(everyone))
+                  chosen_targets=set(columns), total=len(everyone), sampled=len(people) < len(everyone), breakdowns=breakdowns, card=card)
 
 
-def finish(source_name: str, place: str, groups: list[dict], have: list[dict], left_out: dict, chosen_targets: set[str], total: int, sampled: bool) -> dict:
+def finish(source_name: str, place: str, groups: list[dict], have: list[dict], left_out: dict, chosen_targets: set[str], total: int, sampled: bool, breakdowns: list[dict] = (), card: dict | None = None) -> dict:
+    for g in groups:
+        g["new_pct"] = round(100 * g["new"] / g["in_source"])
     compared = sum(g["in_source"] for g in groups)
     new, already, unsure = (sum(g[k] for g in groups) for k in ("new", "already", "unsure"))
     labels = {t["id"]: t["label"] for t in load_targets("profile")["targets"]}
@@ -181,5 +270,5 @@ def finish(source_name: str, place: str, groups: list[dict], have: list[dict], l
         value, reason = "low", f"Only {low:.0%} of these people are clearly new to {where}, and it fills few gaps."
     return {"source_name": source_name, "place": place, "compared": compared, "total": total, "sampled": sampled,
             "new": new, "already": already, "unsure": unsure, "new_low_pct": round(100 * low), "new_high_pct": round(100 * high),
-            "value": value, "reason": reason, "groups": groups, "have": have, "fills": gaps, "brings": brings, "missing": missing,
+            "value": value, "reason": reason, "groups": groups, "breakdowns": list(breakdowns), "card": card, "have": have, "fills": gaps, "brings": brings, "missing": missing,
             "left_out": [{"label": k, "count": n} for k, n in left_out.items()], "checked_at": datetime.now(timezone.utc).isoformat()}

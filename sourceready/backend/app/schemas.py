@@ -193,6 +193,38 @@ class ValueGroup(BaseModel):
     new: int
     already: int
     unsure: int
+    new_pct: int
+    # What Draup calls this work, from the profiles it already has.
+    job_family: str | None = None
+    job_role: str | None = None
+
+
+class ValueItem(BaseModel):
+    label: str
+    in_source: int
+    new_pct: int
+
+
+class ValueBreakdown(BaseModel):
+    title: str
+    items: list[ValueItem]
+    others: int  # values that are not listed
+
+
+class ValueCard(BaseModel):
+    """One person from the sample, as a profile. Never holds contact details."""
+
+    name: str
+    title: str
+    company: str
+    location: str
+    skills: list[str]
+    education: str
+    licence: str
+    licence_number: str
+    licence_expires: str
+    job_family: str | None
+    job_role: str | None
 
 
 class ValueHave(BaseModel):
@@ -219,6 +251,8 @@ class ValueResult(BaseModel):
     value: Literal["high", "medium", "low"]
     reason: str
     groups: list[ValueGroup]
+    breakdowns: list[ValueBreakdown] = []
+    card: ValueCard | None = None
     have: list[ValueHave]
     fills: list[str]
     brings: list[str]

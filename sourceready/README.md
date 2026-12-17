@@ -6,7 +6,7 @@ builds it. One source goes through five steps, and nobody uploads the same data 
 1. **Find a source**: say which people you need and where, and get sources to check.
 2. **Harvestability**: can we collect it, and what is the best way?
 3. **Column mapping**: where does each column go?
-4. **Value addition**: how many people are new to Draup, and which details would it add?
+4. **Value addition**: how many people are new to Draup, by job family, location and job title, and how one would look as a profile?
 5. **Decision**: add it, maybe or skip it, with the reasons and next steps.
 
 ## What you need

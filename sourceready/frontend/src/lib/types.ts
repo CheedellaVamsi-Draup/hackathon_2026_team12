@@ -130,7 +130,19 @@ export interface ValueResult {
   new_high_pct: number
   value: 'high' | 'medium' | 'low'
   reason: string
-  groups: { label: string; in_source: number; in_draup: number | null; new: number; already: number; unsure: number }[]
+  groups: {
+    label: string
+    in_source: number
+    in_draup: number | null
+    new: number
+    already: number
+    unsure: number
+    new_pct: number
+    job_family: string | null
+    job_role: string | null
+  }[]
+  breakdowns: { title: string; items: { label: string; in_source: number; new_pct: number }[]; others: number }[]
+  card: ValueCard | null
   have: { label: string; have: number; of: number }[]
   fills: string[]
   brings: string[]
@@ -139,4 +151,19 @@ export interface ValueResult {
   /** Draup's own counts were taken out, so new, already and unsure are 0. */
   counts_hidden: boolean
   checked_at: string
+}
+
+/** One person from the sample, as a profile. */
+export interface ValueCard {
+  name: string
+  title: string
+  company: string
+  location: string
+  skills: string[]
+  education: string
+  licence: string
+  licence_number: string
+  licence_expires: string
+  job_family: string | null
+  job_role: string | null
 }

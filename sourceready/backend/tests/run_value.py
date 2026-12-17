@@ -25,12 +25,16 @@ asked = []
 def draup(sql):
     asked.append(sql)
     # Ann has nobody; Bob has one electrician without a licence number; Cat has only a namesake; Dan has nobody.
-    return [[1, 3, 1, True, True, False, False], [2, 5, 0, False, False, False, False]] if "VALUES" in sql else [[90, 80]]
+    return [[1, 3, 1, True, True, False, False], [2, 5, 0, False, False, False, False]] if "VALUES" in sql else [
+        ["Electricians", 90, {"": 50, "MEP": 40}, {"Electrical Technician": 90}], ["Beauty and barbering", 80, {"Grooming": 80}, {"": 80}]]
 
 r = compare(read_table(FILE), "Texas", "Invented", query=draup)
 assert (r["compared"], r["new"], r["already"], r["unsure"]) == (4, 2, 1, 1), r
 assert (r["new_low_pct"], r["new_high_pct"], r["value"]) == (50, 75, "high") and r["fills"] == ["Licence number"], r
 assert {g["label"]: g["in_draup"] for g in r["groups"]} == {"Electricians": 90, "Beauty and barbering": 80}, r["groups"]
+assert r["groups"][0]["job_family"] == "MEP" and r["groups"][0]["new_pct"] == 50, r["groups"]
+assert r["breakdowns"][0] == {"title": "Location", "others": 0, "items": [{"label": "Harris County", "in_source": 2, "new_pct": 50}, {"label": "Bexar County", "in_source": 2, "new_pct": 50}]}, r["breakdowns"]
+assert (r["card"]["name"], r["card"]["location"], r["card"]["job_family"]) == ("Ann Roe", "Harris County", "MEP"), r["card"]
 assert {x["label"] for x in r["left_out"]} == {"Businesses, not people", "Outside the place"}, r["left_out"]
 assert all("LICENSE" not in q and "--" not in q for q in asked)
 for place, text in (("Texas' OR 1=1", FILE), ("Texas", "colour,size\nred,1\nblue,2\n")):

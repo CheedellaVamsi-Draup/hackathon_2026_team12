@@ -1,8 +1,8 @@
 {
   "source_name": "Texas licences",
   "place": "Texas",
-  "compared": 625367,
   "total": 669293,
+  "compared": 625367,
   "sampled": false,
   "new": 0,
   "already": 0,
@@ -18,7 +18,10 @@
       "in_draup": null,
       "new": 0,
       "already": 0,
-      "unsure": 0
+      "unsure": 0,
+      "new_pct": 32,
+      "job_family": "Personal Grooming Services",
+      "job_role": null
     },
     {
       "label": "Electricians",
@@ -26,7 +29,10 @@
       "in_draup": null,
       "new": 0,
       "already": 0,
-      "unsure": 0
+      "unsure": 0,
+      "new_pct": 31,
+      "job_family": "Mechanical, Electrical & Plumbing (MEP)",
+      "job_role": "Electrical Technician"
     },
     {
       "label": "Heating and A/C",
@@ -34,7 +40,10 @@
       "in_draup": null,
       "new": 0,
       "already": 0,
-      "unsure": 0
+      "unsure": 0,
+      "new_pct": 26,
+      "job_family": "HVAC Service & Maintenance",
+      "job_role": null
     },
     {
       "label": "Towing",
@@ -42,7 +51,10 @@
       "in_draup": null,
       "new": 0,
       "already": 0,
-      "unsure": 0
+      "unsure": 0,
+      "new_pct": 32,
+      "job_family": "Transportation & Fleet Management",
+      "job_role": null
     },
     {
       "label": "Property tax",
@@ -50,7 +62,10 @@
       "in_draup": null,
       "new": 0,
       "already": 0,
-      "unsure": 0
+      "unsure": 0,
+      "new_pct": 26,
+      "job_family": "Appraisers & Assessors",
+      "job_role": null
     },
     {
       "label": "Other",
@@ -58,9 +73,99 @@
       "in_draup": null,
       "new": 0,
       "already": 0,
-      "unsure": 0
+      "unsure": 0,
+      "new_pct": 24,
+      "job_family": null,
+      "job_role": null
     }
   ],
+  "breakdowns": [
+    {
+      "title": "Location",
+      "items": [
+        {
+          "label": "Harris County",
+          "in_source": 111091,
+          "new_pct": 29
+        },
+        {
+          "label": "Dallas County",
+          "in_source": 66977,
+          "new_pct": 31
+        },
+        {
+          "label": "Tarrant County",
+          "in_source": 44918,
+          "new_pct": 30
+        },
+        {
+          "label": "Bexar County",
+          "in_source": 39451,
+          "new_pct": 27
+        },
+        {
+          "label": "Hidalgo County",
+          "in_source": 26872,
+          "new_pct": 20
+        },
+        {
+          "label": "Travis County",
+          "in_source": 25158,
+          "new_pct": 34
+        }
+      ],
+      "others": 248
+    },
+    {
+      "title": "Job title",
+      "items": [
+        {
+          "label": "Apprentice Electrician",
+          "in_source": 175490,
+          "new_pct": 33
+        },
+        {
+          "label": "Cosmetology Operator",
+          "in_source": 170380,
+          "new_pct": 36
+        },
+        {
+          "label": "Cosmetology Manicurist",
+          "in_source": 57167,
+          "new_pct": 20
+        },
+        {
+          "label": "Cosmetology Esthetician",
+          "in_source": 39978,
+          "new_pct": 35
+        },
+        {
+          "label": "A/C Technician",
+          "in_source": 39935,
+          "new_pct": 28
+        },
+        {
+          "label": "Journeyman Electrician",
+          "in_source": 38043,
+          "new_pct": 22
+        }
+      ],
+      "others": 26
+    }
+  ],
+  "card": {
+    "name": "Elena J Keating",
+    "title": "Journeyman Electrician",
+    "company": "",
+    "location": "Fort Bend County",
+    "skills": [],
+    "education": "",
+    "licence": "Journeyman Electrician",
+    "licence_number": "1001",
+    "licence_expires": "01/12/2027",
+    "job_family": "Mechanical, Electrical & Plumbing (MEP)",
+    "job_role": "Electrical Technician"
+  },
   "have": [],
   "fills": [
     "Licence number"
@@ -89,6 +194,6 @@
       "count": 2965
     }
   ],
-  "checked_at": "2026-12-17T07:55:34.691614+00:00",
+  "checked_at": "2026-12-17T08:28:13.231893Z",
   "counts_hidden": true
 }

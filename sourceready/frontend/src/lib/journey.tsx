@@ -27,7 +27,7 @@ type Store = {
   clear: () => void
 }
 
-const KEY = 'sourceready-journey'
+const KEY = 'sourceready-journey-2'
 const Context = createContext<Store | null>(null)
 
 function saved(): Journey | null {
