@@ -23,6 +23,7 @@ import httpx
 from ..mapping.engine import load_targets
 from . import known, reader, robots
 from .browser import Browser
+from .sample import keep
 
 USER_AGENT = "SourceReadyBot/0.1"
 TIMEOUT = 15
@@ -295,6 +296,7 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
     if head.status >= 400:
         return report.done("unknown", f"The file could not be opened (status {head.status}). Check the link.", kind="file")
     report.set("Opens without login", "pass", f"Yes, status {head.status}.")
+    keep(report.url, {"file": url})
     report.fact("Size", _size(size) if size else "Not given")
     report.fact("Effort", "One download")
     day = _updated(head.headers.get("last-modified"))
@@ -305,7 +307,7 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
     else:
         report.set("Kept up to date", "not_checked", "The site gives no date.")
     if rule:
-        report.set("Our key fields", "not_checked", "Not read, because bots may not fetch this file. Upload a sample in column mapping.")
+        report.set("Our key fields", "not_checked", "Not read, because bots may not fetch this file. Add it once in column mapping.")
         return report.done("easy", "One file holds the data, so no harvesting is needed. The site asks bots not to fetch it, "
                            "so a person must approve it first.", needs_approval=True, kind="file")
     if extension in ("csv", "tsv"):
@@ -314,13 +316,13 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
         found = _set_fields(report, [h.strip('" \r') for h in re.split(r'[,\t|;](?=(?:[^"]*"[^"]*")*[^"]*$)', header)])
         report.fields = [{"label": f, "example": None} for f in found]
     else:
-        report.set("Our key fields", "not_checked", "Upload a sample in column mapping to check.")
+        report.set("Our key fields", "not_checked", "Continue to column mapping to check.")
     return report.done("easy", "One file holds the data, so no harvesting is needed.", kind="file")
 
 
 FILE_ROUTE = {"title": "Download the file", "owner": "Big data team",
               "steps": ["Download the file on a schedule. No harvesting is needed.",
-                        "Upload a sample in column mapping to see where each column goes."]}
+                        "Continue to column mapping to see where each column goes."]}
 PERMISSION_ROUTE = {"title": "Don't harvest it. Use another way in.", "owner": "Product manager",
                     "steps": ["Look at the other ways to get this data below.",
                               "If none fits, ask the site for written permission or a data licence."]}
@@ -562,15 +564,30 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
                         "steps": ["Open the site and find the page that lists people.", "Check that link here."]}
         _check_alternatives(site, report)
         return report.done("wrong_page", "This page does not list people, so there is nothing to collect here.")
+    # Remember what was opened, so the next steps use the same data.
+    if ai.get("file_url") and FILE_LINK.search(file_url):
+        keep(report.url, {"file": file_url})
+    elif data:
+        keep(report.url, {"data": data["rows"]})
+    elif people or on_page:
+        keep(report.url, {"pages": [(p.url, p.text) for p in pages]})
     if file_url and ai.get("file_url"):
         report.facts = [{"label": "Effort", "value": "One download"}]
         report.route = FILE_ROUTE | {"link": file_url}
+        try:
+            rule = site.blocked_by(file_url)
+        except (Unreachable, ValueError):
+            rule = None
+        if rule:
+            report.set("Allowed by robots.txt", "warn", f'The page is open to bots, but the rule "Disallow: {rule}" covers its file.')
+            return report.done("easy", "The site offers the people as a file. It asks bots not to fetch that file, so a person must approve it first.",
+                               needs_approval=True)
         return report.done("easy", "The site offers the people as a file, so no harvesting is needed.")
     if data:
         report.route = {"title": "Read the data behind the page", "owner": "Harvester team", "link": data["url"],
                         "steps": ["Ask the site, or read its terms, to confirm we may use this data address.",
                                   f"Call it page by page. Each call gives {per_call} people or more.",
-                                  "Upload a sample in column mapping to see where each field goes."]}
+                                  "Continue to column mapping to see where each column goes."]}
         return report.done("easy", "The page loads its people from a data address. We can read that directly, which is faster and steadier than harvesting pages.")
     pages_route = {"title": "Harvest the pages with a browser" if scripted else "Harvest the pages", "owner": "Harvester team",
                    "steps": [f"Start from {page.url}", "Open each person's page." if people else "Read the people from the list itself.",

@@ -150,3 +150,91 @@ class HarvestExample(BaseModel):
     name: str
     invented: bool
     result: HarvestResult
+
+
+class RecommendRequest(BaseModel):
+    need: str = Field(min_length=2, max_length=200, examples=["Licensed electricians"])
+    place: str = Field(default="", max_length=80, examples=["Texas"])
+
+
+class RecommendedSource(BaseModel):
+    """Found by the AI on the web. `access` is what happened when we opened the link."""
+
+    name: str
+    url: str
+    kind: Literal["official_file", "official_api", "public_directory", "association", "data_vendor"]
+    covers: str
+    size: str
+    fields: list[str]
+    why: str
+    watch_out: str
+    access: Literal["opens", "needs_permission", "not_confirmed"]
+    already_collected: bool
+
+
+class Recommendation(BaseModel):
+    need: str
+    place: str
+    understood: str
+    sources: list[RecommendedSource]
+
+
+class ValueRequest(BaseModel):
+    csv: str = Field(min_length=1, max_length=50_000_000)
+    place: str
+    source_name: str = Field(default="New source", max_length=120)
+    columns: dict[str, list[str]] | None = None  # source column -> our columns. Our rules decide when it is left out
+
+
+class ValueGroup(BaseModel):
+    label: str
+    in_source: int
+    in_draup: int | None
+    new: int
+    already: int
+    unsure: int
+
+
+class ValueHave(BaseModel):
+    """Of the people we likely have, how many already have this field."""
+
+    label: str
+    have: int
+    of: int
+
+
+class ValueResult(BaseModel):
+    """new + already + unsure = compared. The true share of new people is between the two percentages."""
+
+    source_name: str
+    place: str
+    total: int
+    compared: int
+    sampled: bool
+    new: int
+    already: int
+    unsure: int
+    new_low_pct: int
+    new_high_pct: int
+    value: Literal["high", "medium", "low"]
+    reason: str
+    groups: list[ValueGroup]
+    have: list[ValueHave]
+    fills: list[str]
+    brings: list[str]
+    missing: list[str]
+    left_out: list[dict[str, str | int]]
+    checked_at: datetime
+    counts_hidden: bool = False  # Draup's own counts were taken out, so new, already and unsure are 0
+
+
+class SampleRequest(BaseModel):
+    url: str = Field(default="", max_length=2000)  # an address that was just checked
+    example: str | None = None  # or the name of a saved example
+
+
+class Sample(BaseModel):
+    csv: str
+    rows: int
+    note: str
+    invented: bool

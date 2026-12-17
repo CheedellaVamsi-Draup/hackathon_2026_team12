@@ -5,7 +5,7 @@ import Logo from './Logo'
 
 // The top navigation of the Draup platform (ADS Navbar): logo, tabs, search, AI, help, avatar.
 const NAV_TABS: { to: string; label: string; end?: boolean; beta?: boolean; also?: string[] }[] = [
-  { to: '/', label: 'SourceReady', end: true, also: ['/mapping'] },
+  { to: '/', label: 'SourceReady', end: true, also: ['/harvest', '/mapping', '/value', '/decision'] },
 ]
 
 const USER_INITIALS = 'HT'

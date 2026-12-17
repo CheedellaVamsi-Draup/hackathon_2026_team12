@@ -16,7 +16,7 @@
         "owner": "Big data team",
         "steps": [
           "Download the file on a schedule. No harvesting is needed.",
-          "Upload a sample in column mapping to see where each column goes."
+          "Continue to column mapping to see where each column goes."
         ]
       },
       "alternatives": [],
@@ -60,7 +60,7 @@
         {
           "name": "Our key fields",
           "status": "not_checked",
-          "detail": "Not read, because bots may not fetch this file. Upload a sample in column mapping."
+          "detail": "Not read, because bots may not fetch this file. Add it once in column mapping."
         },
         {
           "name": "Kept up to date",

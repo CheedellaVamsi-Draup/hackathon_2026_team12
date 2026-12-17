@@ -13,9 +13,13 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from .ai_mapping.adapter import all_targets, map_with_ai_or_rules
+from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
+from .harvest.sample import NoSample, take
 from .mapping import approval
 from .mapping.profiler import read_table
+from .value.compare import PLACES, compare
+from .value.draup import NotConnected
 from .schemas import (
     Approval,
     ApprovalResult,
@@ -25,7 +29,13 @@ from .schemas import (
     HarvestRequest,
     HarvestResult,
     MappingResult,
+    Recommendation,
+    RecommendRequest,
+    Sample,
+    SampleRequest,
     Target,
+    ValueRequest,
+    ValueResult,
 )
 
 MOCK_DIR = Path(__file__).parent / "mock_data"
@@ -118,7 +128,70 @@ def check_harvestability(body: HarvestRequest) -> HarvestResult:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+SAMPLES = {"Texas licences": "tdlr_sample.csv", "Public directory": "public_directory_sample.csv"}
+
+
+@app.post("/api/harvestability/sample", response_model=Sample)
+def harvestability_sample(body: SampleRequest) -> Sample:
+    """Rows from a source that was just checked, so the next steps use the same data."""
+    if body.example:
+        # Saved examples use invented people in the source's own layout.
+        if body.example not in SAMPLES:
+            raise HTTPException(status_code=422, detail="This saved example has no sample.")
+        text = (SAMPLE_DIR / SAMPLES[body.example]).read_text()
+        return Sample(csv=text, rows=len(text.splitlines()) - 1, note="Invented people in the source's own layout.", invented=True)
+    try:
+        return Sample(**take(body.url), invented=False)
+    except NoSample as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
 @app.get("/api/harvestability/examples", response_model=list[HarvestExample])
 def harvestability_examples() -> list[HarvestExample]:
     """Saved results that need no internet."""
     return [HarvestExample(**e) for e in _mock("harvestability")]
+
+
+@app.post("/api/recommend", response_model=Recommendation)
+def recommend_sources(body: RecommendRequest) -> Recommendation:
+    """Which sources could give us these people? Searches the web, so it takes about half a minute."""
+    try:
+        return Recommendation(**recommend(body.need.strip(), body.place.strip()))
+    except NoAI as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/recommend/examples", response_model=list[Recommendation])
+def recommend_examples() -> list[Recommendation]:
+    """Saved answers that need no internet."""
+    return [Recommendation(**e) for e in _mock("recommendations")]
+
+
+@app.get("/api/value/places")
+def value_places() -> list[str]:
+    return PLACES
+
+
+@app.post("/api/value", response_model=ValueResult)
+def value_addition(body: ValueRequest) -> ValueResult:
+    """What would this file add to Draup? Compares up to 2,000 people live, which takes 1 to 3 minutes."""
+    try:
+        return ValueResult(**compare(read_table(body.csv), body.place, body.source_name, body.columns))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except NotConnected as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail="Draup's data did not answer. Try again in a minute.") from exc
+
+
+@app.get("/api/value/example", response_model=ValueResult)
+def value_example() -> ValueResult:
+    """The full Texas licence file, compared once. Needs no connection.
+
+    The repo's copy has no Draup counts. The full one is shared inside Draup as backend/data/value_texas.json.
+    """
+    full = Path(__file__).parents[1] / "data" / "value_texas.json"
+    if full.exists():
+        return ValueResult.model_validate_json(full.read_text())
+    return ValueResult(**_mock("value_texas"))

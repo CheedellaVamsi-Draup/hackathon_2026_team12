@@ -1,7 +1,7 @@
 # Python 3.12 because the newest Pythons may not have wheels for every package yet.
 PYTHON ?= python3.12
 
-.PHONY: setup backend frontend check test-ai aws-keys
+.PHONY: setup backend frontend check test-ai aws-keys trino
 
 setup:
 	$(PYTHON) -m venv backend/.venv
@@ -21,6 +21,7 @@ check:
 	cd backend && .venv/bin/python -m tests.run_tdlr
 	cd backend && .venv/bin/python -m tests.run_harvest
 	cd backend && .venv/bin/python -m tests.run_ai_mapping
+	cd backend && .venv/bin/python -m tests.run_value
 
 # One real AI call on invented data; says what is missing first
 test-ai:
@@ -29,3 +30,7 @@ test-ai:
 # Copy the Jenkins email, or save its attachment to Downloads, first. Saves the AWS keys in backend/.env (macOS)
 aws-keys:
 	@pbpaste | $(PYTHON) backend/tools/save_aws_keys.py
+
+# Opens the connection to Draup's data, for a live value addition check. Keep it running
+trino:
+	@$(PYTHON) backend/tools/trino_tunnel.py

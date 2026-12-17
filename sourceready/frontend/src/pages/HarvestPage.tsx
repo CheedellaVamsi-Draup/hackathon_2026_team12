@@ -1,14 +1,14 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { Bot, CalendarDays, CircleCheck, CircleX, Clock, HardDrive, Hash, Minus, Timer, TriangleAlert, Users } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { PRIMARY, SECONDARY } from '../components/buttons'
 import Steps from '../components/Steps'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
 import { api } from '../lib/api'
+import { useJourney } from '../lib/journey'
 import type { HarvestResult } from '../lib/types'
 
-const PRIMARY = 'rounded-sm bg-action px-4 py-2 text-general font-medium text-surface hover:bg-action-hover disabled:bg-surface-disabled disabled:text-disabled'
-const SECONDARY = 'rounded-sm border border-line bg-surface px-4 py-2 text-general font-medium text-body hover:bg-surface-hover disabled:text-disabled'
 
 const RESULTS = {
   easy: { label: 'Can harvest', className: 'bg-success-50' },
@@ -104,6 +104,7 @@ export default function HarvestPage() {
             invented={!url && !!example?.invented}
             onRecheck={() => check(shown.url)}
             onCheck={check}
+            example={url ? undefined : exampleName}
           />
         ) : (
           <StateMessage>Paste a link above, or open a saved example.</StateMessage>
@@ -146,13 +147,36 @@ function LinkForm({ initial, busy, onCheck }: { initial: string; busy: boolean; 
   )
 }
 
-function Result({ result, saved, invented, onRecheck, onCheck }: {
+function Result({ result, saved, invented, onRecheck, onCheck, example }: {
   result: HarvestResult
   saved: boolean
   invented: boolean
   onRecheck: () => void
   onCheck: (link: string) => void
+  example?: string
 }) {
+  const { journey, start } = useJourney()
+  const navigate = useNavigate()
+  // The same source goes on to the next step: we take the sample, nobody has to add a file.
+  const next = useMutation({
+    mutationFn: () => api.sample(example ? { example } : { url: result.url }).then((sample) => ({ sample }), (e: Error) => ({ sampleProblem: e.message })),
+    onSuccess: (taken) => {
+      const same = !!journey && !example && journey.url === result.url
+      // Coming back to a source that was already sampled keeps its mapping and comparison.
+      if (same && journey.sample && 'sampleProblem' in taken) start({ ...journey, harvest: result })
+      else
+        start({
+          name: example ?? (same ? journey.name : new URL(result.url).hostname.replace(/^www\./, '')),
+          url: result.url,
+          example,
+          need: same ? journey.need : undefined,
+          place: same ? journey.place : undefined,
+          harvest: result,
+          ...taken,
+        })
+      navigate('/mapping')
+    },
+  })
   const [approved, setApproved] = useState(false)
   const verdict = RESULTS[result.result]
   const date = new Date(result.checked_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
@@ -282,7 +306,7 @@ function Result({ result, saved, invented, onRecheck, onCheck }: {
             {result.already_collected
               ? 'Draup already has this source. Continue only if you want to check its columns.'
               : canContinue
-              ? 'Next, upload a sample to see where each column goes.'
+              ? 'Next, we take a sample from this source and see where each column goes.'
               : result.result === 'blocked'
                 ? 'Try one of the other ways above, or ask the site for written permission.'
                 : result.result === 'wrong_page'
@@ -299,7 +323,9 @@ function Result({ result, saved, invented, onRecheck, onCheck }: {
           (result.needs_approval && !approved ? (
             <button type="button" className={PRIMARY} disabled>Continue to column mapping</button>
           ) : (
-            <Link to="/mapping" className={PRIMARY}>Continue to column mapping</Link>
+            <button type="button" className={PRIMARY} disabled={next.isPending} onClick={() => next.mutate()}>
+              {next.isPending ? 'Getting a sample…' : 'Continue to column mapping'}
+            </button>
           ))}
       </Panel>
     </>

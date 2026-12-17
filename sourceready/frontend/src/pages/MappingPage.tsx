@@ -1,13 +1,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRightLeft, CircleHelp, KeyRound, LoaderCircle, MinusCircle, TriangleAlert, Upload } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { ArrowRightLeft, CircleHelp, KeyRound, MinusCircle, TriangleAlert, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { PRIMARY, SECONDARY } from '../components/buttons'
 import Steps from '../components/Steps'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
 import { api } from '../lib/api'
+import { useJourney } from '../lib/journey'
 import type { ColumnMapping, MappingResult, Target } from '../lib/types'
 
-const PRIMARY = 'rounded-sm bg-action px-4 py-2 text-general font-medium text-surface hover:bg-action-hover disabled:bg-surface-disabled disabled:text-disabled'
-const SECONDARY = 'rounded-sm border border-line bg-surface px-4 py-2 text-general font-medium text-body hover:bg-surface-hover disabled:text-disabled'
 const SMALL = 'rounded-sm border border-line bg-surface px-2 py-1 text-small text-body hover:bg-surface-hover'
 const CELL = 'px-4 py-3 align-top'
 const CONFIDENCE = {
@@ -16,46 +17,61 @@ const CONFIDENCE = {
   none: { label: 'Not sure', className: 'bg-error-50 text-neutral-800' },
 }
 
-type Source = { name: string; result: MappingResult }
-
-const SAMPLE_NAME = 'Texas licences (TDLR), invented people'
-
-function fileSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
+/** Uses the sample the last step took. Adding a file is only for sources we can't sample. */
 export default function MappingPage() {
   const input = useRef<HTMLInputElement>(null)
-  const [source, setSource] = useState<Source | null>(null)
+  const { journey, start, update } = useJourney()
   const targets = useQuery({ queryKey: ['mapping-targets'], queryFn: api.mappingTargets })
-  const load = useMutation({
-    mutationFn: async (file: File | null): Promise<Source> =>
-      file
-        ? { name: file.name.replace(/\.[^.]+$/, ''), result: await api.mapFile(file) }
-        : { name: SAMPLE_NAME, result: await api.mappingSample() },
-    onSuccess: setSource,
+  const sample = journey?.sample
+  const map = useQuery({
+    queryKey: ['mapping', journey?.name, sample?.csv.length, sample?.csv.slice(0, 2000)],
+    queryFn: () => api.mapText(sample!.csv, journey!.name),
+    enabled: !!sample && !journey?.mapping,
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
   })
-  // What is loading right now, for the buttons and the loading panel.
-  const loadingFile = load.isPending ? load.variables : null
-  const loadingSample = load.isPending && load.variables === null
+  useEffect(() => {
+    if (map.data && sample && !journey?.mapping) update({ mapping: map.data })
+  }, [map.data, sample, journey?.mapping, update])
+
+  const addFile = useMutation({
+    mutationFn: async (file: File) => {
+      const csv = await file.text()
+      const rows = csv.trimEnd().split('\n').length - 1
+      return { name: file.name.replace(/\.[^.]+$/, ''), sample: { csv, rows, note: `${rows.toLocaleString('en-US')} rows from ${file.name}`, invented: false } }
+    },
+    onSuccess: ({ name, sample: added }) => {
+      // A file for the source being looked at stays with it. Otherwise it starts a new one.
+      if (journey && !journey.sample) start({ ...journey, sample: added, sampleProblem: undefined })
+      else start({ name, sample: added })
+    },
+  })
+  const example = useMutation({
+    mutationFn: async () => {
+      const [taken, saved] = await Promise.all([api.sample({ example: 'Texas licences' }), api.harvestabilityExamples()])
+      return { taken, harvest: saved.find((e) => e.name === 'Texas licences')?.result }
+    },
+    onSuccess: ({ taken, harvest }) => start({ name: 'Texas licences', example: 'Texas licences', place: 'Texas', url: harvest?.url, harvest, sample: taken }),
+  })
+  const error = map.error ?? addFile.error ?? example.error
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-h1 font-medium text-heading">Review a new source</h1>
-          <p className="text-muted">See where each column goes before we build anything.</p>
+          <h1 className="text-h1 font-medium text-heading">Where does each column go?</h1>
+          <p className="text-muted">We use the sample from your source. Check the suggestions and approve them.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={`${SECONDARY} inline-flex items-center gap-2`} disabled={load.isPending} onClick={() => load.mutate(null)}>
-            {loadingSample && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
-            {loadingSample ? 'Mapping the example…' : 'Try the Texas example'}
-          </button>
-          <button type="button" className={`${PRIMARY} inline-flex items-center gap-2`} disabled={load.isPending} onClick={() => input.current?.click()}>
-            {loadingFile ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <Upload size={16} />}
-            {loadingFile ? 'Mapping…' : 'Upload CSV'}
+          {!journey && (
+            <button type="button" className={SECONDARY} disabled={example.isPending} onClick={() => example.mutate()}>
+              Try the Texas example
+            </button>
+          )}
+          <button type="button" className={`${SECONDARY} inline-flex items-center gap-2`} disabled={map.isFetching} onClick={() => input.current?.click()}>
+            <Upload size={16} /> {sample ? 'Use another file' : 'Add a CSV file'}
           </button>
           <input
             ref={input}
@@ -65,7 +81,7 @@ export default function MappingPage() {
             className="hidden"
             onChange={(e) => {
               const file = e.target.files?.[0]
-              if (file) load.mutate(file)
+              if (file) addFile.mutate(file)
               e.target.value = ''
             }}
           />
@@ -74,51 +90,54 @@ export default function MappingPage() {
 
       <Steps />
 
-      {load.isPending && (
-        <LoadingState
-          key={load.submittedAt}
-          title="Working out where each column goes"
-          detail={
-            loadingFile ? (
-              <>
-                <span className="font-medium">{loadingFile.name}</span> · {fileSize(loadingFile.size)}
-              </>
-            ) : (
-              SAMPLE_NAME
-            )
-          }
-          expected="15 to 60 seconds with AI"
-          slowAfter={90}
-        />
-      )}
-      {load.error && <StateMessage tone="error">Could not read this file: {load.error.message}</StateMessage>}
+      {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="15 to 60 seconds with AI" slowAfter={90} />}
+      {error && !map.isFetching && <StateMessage tone="error">Could not read this source: {error.message}</StateMessage>}
       {targets.error && <StateMessage tone="error">Could not load our column list: {targets.error.message}</StateMessage>}
-      {!source && !load.isPending && !load.error && (
-        <StateMessage>Upload a source's CSV, or try the Texas example.</StateMessage>
+      {!sample && (
+        <StateMessage>
+          {journey?.sampleProblem
+            ? `${journey.sampleProblem} Add its file once as a CSV, and the next steps will use it too.`
+            : 'Check a source in Harvestability first, and its data comes here by itself. Or add a CSV file.'}
+        </StateMessage>
       )}
-      {source && targets.data && !load.isPending && !load.error && (
-        <Review key={load.submittedAt} source={source} targets={targets.data} />
+      {journey?.mapping && targets.data && (
+        <Review key={`${journey.name} ${sample?.csv.length}`} source={{ name: journey.name, result: journey.mapping }} targets={targets.data} />
       )}
     </div>
   )
 }
 
+type Source = { name: string; result: MappingResult }
 type Choice = { targets: string[]; decided: boolean; editing: boolean }
 
 function Review({ source, targets }: { source: Source; targets: Target[] }) {
   const { result } = source
+  const { journey, update: updateJourney } = useJourney()
+  const navigate = useNavigate()
+  // What was approved before, when coming back to this step.
+  const before = journey?.columns
   const [name, setName] = useState(source.name)
   const [choices, setChoices] = useState<Record<string, Choice>>(() =>
     Object.fromEntries(
       result.columns.map((c) => [
         c.source_column,
-        { targets: c.targets, decided: c.decision === 'skip', editing: c.decision === 'review' },
+        before
+          ? { targets: before[c.source_column] ?? [], decided: true, editing: false }
+          : { targets: c.targets, decided: c.decision === 'skip', editing: c.decision === 'review' },
       ]),
     ),
   )
   const [showSkipped, setShowSkipped] = useState(false)
   const [copied, setCopied] = useState('')
-  const approve = useMutation({ mutationFn: api.approveMapping })
+  const approve = useMutation({
+    mutationFn: api.approveMapping,
+    onSuccess: () =>
+      updateJourney({
+        columns: Object.fromEntries(result.columns.filter((c) => choices[c.source_column].targets.length).map((c) => [c.source_column, choices[c.source_column].targets])),
+        missing: missing.map((t) => t.label),
+        value: undefined,
+      }),
+  })
 
   const update = (column: string, change: Partial<Choice>) => {
     approve.reset()
@@ -237,7 +256,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       )}
 
       <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-muted">
+        <label className="flex min-w-0 flex-1 basis-72 items-center gap-2 text-muted">
           <span className="shrink-0">Source name</span>
           <input
             value={name}
@@ -275,6 +294,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
             <div className="mt-4 flex items-center gap-3">
               <button type="button" className={SECONDARY} onClick={() => copy(approve.data.ticket_text)}>Copy ticket text</button>
               <span className="text-muted" role="status">{copied}</span>
+              <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/value')}>Continue to value addition</button>
             </div>
           </Panel>
         </section>

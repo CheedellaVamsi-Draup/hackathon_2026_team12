@@ -6,7 +6,10 @@ import type {
   HarvestExample,
   HarvestResult,
   MappingResult,
+  Recommendation,
+  Sample,
   Target,
+  ValueResult,
 } from './types'
 
 export class ApiError extends Error {
@@ -31,17 +34,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 const get = <T>(path: string) => request<T>(path)
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })
 
 export const api = {
   companies: (q = '') => get<CompanyList>(`/companies?q=${encodeURIComponent(q)}`),
-  mappingSample: () => get<MappingResult>('/mapping/sample'),
   mappingTargets: () => get<Target[]>('/mapping/targets'),
-  mapFile: (file: File) =>
-    request<MappingResult>(`/mapping?source_name=${encodeURIComponent(file.name)}`, {
+  mapText: (csv: string, name: string) =>
+    request<MappingResult>(`/mapping?source_name=${encodeURIComponent(name)}`, {
       method: 'POST',
-      body: file,
+      body: csv,
       headers: { 'Content-Type': 'text/csv' },
     }),
+  recommend: (need: string, place: string) => post<Recommendation>('/recommend', { need, place }),
+  recommendExamples: () => get<Recommendation[]>('/recommend/examples'),
+  sample: (from: { url?: string; example?: string }) => post<Sample>('/harvestability/sample', from),
+  valuePlaces: () => get<string[]>('/value/places'),
+  value: (body: { csv: string; place: string; source_name: string; columns: Record<string, string[]> }) => post<ValueResult>('/value', body),
+  valueExample: () => get<ValueResult>('/value/example'),
   approveMapping: (approval: Approval) =>
     request<ApprovalResult>('/mapping/approve', {
       method: 'POST',

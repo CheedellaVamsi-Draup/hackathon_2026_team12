@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import './index.css'
 import { ApiError } from './lib/api'
+import { JourneyProvider } from './lib/journey'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -21,7 +22,9 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <App />
+        <JourneyProvider>
+          <App />
+        </JourneyProvider>
       </BrowserRouter>
     </QueryClientProvider>
   </StrictMode>,

@@ -89,3 +89,54 @@ export interface HarvestExample {
   invented: boolean
   result: HarvestResult
 }
+
+export interface RecommendedSource {
+  name: string
+  url: string
+  kind: 'official_file' | 'official_api' | 'public_directory' | 'association' | 'data_vendor'
+  covers: string
+  size: string
+  fields: string[]
+  why: string
+  watch_out: string
+  access: 'opens' | 'needs_permission' | 'not_confirmed'
+  already_collected: boolean
+}
+
+export interface Recommendation {
+  need: string
+  place: string
+  understood: string
+  sources: RecommendedSource[]
+}
+
+export interface Sample {
+  csv: string
+  rows: number
+  note: string
+  invented: boolean
+}
+
+export interface ValueResult {
+  source_name: string
+  place: string
+  total: number
+  compared: number
+  sampled: boolean
+  new: number
+  already: number
+  unsure: number
+  new_low_pct: number
+  new_high_pct: number
+  value: 'high' | 'medium' | 'low'
+  reason: string
+  groups: { label: string; in_source: number; in_draup: number | null; new: number; already: number; unsure: number }[]
+  have: { label: string; have: number; of: number }[]
+  fills: string[]
+  brings: string[]
+  missing: string[]
+  left_out: { label: string; count: number }[]
+  /** Draup's own counts were taken out, so new, already and unsure are 0. */
+  counts_hidden: boolean
+  checked_at: string
+}

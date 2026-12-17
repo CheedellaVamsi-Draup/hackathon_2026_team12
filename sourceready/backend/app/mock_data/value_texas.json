@@ -1,0 +1,94 @@
+{
+  "source_name": "Texas licences",
+  "place": "Texas",
+  "compared": 625367,
+  "total": 669293,
+  "sampled": false,
+  "new": 0,
+  "already": 0,
+  "unsure": 0,
+  "new_low_pct": 31,
+  "new_high_pct": 82,
+  "value": "high",
+  "reason": "At least 31% of these people have no one with the same name in Draup's Texas profiles.",
+  "groups": [
+    {
+      "label": "Beauty and barbering",
+      "in_source": 308412,
+      "in_draup": null,
+      "new": 0,
+      "already": 0,
+      "unsure": 0
+    },
+    {
+      "label": "Electricians",
+      "in_source": 236825,
+      "in_draup": null,
+      "new": 0,
+      "already": 0,
+      "unsure": 0
+    },
+    {
+      "label": "Heating and A/C",
+      "in_source": 57718,
+      "in_draup": null,
+      "new": 0,
+      "already": 0,
+      "unsure": 0
+    },
+    {
+      "label": "Towing",
+      "in_source": 15216,
+      "in_draup": null,
+      "new": 0,
+      "already": 0,
+      "unsure": 0
+    },
+    {
+      "label": "Property tax",
+      "in_source": 3750,
+      "in_draup": null,
+      "new": 0,
+      "already": 0,
+      "unsure": 0
+    },
+    {
+      "label": "Other",
+      "in_source": 3446,
+      "in_draup": null,
+      "new": 0,
+      "already": 0,
+      "unsure": 0
+    }
+  ],
+  "have": [],
+  "fills": [
+    "Licence number"
+  ],
+  "brings": [
+    "Name",
+    "Current job title",
+    "Location",
+    "Licence number",
+    "Licence or certification",
+    "Licence expiry date"
+  ],
+  "missing": [
+    "Current company",
+    "Skills",
+    "School",
+    "LinkedIn URL"
+  ],
+  "left_out": [
+    {
+      "label": "Outside Texas",
+      "count": 40961
+    },
+    {
+      "label": "No county given",
+      "count": 2965
+    }
+  ],
+  "checked_at": "2026-12-17T07:55:34.691614+00:00",
+  "counts_hidden": true
+}

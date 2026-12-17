@@ -1,0 +1,100 @@
+[
+  {
+    "need": "Licensed electricians",
+    "place": "Texas",
+    "understood": "Licensed electricians in Texas, listed by name",
+    "sources": [
+      {
+        "name": "TDLR – Download License Files (official bulk CSV files)",
+        "url": "https://www.tdlr.texas.gov/LicenseSearch/licfile.asp",
+        "kind": "official_file",
+        "covers": "Texas licence holders from the state licensing agency, including electricians, as daily CSV files",
+        "size": "",
+        "fields": [
+          "Name",
+          "Licence number",
+          "Licence type",
+          "Business name",
+          "Business address",
+          "County",
+          "Expiry date"
+        ],
+        "why": "This is the state licensing agency's own free bulk download, updated daily, and it includes electrician licences.",
+        "watch_out": "The files are split by licence type, and individual electrician files may have little or no contact detail.",
+        "access": "opens",
+        "already_collected": false
+      },
+      {
+        "name": "data.texas.gov – TDLR All Licenses (open data API)",
+        "url": "https://data.texas.gov/dataset/TDLR-All-Licenses/7358-krk7",
+        "kind": "official_api",
+        "covers": "All Texas TDLR licence holders, with electrician types you can filter by licence type",
+        "size": "",
+        "fields": [
+          "Name",
+          "Licence number",
+          "Licence type",
+          "Business name",
+          "City",
+          "County",
+          "ZIP",
+          "Expiry date"
+        ],
+        "why": "It is the official open-data copy of the TDLR licence list, available as CSV or through an API and easy to filter to electricians.",
+        "watch_out": "It covers many non-electrician licence types, and the dataset page does not state a clear reuse licence.",
+        "access": "opens",
+        "already_collected": false
+      },
+      {
+        "name": "TDLR License Data Search",
+        "url": "https://www.tdlr.texas.gov/LicenseSearch/",
+        "kind": "public_directory",
+        "covers": "Searchable lookup of Texas TDLR licensees, including electricians, by name or licence number",
+        "size": "",
+        "fields": [
+          "Name",
+          "Licence number",
+          "Licence type",
+          "Status",
+          "Expiry date"
+        ],
+        "why": "It lets you check individual electricians against the official record.",
+        "watch_out": "It is a search form only, so it does not suit pulling people in bulk.",
+        "access": "opens",
+        "already_collected": false
+      }
+    ]
+  },
+  {
+    "need": "Lawyers",
+    "place": "New York",
+    "understood": "Lawyers admitted or practising in New York State",
+    "sources": [
+      {
+        "name": "LAWYERS NY (NY State Unified Court System, on NY Open Data)",
+        "url": "https://data.ny.gov/Transparency/LAWYERS-NY/jcn7-jxbc",
+        "kind": "official_file",
+        "covers": "All attorneys registered in New York State, active or retired, in-state or out-of-state",
+        "size": "",
+        "fields": [
+          "Name",
+          "Registration number",
+          "Company name",
+          "Street address",
+          "City",
+          "County",
+          "Business phone",
+          "Year admitted",
+          "Judicial department",
+          "Law school",
+          "Registration status",
+          "Next registration date"
+        ],
+        "why": "It is the official court-run list of every New York-admitted lawyer, and you can download it in bulk or reach it through the open data API.",
+        "watch_out": "It includes retired lawyers and lawyers based outside New York, so filter by status and city, and it has no job titles.",
+        "access": "opens",
+        "already_collected": false
+      }
+    ]
+  }
+]

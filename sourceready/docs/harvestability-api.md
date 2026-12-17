@@ -85,6 +85,12 @@ because the wording may change.
 
 A site that is down is not an error. It returns 200 with `"result": "unknown"`.
 
+## Get a sample for the next step
+
+`POST /api/harvestability/sample` with `{"url": "..."}` gives rows from a source you just checked, as `csv`, `rows`
+and `note`. It returns 422 with a message you can show when no sample can be taken, for example because
+`robots.txt` doesn't allow the file. Send `{"example": "Texas licences"}` for invented people.
+
 ## Build without the internet
 
 `GET /api/harvestability/examples` returns five saved results: Texas licences, a public directory,
