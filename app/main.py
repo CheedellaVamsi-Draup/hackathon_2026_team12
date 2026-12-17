@@ -5,10 +5,12 @@ POST /map/csv   upload a CSV file (header + rows)
 """
 
 import logging
+import os
 from typing import Callable, Optional
 
 import anthropic
 from fastapi import Depends, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.catalog import load_catalog
 from app.csv_input import request_from_csv_text
@@ -19,6 +21,15 @@ from app.schemas import MapRequest, MapResponse
 log = logging.getLogger(__name__)
 
 app = FastAPI(title="DPD source mapper", version="0.3.0")
+
+# Browsers block a frontend on another origin (e.g. localhost:3000) from calling this API
+# unless it allows that origin. CORS_ALLOW_ORIGINS in .env: comma-separated origins, or *.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.environ.get("CORS_ALLOW_ORIGINS", "*").split(",") if o.strip()],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 
 def get_llm() -> Callable[[MapRequest], dict]:

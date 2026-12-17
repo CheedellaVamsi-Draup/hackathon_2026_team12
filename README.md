@@ -1,75 +1,134 @@
 # DPD source mapper (Hackathon 2026, team 12)
 
-Give it a new profile source as a **CSV** (header + rows). It reads the first 20 rows and proposes
-which DPD columns each source column fills, and how. Today an engineer writes that mapping by
-hand for every source (`CmsSchemaCorrection.mapper_dict()` and the other mapping classes in
-`Draup/draup_etl`).
+Upload a new profile source as a **CSV**. The API reads the header and the first 20 rows and
+proposes which DPD columns each source column fills, and how. Today an engineer writes that
+mapping by hand for every source (`CmsSchemaCorrection.mapper_dict()` and the other mapping
+classes in `Draup/draup_etl`).
 
-**v1 method:** one call to Claude Sonnet 5.5 (`claude-sonnet-5-5`).
-- The API key comes from the SSM parameter `/llm/bigdata-api-keys` (the key Draup's LLM
-  wrapper uses), read with the AWS credentials in `.env`.
-- It is a Claude Platform on AWS key, so the call goes through the SDK's `AnthropicAWS` client
-  in the `bigdata` workspace. No gateway tunnel is needed.
-- The DPD column catalog goes in the system prompt, and the CSV's columns and sample rows go
-  in the user message. Structured outputs force the reply into a fixed JSON shape, and
-  `dpd_column` is an enum of the catalog, so Claude can't invent a DPD column.
-- The service then checks every proposal against the catalog and the sample data before
-  returning it.
+- [1. Run the backend](#1-run-the-backend)
+- [2. For frontend developers: the API](#2-for-frontend-developers-the-api)
+- [3. Command line (no server)](#3-command-line-no-server)
+- [4. How it works](#4-how-it-works)
 
-Only columns a source fills **directly** are targets. Columns the pipeline derives later
-(synon location, job role, company synon, model outputs, `executive_category`, `profile_id`,
-`source_info`, ...) are listed in `derived_columns_excluded` and are never proposed.
+---
 
-## Setup
+## 1. Run the backend
+
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/) (`brew install uv`).
 
 ```bash
-uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requirements.txt
-.venv/bin/python -m pytest -q          # tests use a fake model: no AWS, no LLM calls
+git clone https://github.com/CheedellaVamsi-Draup/hackathon_2026_team12.git
+cd hackathon_2026_team12
 
-cp .env.example .env                   # then fill in the AWS credentials
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+cp .env.example .env        # then fill in the AWS credentials (below)
 ```
 
-`.env` (git-ignored) holds only temporary AWS credentials that can read SSM:
-`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`, `AWS_DEFAULT_REGION=us-east-2`.
-Get them from the Jenkins job Devops > AWS-TemporaryAccess > SSMAccess. They expire, so
-refresh them when calls start failing.
+**`.env`** (git-ignored, never commit it) holds temporary AWS credentials that can read SSM.
+The Claude API key itself is read from SSM, so nobody needs their own key.
 
-The model, the SSM parameter and the workspace are constants at the top of `app/llm_mapper.py`.
+```
+AWS_ACCESS_KEY_ID=...
+AWS_SECRET_ACCESS_KEY=...
+AWS_SESSION_TOKEN=...
+AWS_DEFAULT_REGION=us-east-2
+```
 
-## Run: CSV in, mapping out
+Get them from the Jenkins job **Devops > AWS-TemporaryAccess > SSMAccess**. They expire: when
+every call starts failing with a 500 that mentions credentials or an expired token, get new
+ones and restart the server.
+
+**Start the server:**
 
 ```bash
-.venv/bin/python map_csv.py examples/acme_people.csv
-.venv/bin/python map_csv.py my_source.csv --source-name zoominfo --out out/zoominfo.json
+.venv/bin/uvicorn app.main:app --port 8000                  # only this machine
+.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8000   # reachable from other machines on the network
 ```
 
-It prints the mapping as a table and writes the full JSON response to
-`out/<csv name>_mapping.json`.
+Check it: `curl -s localhost:8000/health` should return
+`{"status":"ok","dpd_columns":50,"model":"claude-sonnet-5-5"}`.
 
-CSV rules:
-- The header row gives the column names. The first 20 data rows are sent (`--rows` to send fewer).
-- A blank cell is treated as no value.
-- A cell holding JSON (`[{"employer": "Acme", ...}]`) is read as that list or object, so nested
-  fields such as job history can be exported into one column.
+Interactive API docs (try every endpoint from the browser): **http://localhost:8000/docs**
 
-### Or as an API
+If port 8000 is taken (`address already in use`), stop the other server or use `--port 8001`.
+
+---
+
+## 2. For frontend developers: the API
+
+Base URL: `http://localhost:8000` (or `http://<backend machine IP>:8000` when the server runs
+with `--host 0.0.0.0`). CORS is open to any origin by default, so a dev server on another port
+(`localhost:3000`, `localhost:5173`, ...) can call it directly. To restrict it, set
+`CORS_ALLOW_ORIGINS=http://localhost:3000,http://localhost:5173` in the backend's `.env`.
+
+### Endpoints
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| `POST` | `/map/csv` | `multipart/form-data`: `file` (the CSV, required), `source_name` (text, optional; defaults to the file name) | the mapping |
+| `POST` | `/map` | JSON: `{"source_name": "...", "sample_rows": [{...}, ...]}` (1 to 20 rows) | the mapping |
+| `GET` | `/dpd-columns` | none | the 50 DPD target columns: type, group, description, struct fields |
+| `GET` | `/health` | none | `{"status": "ok", "dpd_columns": 50, "model": "claude-sonnet-5-5"}` |
+
+**A mapping call takes about 15-20 seconds** (one Claude call). Show a loading state, and
+don't set a client timeout below 60 seconds.
+
+### Upload a CSV from the browser
+
+```js
+async function mapCsv(file, sourceName) {
+  const form = new FormData();
+  form.append("file", file);                         // a File from <input type="file" accept=".csv">
+  if (sourceName) form.append("source_name", sourceName);
+
+  const res = await fetch("http://localhost:8000/map/csv", { method: "POST", body: form });
+  // Don't set Content-Type yourself: the browser adds the multipart boundary.
+  const body = await res.json();
+  if (!res.ok) throw new Error(typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail));
+  return body;                                       // MapResponse, below
+}
+```
+
+### The same with curl
 
 ```bash
-.venv/bin/uvicorn app.main:app --port 8000
-
-curl -s -X POST localhost:8000/map/csv -F file=@examples/acme_people.csv | python3 -m json.tool
-curl -s -X POST localhost:8000/map -H 'content-type: application/json' \
-  -d @examples/acme_people_request.json | python3 -m json.tool      # same thing as JSON
+curl -s -X POST localhost:8000/map/csv \
+  -F file=@examples/acme_people.csv \
+  -F source_name=acme_people
 ```
 
-| Endpoint | Input |
-|---|---|
-| `POST /map/csv` | multipart upload: `file` (the CSV), optional `source_name` (defaults to the file name) |
-| `POST /map` | JSON: `{"source_name": "...", "sample_rows": [ {...}, ... ]}` (1-20 rows) |
-| `GET /dpd-columns` | the DPD column catalog |
-| `GET /health` | status |
+Add `| python3 -m json.tool` to any curl here to pretty-print the JSON in the terminal; it only
+formats the output and changes nothing in the request or response.
 
-## Output
+### Response (`MapResponse`)
+
+```ts
+type MapResponse = {
+  source_name: string;
+  model: string;                        // "claude-sonnet-5-5"
+  mappings: ColumnMapping[];            // one per DPD column the source fills
+  unmapped_source_fields: { source_field: string; reason: string }[];
+  unfilled_dpd_columns: string[];       // DPD columns nothing in the source fills
+  needs_review: string[];               // dpd_column values a person should check (confidence < 0.7)
+  dropped: string[];                    // invalid proposals the API removed, with why
+  mapper_dict: string;                  // Python draft for etl-framework (show in a code block)
+};
+
+type ColumnMapping = {
+  dpd_column: string;                   // a DPD column name from GET /dpd-columns
+  source_fields: string[];              // CSV column(s) it comes from; dotted path for nested values
+  transform: "direct" | "nested_path" | "array_of_struct" | "struct" | "split_string"
+           | "wrap_in_array" | "combine_fields" | "parse_date" | "other";
+  sub_fields: { dpd_field: string; source_field: string }[];  // for array_of_struct / struct
+  notes: string;                        // how to transform, e.g. "split on ', '"
+  confidence: number;                   // 0 to 1
+  reason: string;                       // one sentence on why
+};
+```
+
+A real response for `examples/acme_people.csv`, shortened:
 
 ```json
 {
@@ -77,43 +136,102 @@ curl -s -X POST localhost:8000/map -H 'content-type: application/json' \
   "model": "claude-sonnet-5-5",
   "mappings": [
     {"dpd_column": "fullName", "source_fields": ["full_name"], "transform": "direct",
-     "sub_fields": [], "notes": "", "confidence": 0.98, "reason": "..."},
+     "sub_fields": [], "notes": "", "confidence": 0.98, "reason": "full_name holds person names."},
     {"dpd_column": "skills", "source_fields": ["skills_csv"], "transform": "split_string",
-     "sub_fields": [], "notes": "split on ', '", "confidence": 0.97, "reason": "..."},
+     "sub_fields": [], "notes": "Split on comma and trim whitespace.", "confidence": 0.97,
+     "reason": "Comma-separated skills string."},
     {"dpd_column": "currentPositions", "source_fields": ["jobs"], "transform": "array_of_struct",
-     "sub_fields": [{"dpd_field": "companyName", "source_field": "employer"},
-                    {"dpd_field": "title", "source_field": "role"}],
-     "notes": "", "confidence": 0.93, "reason": "..."}
+     "sub_fields": [
+       {"dpd_field": "companyName", "source_field": "employer"},
+       {"dpd_field": "title", "source_field": "role"},
+       {"dpd_field": "i18nStartDate", "source_field": "from"},
+       {"dpd_field": "i18nEndDate", "source_field": "to"}
+     ],
+     "notes": "One list of all jobs; pipeline splits current vs past by null end date.",
+     "confidence": 0.93, "reason": "jobs lists employer/role with from/to, to null for current roles."}
   ],
-  "unmapped_source_fields": [{"source_field": "internal_score", "reason": "..."}],
-  "unfilled_dpd_columns": ["cb_url", "npi", "..."],
-  "needs_review": [],
+  "unmapped_source_fields": [
+    {"source_field": "person_id", "reason": "Internal source id; not a LinkedIn URN or other DPD key."},
+    {"source_field": "internal_score", "reason": "Internal vendor score with no DPD column."}
+  ],
+  "unfilled_dpd_columns": ["cb_url", "doximity_url", "google_scholar_link", "..."],
+  "needs_review": ["raw_headline", "raw_summary"],
   "dropped": [],
-  "mapper_dict": "mapper_dict = {\n    \"fullName\": \"full_name\",\n    # TODO skills: split_string ...\n}"
+  "mapper_dict": "mapper_dict = {\n    \"publicLink\": \"linkedin_profile\",\n    ...\n}"
 }
 ```
 
-- `transform`: one of `direct`, `nested_path`, `array_of_struct`, `struct`, `split_string`,
-  `wrap_in_array`, `combine_fields`, `parse_date`, `other`.
-- `sub_fields`: how each field inside a list or object maps to the DPD struct's fields.
-- `needs_review`: columns with confidence below 0.7, or with transform `other`.
-- `dropped`: proposals removed because they named a DPD column or struct field that doesn't
-  exist, or a source field that isn't in the data.
-- `mapper_dict`: a draft for etl-framework's `SchemaCorrector`. Direct and nested-path mappings
-  are filled in; every other transform is a TODO line for the engineer.
+Suggested UI: a table of `mappings` (DPD column, source field(s), transform, confidence), with
+`sub_fields` expandable under each row and rows in `needs_review` highlighted. Then lists of
+`unmapped_source_fields` and `unfilled_dpd_columns`, and `mapper_dict` in a copyable code block.
+`GET /dpd-columns` gives the description of each DPD column for tooltips.
 
-## Layout
+### Errors
+
+Every error is JSON with a `detail` field.
+
+| Status | When | `detail` |
+|---|---|---|
+| 422 | Bad input: empty CSV, no header, no file, more than 20 rows on `/map` | a string, or FastAPI's list of field errors |
+| 429 | Claude rate limit | a string; retry after a short wait |
+| 500 | AWS credentials missing or expired, or the API key rejected | a string mentioning credentials |
+| 502 | Claude's reply was unusable (cut off, declined, not JSON) or the Claude API failed | a string |
+| 503 | The Claude API could not be reached | a string |
+
+### CSV format the API accepts
+
+- The first row is the header (column names).
+- The first 20 data rows are used; the rest are ignored.
+- A blank cell means no value.
+- A cell holding JSON is read as a nested list or object, so a field such as job history can be
+  one column: `"[{""employer"": ""Acme"", ""role"": ""CTO"", ""from"": ""2020-01"", ""to"": null}]"`.
+- UTF-8, with or without the Excel BOM.
+
+`examples/acme_people.csv` is a complete 20-row example (synthetic people, no real data).
+
+---
+
+## 3. Command line (no server)
+
+```bash
+.venv/bin/python map_csv.py examples/acme_people.csv
+.venv/bin/python map_csv.py my_source.csv --source-name zoominfo --out out/zoominfo.json
+```
+
+Prints the mapping as a table and writes the full JSON response to `out/<csv name>_mapping.json`.
+
+Tests (fake model, no AWS, no cost): `.venv/bin/python -m pytest -q`
+
+---
+
+## 4. How it works
+
+One call to Claude Sonnet 5.5 (`claude-sonnet-5-5`):
+- The API key comes from the SSM parameter `/llm/bigdata-api-keys` (the key Draup's LLM wrapper
+  uses), read with the AWS credentials in `.env`. It is a Claude Platform on AWS key, so the call
+  goes through the SDK's `AnthropicAWS` client in the `bigdata` workspace.
+- The DPD column catalog (`config/dpd_columns.yaml`) goes in the system prompt, and the CSV's
+  columns and sample rows go in the user message. Structured outputs force the reply into a
+  fixed JSON shape, and `dpd_column` must be one of the catalog's columns.
+- The API then checks every proposal against the catalog and the sample data, and removes (and
+  lists in `dropped`) any that name a column or field that doesn't exist.
+
+Only columns a source fills **directly** are targets. Columns the pipeline derives later
+(location/company/skill synon, job role, model outputs, `executive_category`, `profile_id`,
+`source_info`, ...) are listed under `derived_columns_excluded` and are never proposed.
+
+The model, SSM parameter and workspace are constants at the top of `app/llm_mapper.py`.
 
 ```
 map_csv.py                command line: CSV in, mapping out
 config/dpd_columns.yaml   DPD target columns: type, meaning, struct fields, names earlier sources used
+app/main.py               FastAPI: /map/csv, /map, /dpd-columns, /health (+ CORS)
 app/llm_mapper.py         the single Claude call (key from SSM, prompt, JSON schema)
 app/csv_input.py          reads a CSV into a request
 app/mapper.py             checks the proposal, lists unmapped / unfilled, drafts mapper_dict
-app/main.py               FastAPI: /map/csv, /map, /dpd-columns, /health
 app/schemas.py            request / response models
 app/catalog.py            loads the YAML
 app/__init__.py           loads .env
 examples/                 a synthetic 20-row source as CSV and as JSON
-tests/test_api.py         tests with a fake model (no credentials, no cost)
+tests/test_api.py         tests with a fake model
 ```

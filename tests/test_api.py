@@ -172,6 +172,15 @@ def test_map_csv_upload(client):
     assert {m["dpd_column"] for m in body["mappings"]} >= {"fullName", "currentPositions"}
 
 
+def test_cors_allows_a_browser_frontend(client):
+    resp = client.options("/map/csv", headers={
+        "Origin": "http://localhost:3000",
+        "Access-Control-Request-Method": "POST",
+    })
+    assert resp.status_code == 200
+    assert resp.headers["access-control-allow-origin"] in ("*", "http://localhost:3000")
+
+
 def test_prompt_and_schema():
     req = MapRequest(**EXAMPLE)
     assert "<dpd_columns>" in system_prompt()
