@@ -486,3 +486,28 @@ class Sample(BaseModel):
     rows: int
     note: str
     invented: bool
+
+
+class CatalogueSource(BaseModel):
+    """One source from the team's catalogue (mock_data/source_catalogue.csv), already researched.
+
+    `url` is the first link in `where` that can be opened, or "" when it names no single site.
+    `tone` sums up `verdict` for colouring: green, amber, red, or untested.
+    """
+
+    id: str
+    section: str
+    name: str
+    where: str
+    links: list[str]
+    url: str
+    primacy: str
+    who_enters_it: str
+    gives: str
+    why_add_it: str
+    platform_benefit: str
+    access: str
+    verdict: str
+    tone: Literal["green", "amber", "red", "untested"]
+    note: str
+    priority: str

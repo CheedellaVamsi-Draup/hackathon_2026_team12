@@ -125,6 +125,26 @@ export interface RecommendedSource {
   already_collected: boolean
 }
 
+/** One source from the team's catalogue, already researched. `url` is "" when it names no single site. */
+export interface CatalogueSource {
+  id: string
+  section: string
+  name: string
+  where: string
+  links: string[]
+  url: string
+  primacy: string
+  who_enters_it: string
+  gives: string
+  why_add_it: string
+  platform_benefit: string
+  access: string
+  verdict: string
+  tone: 'green' | 'amber' | 'red' | 'untested'
+  note: string
+  priority: string
+}
+
 export interface Recommendation {
   need: string
   place: string

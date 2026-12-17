@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bookmark, Check, ExternalLink, MapPin, Search, TriangleAlert, Users } from 'lucide-react'
+import { ArrowRight, Bookmark, Check, Compass, ExternalLink, Library, MapPin, Search, TriangleAlert, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { chip, INPUT, PRIMARY } from '../components/buttons'
 import AgentTeam from '../components/AgentTeam'
 import { CountryStep, FamilyStep } from '../components/GapFinder'
+import SourceCatalogue from '../components/SourceCatalogue'
 import { LoadingState, PageHeader, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
@@ -25,6 +26,8 @@ export default function RecommendPage() {
   const country = params.get('country') ?? ''
   const family = params.get('family') ?? ''
   const frontline = params.get('jobs') !== 'all'
+  // The other way in: choosing a known source from the team's catalogue.
+  const catalogue = params.get('view') === 'catalogue'
   // The open tab. Without one, the furthest the person has got.
   const tab = (params.get('tab') as Tab | null) ?? (need ? 'source' : family ? 'family' : 'country')
   // Changes some of the address bar's values and keeps the rest.
@@ -49,10 +52,15 @@ export default function RecommendPage() {
   return (
     <div className="space-y-8">
       <PageHeader step={1} title="Which people do you need?">
-        Start from where our data is thin, or say who you need. Already have a link?{' '}
+        Start from where our data is thin, or choose from the sources the team already knows. Already have a link?{' '}
         <Link to="/harvest" className="font-semibold text-action hover:underline">Check it directly</Link>.
       </PageHeader>
 
+      <ModeSwitch catalogue={catalogue} onChange={(c) => change({ view: c ? 'catalogue' : '' })} />
+
+      {catalogue ? (
+        <SourceCatalogue picked={params.get('pick') ?? ''} onPick={(id) => change({ pick: id })} />
+      ) : <>
       <Tabs
         tab={tab}
         tabs={[
@@ -130,11 +138,43 @@ export default function RecommendPage() {
         )}
       </div>
       </>}
+      </>}
     </div>
   )
 }
 
 type Tab = 'country' | 'family' | 'source'
+
+/** Two ways into step 1: find a gap and search for it, or choose a known source from the catalogue. */
+function ModeSwitch({ catalogue, onChange }: { catalogue: boolean; onChange: (catalogue: boolean) => void }) {
+  const modes = [
+    { on: false, icon: Compass, label: 'Find a gap', hint: 'Country, job family, then search' },
+    { on: true, icon: Library, label: 'Source catalogue', hint: 'Choose a dataset the team has researched' },
+  ]
+  return (
+    <div role="tablist" aria-label="How to find a source" className="grid gap-1 rounded-xl border border-line/80 bg-surface/70 p-1.5 shadow-low sm:inline-grid sm:grid-cols-2">
+      {modes.map(({ on, icon: Icon, label, hint }) => {
+        const active = on === catalogue
+        return (
+          <button
+            key={label}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(on)}
+            className={`flex items-center gap-3 rounded-lg px-4 py-2.5 text-left transition ${active ? 'bg-linear-to-r from-primary-500 to-secondary-500 text-surface shadow-mid' : 'text-body hover:bg-primary-50 hover:text-action'}`}
+          >
+            <Icon size={18} className="shrink-0" aria-hidden />
+            <span>
+              <span className="block font-semibold">{label}</span>
+              <span className={`block text-small ${active ? 'text-surface/85' : 'text-muted'}`}>{hint}</span>
+            </span>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 /** The three tabs of Find a source: Country, then Job family, then Source. */
 function Tabs({ tab, tabs, onTab }: {
