@@ -1,0 +1,54 @@
+{
+ "about": "https://www.dpor.virginia.gov/RegulantLists",
+ "saved_at": "2026-12-17 22:21",
+ "value": {
+  "url": "https://www.dpor.virginia.gov/RegulantLists",
+  "kind": "page",
+  "result": "unknown",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "chromewebdata could not be found. This may be our network, so try again before deciding.",
+  "who": "Licensed professionals and businesses regulated by Virginia's DPOR",
+  "people": [],
+  "fields": [],
+  "route": null,
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Needs a browser",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Our key fields",
+    "status": "not_checked",
+    "detail": "Not checked"
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Not checked"
+   }
+  ],
+  "checked_at": "2026-12-17T16:51:24.253969Z",
+  "saved_at": null
+ }
+}

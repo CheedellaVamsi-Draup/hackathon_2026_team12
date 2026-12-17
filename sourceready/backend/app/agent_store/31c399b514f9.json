@@ -1,0 +1,1146 @@
+{
+ "id": "31c399b514f9",
+ "country": "United States of America",
+ "family": "HVAC Service & Maintenance",
+ "deep": true,
+ "stage": "done",
+ "started": "2026-12-17 22:12:22",
+ "finished": "2026-12-17 22:18:22",
+ "error": null,
+ "candidates": 22,
+ "cost": {
+  "usd": 18.3,
+  "calls": 9,
+  "searches": 62,
+  "fetches": 122
+ },
+ "result": {
+  "key": "SR-united-states-of-hvac-service-maintenance-2026-12-17",
+  "country": "United States of America",
+  "family": "HVAC Service & Maintenance",
+  "deep": true,
+  "counts": {
+   "searches": 52,
+   "candidates": 22,
+   "rejected_on_sight": 32,
+   "profiled": 22,
+   "shortlisted": 1,
+   "hold": 2,
+   "rejected": 18,
+   "harvestable": 1
+  },
+  "sources": [
+   {
+    "id": "local-c1",
+    "name": "Virginia DPOR Regulant Lists – Tradesman combined licence (list 2710: master and journeyman HVAC, plus others)",
+    "url": "https://www.dpor.virginia.gov/RegulantLists",
+    "publisher": "Virginia Department of Professional and Occupational Regulation (Board for Contractors, Tradesmen Program)",
+    "source_type": "government registry",
+    "region": "Virginia",
+    "roles": [
+     "HVAC Mechanic",
+     "HVAC Technician",
+     "HVAC Supervisor (master HVAC tradesman)"
+    ],
+    "access": "bulk file",
+    "why": "Free, tab-delimited statewide file refreshed every 5 business days (page 'Updated: Monday, December 14, 2026'), covering named individual master and journeyman HVAC tradesmen with city/state.",
+    "evidence": [
+     {
+      "url": "https://www.dpor.virginia.gov/RegulantLists",
+      "quote": "Regulant lists* are provided free of charge in electronic format."
+     },
+     {
+      "url": "https://licensesbystate.com/virginia/",
+      "quote": "Master HVAC tradesman (MHVA) | 7,721"
+     }
+    ],
+    "people_in_scope": "9,054 active HVAC tradesman licences (7,721 master + 3,092 journeyman; some people hold both). About 22% of all tradesman licences list an out-of-state address (6,749 of 30,130).",
+    "records_basis": "Counts come from the third-party licensesbystate.com snapshot of list 2710, which I opened. I did not open or recompute list 2710 itself. The column layout comes from a small sample of the same DPOR format (list 2720, 36 rows), not from list 2710. The DPOR page gives no counts.",
+    "legal": "verify",
+    "legal_basis": "The DPOR page says regulant lists are provided free in electronic format and that phone numbers are not included. The page states no reuse terms (licensesbystate.com also records 'no reuse terms stated'). The files carry home street addresses and an email column; collect neither. I did not open robots.txt (the fetch was blocked) or the Virginia data-dissemination statute. Both need a check before loading. The licence is a public record published by a state agency, which is a favourable sign.",
+    "new_people": "about 6,700 (9,054 x 0.739). This is a proxy. Master HVAC holders are often the business-qualifying owner rather than a field technician, and out-of-state holders may already be loaded from other states. It falls just under the 10K bar.",
+    "issues": [
+     "The list 2710 header was not seen directly. Treat the field mapping as likely until a header-only check is done.",
+     "The file mixes electrician, plumber and gas-fitter ranks. Filter to rank MHVA and JHVA.",
+     "The list has no status column. Active means the expiry date is on or after the publish date.",
+     "9,054 counts HVAC licences, so it is close to people, but cross-trade duplicates were not checked.",
+     "Master HVAC rows include contractor qualifiers, so some are principals rather than technicians (the brief's HVAC Supervisor and Specialist roles may fit).",
+     "Likely overlap with the Maryland and North Carolina reciprocity populations, and with any national EPA 608 list.",
+     "The 2701 and 2705 contractor lists are businesses; exclude them."
+    ],
+    "decision": "shortlist",
+    "score": 77,
+    "rationale": "This is a free, tab-delimited state file, refreshed every 5 business days and last updated 14 Dec 2026. A third-party tally of it shows 9,054 active individual HVAC tradesman licences (7,721 MHVA and 3,092 JHVA), which is about 6.7K new people in a state the brief lists as open. Filter to MHVA/JHVA, drop the street-address and email columns, check the 2710 header first, and size list 2709 (Residential Tradesman) as possible extra scope.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "harvestable with conditions",
+     "download_url": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/2710__crnt.txt",
+     "format": "ASCII tab-delimited .txt with a header row, one row per person",
+     "pattern": "bulk file",
+     "effort": "S",
+     "conditions": [
+      "Correction to the earlier profile: the header I opened shows LICENSE RANK is 'TRAD' on every sample row. The HVAC codes (MHVA, JHVA, plus MGFC, MELE and others) are in LICENSE SPECIALTY, a space-separated multi-value field. Filter on tokens in that field, not on LICENSE RANK.",
+      "The 20-column header is now confirmed from the real 2710 file, so the mapping is no longer 'likely'.",
+      "The file has no status column. Treat a row as active if EXPIRATION DATE is on or after the publish date (14 Dec 2026). Some sample rows expire 31 Dec 2026.",
+      "Drop FIRST LINE ADDRESS, SECOND LINE ADDRESS, P O BOX #, ZIP CODE EXTENSION, PROVINCE, POSTAL CODE and EMAILADDRESS. Never store the email column. A few email cells hold two addresses, and a few rows have no address at all.",
+      "Keep CITY, STATE and FIVE DIGIT ZIP CODE. Many holders live out of state in NC, MD, SC, TN, FL and DC. Check these against any other state files already loaded, to avoid duplicates.",
+      "The 9,054 HVAC count and the roughly 6.7K new-people estimate are still third-party figures. Recount after the first full load by filtering the specialty tokens.",
+      "Sample rows show a person with only electrical or plumbing codes. Those rows are out of scope for this family and should be dropped, not stored.",
+      "Residential Tradesman list 2709 is a separate file on the same page. Its columns and HVAC share were not opened. Check its header before adding it as extra scope.",
+      "No login or rate limit is visible. Fetch once per refresh, at most weekly, from a single request, and cache the file.",
+      "Do a person-level privacy and legal review before loading. Names plus city and state are personal data, even though the source is a state public record."
+     ]
+    }
+   },
+   {
+    "id": "local-c3",
+    "name": "Idaho DOPL – Search for a Bulk List of Licenses (HVAC board: journeyman, apprentice, specialty)",
+    "url": "https://scrapebench.dev/guides/how-to-idaho-contractor-license-lookup/",
+    "publisher": "Idaho Division of Occupational and Professional Licenses (source site is edopl.idaho.gov). The URL given is a third-party guide, because I did not open the DOPL page itself.",
+    "source_type": "government registry",
+    "region": "Idaho",
+    "roles": [
+     "HVAC Technician (journeyman)",
+     "HVAC apprentice",
+     "HVAC Specialist (specialty journeyman)"
+    ],
+    "access": "bulk file",
+    "why": "State publishes a free bulk licence export, updated on weekdays, that includes individual journeyman and apprentice HVAC licences, so it covers field technicians and not only firms.",
+    "evidence": [
+     {
+      "url": "https://scrapebench.dev/guides/how-to-idaho-contractor-license-lookup/",
+      "quote": "would pull in journeymen and apprentices"
+     }
+    ],
+    "people_in_scope": "unknown. Active HVAC contractor-level licences number about 1,248 (1,217 + 28 + 3), and they are mostly businesses. Journeyman and apprentice counts are not published.",
+    "records_basis": "Third-party scrapebench.dev guide (14 Oct 2026) and the Apify listing, both opened. I could not open edopl.idaho.gov (the fetch was blocked), so the bulk page itself is not verified. dopl.idaho.gov names Journeyman HVAC, Specialty Journeyman HVAC and HVAC Apprentice as licence types (seen in a search result only).",
+    "legal": "verify",
+    "legal_basis": "Third-party pages say the bulk list is free, published under the Idaho Public Records Law, and exported as .ods per licence type. I did not see DOPL's own terms or robots.txt. The Apify actor warns that rows may identify individuals and must be handled as personal data.",
+    "new_people": "unknown. If the board-level export includes HVAC journeymen, the count is probably low thousands. That is an unverified guess and I am not turning it into a number.",
+    "issues": [
+     "The URL in the brief is a third-party guide, not the DOPL page.",
+     "The same guide's own FAQ says the actor returns contractor-level licences only (no journeymen), which means the free export of the full HVAC board is the only route to individuals.",
+     "Idaho contractor-level HVAC rows are mostly businesses and do not count.",
+     "Idaho is on the brief's open-state list, so it adds new people, but only after someone opens edopl.idaho.gov and checks the board-level HVAC export."
+    ],
+    "decision": "hold",
+    "score": 69,
+    "rationale": "The DOPL homepage links an official 'Get a List of Licensees' service, and DOPL's FY2026 performance report gives the HVAC Board 7,780 licences. Taking out roughly 1,250 contractor-level licences that are mostly businesses leaves about 6.5K individuals, or about 4.8K new people. The deciding check: open edopl.idaho.gov PubListSearch (our fetcher was refused), export the HVAC board and confirm that journeyman and apprentice rows carry person names and a city.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "not harvestable",
+     "download_url": "https://edopl.idaho.gov/onlineservices/_/ (the 'Search for a Bulk List of Licenses' page). I could not open it.",
+     "format": "Third parties say one .ods spreadsheet per licence type. I did not verify this.",
+     "pattern": "bulk file",
+     "effort": "M",
+     "conditions": [
+      "Not a dead end, but nothing is verified. I could not open the edopl.idaho.gov export page (the fetch tool refused it) or the HVAC board export. I can't confirm that journeyman and apprentice rows carry person names and a city.",
+      "The only licence types I could confirm are contractor-level (HVAC Contractor, HVAC Specialty, HVAC Limited Heating Specialty). They total about 1,249 active licences by a third-party count (Apify listing, seen in a search result only) and are mostly businesses, so they do not count.",
+      "The HVAC board's 7,780 licences in FY2026 comes from the brief's earlier check. I did not re-open that report.",
+      "Next step: a person opens the page in a browser, selects the HVAC board with journeyman and apprentice types, and exports only the first rows. Confirm the header, that person names are present, and what the page's own terms say. Then re-submit.",
+      "If the export is confirmed, drop phone and email, keep name, licence type, city, county and state, and filter to active licences.",
+      "Do not use the Apify or scrapebench actor to get individuals. It excludes journeymen and apprentices, and it adds a paid middle layer (the guide says $0.004 per row)."
+     ]
+    }
+   },
+   {
+    "id": "local-c2",
+    "name": "Wisconsin DSPS Credential/License List Purchasing (HVAC Qualifier)",
+    "url": "https://dspslicenselist.wi.gov/",
+    "publisher": "Wisconsin Department of Safety and Professional Services",
+    "source_type": "government registry",
+    "region": "Wisconsin",
+    "roles": [
+     "HVAC Technician",
+     "HVAC Supervisor (HVAC Qualifier is an individual credential)"
+    ],
+    "access": "paid",
+    "why": "Statutory public list sale of named credential holders by licence type with municipality, at about $15 per licence type plus $4 per 1,000 records, so cheap bulk with no per-record lookup.",
+    "evidence": [
+     {
+      "url": "https://dspslicenselist.wi.gov/",
+      "quote": "$4.00 – fee per 1,000 credential/license records"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The purchase page publishes no counts. dsps.wi.gov (seen in search results only, not opened) calls HVAC Qualifier an individual credential. HVAC Contractor is a separate business credential. A sample purchase is needed to count.",
+    "legal": "verify",
+    "legal_basis": "The page shows a statutory list sale: $15 per credential type plus $4 per 1,000 records, and $2,000 for every credential type. Holders who opted out are reduced to credential number, name, municipality and state. Lists carry email addresses (do not collect). Use and redistribution terms were not seen, so Draup should ask DSPS before buying. This is not a lookup-only source.",
+    "new_people": "unknown. The HVAC Qualifier count is likely in the low thousands, but I have no evidence. The $15 and $4-per-1,000 pricing means a trial purchase is cheap.",
+    "issues": [
+     "A Qualifier is the person who qualifies a business, so most rows are owners or supervisors, not field technicians.",
+     "Some third-party sites say Wisconsin has no statewide HVAC trade licence. That does not contradict the individual Qualifier credential, but it caps the scope.",
+     "Opt-out holders appear with minimal fields.",
+     "The page was not opened beyond its landing text. The standard-list options were not visible."
+    ],
+    "decision": "hold",
+    "score": 56,
+    "rationale": "This is a statutory, cheap bulk sale ($15 per credential type plus $4 per 1,000 records) of named holders with municipality and state. Opted-out holders still appear with name, municipality and state. The deciding check: the active HVAC Qualifier count, plus any other individual HVAC or refrigeration credential DSPS lists, from the standard-list screen or a $15 trial; under about 3K people it is not worth loading.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c3",
+    "name": "Maryland Board of HVACR Contractors – licence search (individual Master, Journeyman, Apprentice licences)",
+    "url": "https://labor.maryland.gov/pq/",
+    "publisher": "Maryland Department of Labor, Division of Occupational and Professional Licensing",
+    "source_type": "government registry",
+    "region": "Maryland",
+    "roles": [
+     "HVAC Technician",
+     "HVAC Mechanic",
+     "HVAC Supervisor (master)"
+    ],
+    "access": "lookup only",
+    "why": "A large state register of individual HVACR licences. Only a lookup was confirmed; a bulk list may be obtainable through a Maryland Public Information Act request, which I did not verify.",
+    "evidence": [
+     {
+      "url": "https://www.labor.maryland.gov/license/min/hvacr-nov2025.pdf",
+      "quote": "There are currently 23,329 active licenses."
+     },
+     {
+      "url": "https://labor.maryland.gov/pq/",
+      "quote": "Check to see if an individual or business is licensed"
+     }
+    ],
+    "people_in_scope": "unknown. The 23,329 figure may include master, journeyman and apprentice licences and the minutes give no split. It is not confirmed to be people only.",
+    "records_basis": "The Board minutes PDF I opened says 'There are currently 23,329 active licenses.' The HVACR query page I opened lists the three search modes only; I did not run any searches.",
+    "legal": "restricted",
+    "legal_basis": "Only per-name, per-location or per-number lookup is offered. Stepping through city or ZIP queries to rebuild a list would be harvesting a lookup tool, which the brief rejects. The Maryland Department of Labor site lists an MPIA (public information act) page, which I did not open. A written request for a bulk list is the only possible route and is unverified.",
+    "new_people": "up to about 17,240 as a ceiling proxy (23,329 x 0.739), only if the licences are all individuals and a bulk file is released through an MPIA request. Not a usable number today. Maryland is in the brief's open list. Overlap with Virginia (reciprocity, shared out-of-state addresses) is likely.",
+    "issues": [
+     "No bulk file confirmed",
+     "Apprentices may be in the count; master licences may belong to a firm's qualifier",
+     "Whether an MPIA request returns names plus city is unconfirmed"
+    ],
+    "decision": "needs_info",
+    "score": 72,
+    "rationale": "This is the largest new pool found: 23,329 active licences, and the board says it licenses individuals. The only public route is a name, location or number lookup, which fails the bulk gate until a records route is confirmed. Exact question for the Maryland Department of Labor: under the MPIA, will you release the active HVACR licensee list (name, licence level, city, state, expiry) as a file, and at what fee and with what reuse terms?",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c1",
+    "name": "Virginia DPOR Regulant Lists – Tradesman (2710) and Residential Tradesman (2709): master and journeyman HVAC",
+    "url": "https://www.dpor.virginia.gov/RegulantLists",
+    "publisher": "Virginia Department of Professional and Occupational Regulation (Board for Contractors, Tradesmen Program)",
+    "source_type": "government registry",
+    "region": "Virginia",
+    "roles": [
+     "HVAC Technician",
+     "HVAC Mechanic",
+     "HVAC Specialist",
+     "HVAC Supervisor (master tradesman)"
+    ],
+    "access": "bulk file",
+    "why": "A free tab-delimited file of named individual master and journeyman HVAC licence holders. It is refreshed every 5 business days (page showed 14 Dec 2026), and the same file also carries electricians, plumbers and gas fitters.",
+    "evidence": [
+     {
+      "url": "https://www.dpor.virginia.gov/RegulantLists",
+      "quote": "Regulant lists* are provided free of charge in electronic format."
+     },
+     {
+      "url": "https://www.dpor.virginia.gov/RegulantLists",
+      "quote": "Phone numbers are not included."
+     },
+     {
+      "url": "https://licensesbystate.com/virginia/",
+      "quote": "Tradesman licenses (master and journeyman electricians, plumbers, HVAC and gas fitters) are individuals"
+     },
+     {
+      "url": "https://www.dpor.virginia.gov/sites/default/files/Records%20and%20Documents/Regulant%20List/tradesman%20designations.pdf",
+      "quote": "JHVA JOURNEYMAN HVAC"
+     }
+    ],
+    "people_in_scope": "9,054 HVAC tradesman licences (7,721 master MHVA, 3,092 journeyman JHVA; the levels sum to more than 9,054, so some people hold both). About 22% of all tradesman licences have an out-of-state address. List 2709 is not counted, so scope is likely higher.",
+    "records_basis": "The licensesbystate.com page, which I opened, tallies the DPOR 2710 file as of 5 Oct 2026 and says tradesman licences are held by individuals. I did not open the 2710 file itself, to avoid a full download. Its column layout is therefore unverified; it comes from a search-result snippet of a third-party Apify scraper page that I did not open.",
+    "legal": "verify",
+    "legal_basis": "The DPOR page says lists are free in electronic format (tab-delimited .txt) and that phone numbers are not included. It states no reuse limits, and licensesbystate lists the reuse terms as 'none stated'. I did not open DPOR's Web Policy or the Virginia privacy and government-data statutes. Expected to clear as a government public record, but confirm the terms, drop email, and use only name, credential, dates and location.",
+    "new_people": "about 6,690 (proxy: 9,054 x (1 - 0.261)). Virginia is in the brief's 'open' states, so it does not overlap known state loads. Probable overlap with Maryland, which has a reciprocity agreement and some out-of-state addresses, and with EPA 608 certificant lists (RSES, ESCO, ACCA, NATE). List 2709 would add more, but it is uncounted.",
+    "issues": [
+     "The 2710 file was not opened, so its real column header is unconfirmed",
+     "Master HVAC holders are mostly firm qualifiers and owners, and some are business principals rather than field technicians",
+     "The 2710 file also holds electricians, plumbers and gas fitters, so filter to MHVA/JHVA",
+     "Alone it adds under 10K people",
+     "The file may hold out-of-state addresses; confirm state for each person"
+    ],
+    "decision": "reject",
+    "score": 77,
+    "rationale": "This is the same DPOR file as local-c1 and is merged there so its people are not counted twice. The scoring and the shortlist decision sit with local-c1.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c2",
+    "name": "Rhode Island DLT Professional Licensee Lists – Mechanical Licenses (bulk text file)",
+    "url": "https://www.ri.gov/DLT/bulklicense/",
+    "publisher": "Rhode Island Department of Labor and Training, Division of Professional Regulation",
+    "source_type": "government registry",
+    "region": "Rhode Island",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician (refrigeration mechanic)",
+     "HVAC Mechanic"
+    ],
+    "access": "paid",
+    "why": "A state-run bulk licensee file with first and last name, city, state and licence type. The cost is a flat fee per file, not per record, so it is a real bulk route; the file also holds phone and email columns, which must be dropped.",
+    "evidence": [
+     {
+      "url": "https://www.ri.gov/DLT/bulklicense/",
+      "quote": "Licensee listings cost $50.00 per occupation (license type) being requested."
+     },
+     {
+      "url": "https://www.ri.gov/DLT/bulklicense/information.php",
+      "quote": "Licensee First Name"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "No count is published. The page says each file holds all currently licensed individuals and corporations for the occupation. The sample.txt I opened is a dummy sprinklerfitter file marked 'not a valid listing'. I could not tell which licence types sit inside 'Mechanical Licenses', or whether they include HVAC and refrigeration. RI is a small state, so the scope is likely small.",
+    "legal": "verify",
+    "legal_basis": "This is a flat $50 fee per file, not per record, so it is a real bulk route, but it is a purchase through a state portal (selection.php, not opened). I did not read the purchase terms or any limits on reuse or redistribution. Collect only name, city, state and licence data.",
+    "new_people": "unknown. Rhode Island is in the brief's open list. Any estimate would be a proxy of individuals x 0.739, and individuals are unknown.",
+    "issues": [
+     "Mix of individuals and corporations in one file",
+     "Licence types inside 'Mechanical Licenses' unconfirmed (may include pipefitters or other trades)",
+     "The file says 'regardless of license status', so expired records may be included",
+     "Purchase terms unread",
+     "Probably only a few thousand people at most"
+    ],
+    "decision": "reject",
+    "score": 48,
+    "rationale": "This is a $50 file per occupation in a small state. It mixes individuals and corporations, its HVAC content inside 'Mechanical' is unconfirmed, and it carries phone and email columns. Even if all of it were HVAC it would add at most low thousands of people, so it scores below the hold band.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c6",
+    "name": "NYC DOB License Info (open data) – oil burner installers and other trade licensees",
+    "url": "https://data.cityofnewyork.us/Housing-Development/DOB-License-Info/t8hj-ruu2",
+    "publisher": "NYC Department of Buildings via NYC Open Data",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "HVAC Technician (oil burner installer, heating)"
+    ],
+    "access": "bulk file",
+    "why": "Daily-updated Socrata CSV of named individual DOB licensees. It contains email/phone columns that must be dropped, and the HVAC slice is only hundreds of people.",
+    "evidence": [
+     {
+      "url": "https://data.cityofnewyork.us/Housing-Development/lic/e6js-98fj",
+      "quote": "licenses and registrations issued by the Department to individuals"
+     }
+    ],
+    "people_in_scope": "about 106",
+    "records_basis": "106 active oil burner installers is the figure on a third-party directory (fiveborotrades.com, search result only, dated 15 Dec 2026). The same snippet says NYC DOB issues no standalone HVAC licence. Other DOB licence types (e.g. refrigeration operating engineer) were not counted, so 106 is a floor for the family.",
+    "legal": "usable",
+    "legal_basis": "NYC Open Data is a government portal. I did not see its terms of use, and the metadata endpoint (/api/views/t8hj-ruu2.json) could not be fetched. Names, licence numbers and business city are public licensing records. The email and phone columns must be dropped. The data is business addresses, so the city is where the person works, not where they live.",
+    "new_people": "about 78 (106 x 0.739). This is a proxy. Almost all of these people are also on NYC DOB lookups and may overlap with Local 891 and the NY 608 lists.",
+    "issues": [
+     "The portal page rendered only the site shell when I opened it, so field and row counts come from a search-result snippet.",
+     "Too small to count against the 10K target.",
+     "Some licence types in the 103K rows are not HVAC (plumbers, electricians, riggers and others); filter on type.",
+     "Business address is the only location."
+    ],
+    "decision": "reject",
+    "score": 48,
+    "rationale": "The HVAC slice is about 106 people, a figure seen only in a search result, against a 349K gap. It is not worth a collector unless NYC refrigeration operating-engineer licences turn out to be large.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c1",
+    "name": "RSES (RETA-RSES) EPA 608 Certificants list",
+    "url": "https://rcd.rses.org/epa_certs",
+    "publisher": "Refrigeration Service Engineers Society (RSES)",
+    "source_type": "certification body",
+    "region": "national",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician",
+     "HVAC Specialist"
+    ],
+    "access": "browsable list",
+    "why": "This is a free, open, single-page list of named people with an EPA 608 credential type and date. It looks like the closest thing to a bulk file in the 608 channel, and it is current to Dec 2026.",
+    "evidence": [
+     {
+      "url": "https://rcd.rses.org/epa_certs",
+      "quote": "individuals who have been certified by RSES since January 2018 and have not opted out"
+     },
+     {
+      "url": "https://rcd.rses.org/epa_certs",
+      "quote": "Name | ID | Type | Date"
+     }
+    ],
+    "people_in_scope": "unknown. My rough extrapolation from the first ~1,000 rows seen (surnames A to 'Cap') is a few thousand to under 10K rows, low confidence. Some people appear twice, and a few rows are out of alphabetical order.",
+    "records_basis": "The page returned a single very long alphabetical table that was cut off mid-C in my fetch, so I could not count it. It covers people certified by RSES since January 2018 who have not opted out.",
+    "legal": "verify",
+    "legal_basis": "The page says it is published under the 2018 EPA certification-provider rules, with an email opt-out for listed people. No reuse terms were seen and I did not check robots.txt or site terms. It is not a government record. The opt-out shows listed people expect limited use, so get RSES's terms or consent before any collection. Never collect the contact email on the page.",
+    "new_people": "unknown (the proxy would be individuals x 0.739, but the count is unknown). It overlaps heavily with ESCO, ACCA and NATE 608 lists and with state licence holders, so incremental yield is lower.",
+    "issues": [
+     "No city, county or state on any row, so it fails the brief's 'at least a location' requirement",
+     "No employer or job title; it records a credential only",
+     "Contains duplicate entries and data-quality errors",
+     "Opt-out regime"
+    ],
+    "decision": "reject",
+    "score": 43,
+    "rationale": "The page is a single long list of named 608 certificants, current to Dec 2026, but its only columns are Name, ID, Type and Date. With no location it fails the brief's must-have. The ID column also mixes formats and should never be collected.",
+    "gate_failed": "must_have: no city, county or state on any row",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c2",
+    "name": "RSES – EPA 608 Certified Individuals registry",
+    "url": "https://rses.org/page/epa-certifications",
+    "publisher": "Refrigeration Service Engineers Society (RSES) Educational Foundation",
+    "source_type": "association",
+    "region": "national",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician",
+     "HVAC Specialist"
+    ],
+    "access": "browsable list",
+    "why": "RSES posts its 608 certificants as one long browsable page with name, type and date. This could be a samplable list of individual HVACR technicians, so it needs a robots and terms check and a size check.",
+    "evidence": [
+     {
+      "url": "https://rses.org/page/epa-certifications",
+      "quote": "approved by the EPA to administer Section 608 certification testing"
+     },
+     {
+      "url": "https://castleporttestprep.com/epa-608-certification-lookup/",
+      "quote": "Long single page; use your browser's find"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened rses.org/page/epa-certifications. It is only a landing page with a link to the registry. The registry URL (rses.org/page/RSES_EPA_608_Certified_Technicians) was named in a search snippet, but the fetch tool refused it, so I never saw the list or any count.",
+    "legal": "verify",
+    "legal_basis": "The list is published because EPA requires it (40 CFR 82.161(b)(6), search result only), and RSES states that no contact data or SSN is included (proctor manual, search result only). I did not open robots.txt or the site terms. Technicians can opt out.",
+    "new_people": "unknown. The registry was not opened. Likely overlaps with ESCO, NATE and the state licence lists.",
+    "issues": [
+     "Registry page not opened, so fields and size are unverified.",
+     "A single very long page per a third-party guide, which suggests it can be sampled but not paged.",
+     "Coverage starts in 2018 and excludes opt-outs.",
+     "RSES calls itself one of the largest 608 programs, but that is a claim, not a count."
+    ],
+    "decision": "reject",
+    "score": 43,
+    "rationale": "This is the same RSES list as industry-c1, reached through a landing page. The analyst never saw the rows, and my recheck shows no location fields, which contradicts the 'City, State' mapping in this profile.",
+    "gate_failed": "must_have: no city, county or state on any row",
+    "harvest": null
+   },
+   {
+    "id": "gov-c5",
+    "name": "Oklahoma Construction Industries Board – Find Licensee tool (mechanical journeyman, contractor, apprentice)",
+    "url": "https://oklahoma.gov/cib.html",
+    "publisher": "Oklahoma Construction Industries Board",
+    "source_type": "government registry",
+    "region": "Oklahoma",
+    "roles": [
+     "HVAC Mechanic (mechanical journeyman)",
+     "HVAC Technician"
+    ],
+    "access": "lookup only",
+    "why": "The state licenses individual mechanical journeymen and contractors. One third-party scraper listing (search result only, not opened) says all CIB licences are held by persons and the board publishes no addresses. The official route is a search tool, and no bulk file was found.",
+    "evidence": [
+     {
+      "url": "https://oklahoma.gov/cib.html",
+      "quote": "Search Building & Home Inspectors, Electrical, Mechanical, and Plumbing Licensees."
+     },
+     {
+      "url": "https://oklahoma.gov/cib/your-industry/mechanical.html",
+      "quote": "Become a Mechanical Journeyman"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The pages I opened give no count. They link to a licensee search for building and home inspectors, electrical, mechanical and plumbing licensees. A third-party claim that all licences are held by persons is search-result only and unverified.",
+    "legal": "restricted",
+    "legal_basis": "The tool is per-licensee search only, with no bulk file, API or published list on the pages I opened. Only an open-records request could give a list, and that is not verified.",
+    "new_people": "unknown. Oklahoma is in the brief's open list.",
+    "issues": [
+     "Search tool not opened",
+     "Per-person lookup fails the bulk gate"
+    ],
+    "decision": "reject",
+    "score": 40,
+    "rationale": "The official route is a search tool, and the analyst never opened it. The individual-person and no-export claims come only from a third-party scraper.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "local-c5",
+    "name": "Utah DOPL – Professionals licensed in Utah list service (contractor licences incl. HVAC classification)",
+    "url": "https://secure.utah.gov/datarequest/index.html",
+    "publisher": "Utah Division of Professional Licensing via utah.gov Data Request",
+    "source_type": "government registry",
+    "region": "Utah",
+    "roles": [
+     "HVAC Technician",
+     "HVAC contractor-qualifier"
+    ],
+    "access": "paid",
+    "why": "A statutory bulk list route (GRAMA) at $0.01 per record. Contractor rows may be businesses, so individuals need a check, and the list suppresses address and phone unless approved.",
+    "evidence": [
+     {
+      "url": "https://secure.utah.gov/datarequest/index.html",
+      "quote": "Full List price $0.01 per record - Subscribers Only"
+     },
+     {
+      "url": "https://secure.utah.gov/datarequest/professionals/listExample.html",
+      "quote": "DOPL does not include telephone numbers or mailing addresses on the lists"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The list service and its example page publish no counts. The brief says Utah licenses HVAC only as a contractor classification, so most rows may be businesses; I could not confirm it from these pages.",
+    "legal": "verify",
+    "legal_basis": "The list service cites Utah's public-records act (GRAMA). Pricing: $5 minimum covers 200 records, then $0.03 per record, or $0.01 per record for the full list to subscribers. The example page says DOPL leaves out phone numbers and mailing addresses unless the requester qualifies for an exception. The privacy wording covers both individuals and entities. Reuse terms were not seen.",
+    "new_people": "unknown, probably small. Utah's HVAC credential appears to be at contractor level, so I count none until a sample proves individuals.",
+    "issues": [
+     "The page does not show whether a city is included once addresses are withheld.",
+     "The example row is a generic 'Contractor' profession, not an HVAC board with individual technicians.",
+     "This path adds cost and very probably few named field technicians."
+    ],
+    "decision": "reject",
+    "score": 40,
+    "rationale": "Utah's HVAC credential appears to be held at contractor level, so the rows are probably businesses. The list is paid per record and leaves out addresses, so even the city may be missing.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c4",
+    "name": "Kentucky DHBC Licensee Search – Journeyman HVAC Mechanic, Master HVAC Contractor, HVAC Apprentice Registration",
+    "url": "https://dhbc.ky.gov/Search/HBC_List_Licensees.aspx",
+    "publisher": "Kentucky Public Protection Cabinet, Department of Housing, Buildings and Construction (Division of HVAC)",
+    "source_type": "government registry",
+    "region": "Kentucky",
+    "roles": [
+     "HVAC Mechanic (journeyman)",
+     "HVAC Technician",
+     "HVAC Supervisor (master)"
+    ],
+    "access": "lookup only",
+    "why": "The state licenses individual journeyman HVAC mechanics. The search accepts partial names and filters by licence type and status, but I could not tell whether results can be paged or exported.",
+    "evidence": [
+     {
+      "url": "https://dhbc.ky.gov/Search/HBC_List_Licensees.aspx",
+      "quote": "Journeyman HVAC Mechanic"
+     },
+     {
+      "url": "https://dhbc.ky.gov/newstatic_Info.aspx?static_ID=573",
+      "quote": "licensee data can be searched using the link below"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "No count is published. The form lists 'Journeyman HVAC Mechanic', 'Master HVAC Contractor' and 'HVAC Apprentice Registration' under the Division of HVAC. The Master HVAC Contractor type may be a business, because the same list separates electrician 'Business' and 'Individual' types.",
+    "legal": "restricted",
+    "legal_basis": "This is a name or number search form with no export seen. The page carries a noindex robots meta tag. A bulk list could only come from an open-records request (the Public Protection Cabinet has an Open Records page, not opened).",
+    "new_people": "unknown. Kentucky is in the brief's open list.",
+    "issues": [
+     "Pagination or export untested; I ran no query",
+     "Individuals versus businesses unconfirmed for the master type"
+    ],
+    "decision": "reject",
+    "score": 39,
+    "rationale": "Kentucky licenses individual journeyman HVAC mechanics, but the only route seen is a name or number search, and the page carries a noindex tag. Next run: ask the Public Protection Cabinet whether an open-records list request exists, and get a count.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "industry-c2",
+    "name": "ESCO Institute EPA Section 608 Certified technician search",
+    "url": "https://www.escogroup.org/training/certifiedepa608.aspx",
+    "publisher": "ESCO Institute / HVAC Excellence",
+    "source_type": "certification body",
+    "region": "national",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician",
+     "HVAC Specialist",
+     "HVAC Mechanic"
+    ],
+    "access": "lookup only",
+    "why": "ESCO is one of the biggest 608 certifiers, and its public list carries name, city, state and ZIP. Whether it can be paged without a name is untested, so it is probably lookup-only and a partnership request may be needed.",
+    "evidence": [
+     {
+      "url": "https://www.escogroup.org/training/certifiedepa608.aspx",
+      "quote": "Please use the form below to search for EPA Section 608 certified technicians."
+     },
+     {
+      "url": "https://www.escogroup.org/training/certifiedepa608.aspx",
+      "quote": "Last Name | First Name | City | State | Zip Code"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened the page. It shows an empty search form and an empty results grid reading 'Page 1 of 1'. I ran no queries, and ESCO publishes no count.",
+    "legal": "restricted",
+    "legal_basis": "This is a form-driven search with no bulk file. Whether it can be paged without a name was not tested. ESCO's privacy policy and terms were not opened. A partnership or bulk-list request to ESCO is the realistic route.",
+    "new_people": "unknown. ESCO is a large 608 certifier, but there is no published count. Its list would overlap RSES, ACCA and NATE.",
+    "issues": [
+     "Lookup-only",
+     "Credentials without job title or employer",
+     "Terms not read"
+    ],
+    "decision": "reject",
+    "score": 36,
+    "rationale": "This is a form-driven search with name, city and state, and it offers no export. Enumerating it would mean harvesting a lookup, so it goes to the EPA 608 certifier partnership pool.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c1",
+    "name": "ESCO Institute – EPA Section 608 Certified technician list",
+    "url": "https://www.escogroup.org/Training/CertifiedEpa608.aspx",
+    "publisher": "ESCO Institute (ESCO Group / HVAC Excellence)",
+    "source_type": "certification body",
+    "region": "national",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician",
+     "HVAC Mechanic",
+     "HVAC Specialist"
+    ],
+    "access": "lookup only",
+    "why": "The legally required public list of named EPA 608 refrigerant-handling holders, with city and state, from the biggest 608 certifier. It could add many HVAC technicians who hold no state licence.",
+    "evidence": [
+     {
+      "url": "https://www.escogroup.org/Training/CertifiedEpa608.aspx",
+      "quote": "Please use the form below to search for EPA Section 608 certified technicians."
+     },
+     {
+      "url": "https://www.escogroup.org/Training/CertifiedEpa608.aspx",
+      "quote": "Last Name, First Name, City, State, Zip Code, Core, Type I, Type II, Type III,…"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page shows a search form and an empty grid ('Page 1 of 1') until a search is run. No total is published.",
+    "legal": "restricted",
+    "legal_basis": "It is one-person-at-a-time search, which the brief rejects as lookup-only. The ESCO privacy page (opened) grants no right to harvest. Secondary sources (search result only) say 40 CFR 82.161(b)(6) requires the list and an opt-out. Draup would need ESCO's written permission or a data-sharing deal.",
+    "new_people": "unknown. Cannot be sized without bulk access. If ESCO agrees to a bulk file this could be the largest single source, but that is speculation.",
+    "issues": [
+     "No bulk export or paging was seen, and enumerating by name would be harvesting.",
+     "Many 608 holders are not working HVAC technicians, so some of this list is out of scope.",
+     "Overlaps heavily with NATE, RSES and state licence lists.",
+     "Opt-outs are excluded from the public list."
+    ],
+    "decision": "reject",
+    "score": 36,
+    "rationale": "This is the same ESCO search as industry-c2. It is merged into the 608 partnership pool.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c4",
+    "name": "IUOE Local 891 – Section 608 Technician Certification lists (annual PDFs)",
+    "url": "https://local891.com/wp-content/uploads/2024/12/Section-608-Certification-List.2024-Local-891.pdf",
+    "publisher": "International Union of Operating Engineers Local 891 (NY/NJ)",
+    "source_type": "association",
+    "region": "New York / New Jersey",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician",
+     "building engineers"
+    ],
+    "access": "bulk file",
+    "why": "A union certifier posts a plain PDF of names, city and 608 type. It shows the pattern for the roughly 87 approved programs that must publish lists. It is too small to matter by itself.",
+    "evidence": [
+     {
+      "url": "https://local891.com/wp-content/uploads/2024/12/Section-608-Certification-List.2024-Local-891.pdf",
+      "quote": "Section 608 Technician Certification Program 2024"
+     }
+    ],
+    "people_in_scope": "31",
+    "records_basis": "I opened the PDF and counted the rows: 31 named people, all certified Mar-Jun 2024. The 2017, 2022 and 2023 PDFs were seen only in search results and not opened.",
+    "legal": "verify",
+    "legal_basis": "A union posts the list because EPA requires 608 certifiers to publish one (secondary sources, search result only). It has names, city and cert type, with no contact data. I did not check local891.com robots.txt or terms, and the list is subject to the opt-out right.",
+    "new_people": "about 23 for 2024 (31 x 0.739). Proxy. Earlier years might add a few dozen more. Likely overlaps NYC DOB licensees and the NY/NJ state lists.",
+    "issues": [
+     "Tiny.",
+     "Many are building or operating engineers, not HVAC technicians.",
+     "Most cities are NYC boroughs, with no state column.",
+     "Not worth a collector on its own."
+    ],
+    "decision": "reject",
+    "score": 35,
+    "rationale": "The 2024 PDF has 31 people, mostly building engineers. It is far too small to justify a collector.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c4",
+    "name": "Oklahoma Construction Industries Board – mechanical journeyman, apprentice and contractor licences",
+    "url": "https://apify.com/scrapebench/oklahoma-contractor-license-lookup",
+    "publisher": "Oklahoma Construction Industries Board (CIB). The URL given is a third-party scraper page that describes the CIB search.",
+    "source_type": "government registry",
+    "region": "Oklahoma",
+    "roles": [
+     "HVAC Technician (HVAC/refrigeration journeyman)",
+     "Refrigeration Technician",
+     "HVAC Mechanic"
+    ],
+    "access": "lookup only",
+    "why": "Names and city are published for individual mechanical (HVAC/R) licence holders, but the official source is a search with no export. It would need a records request to the CIB.",
+    "evidence": [
+     {
+      "url": "https://apify.com/scrapebench/oklahoma-contractor-license-lookup",
+      "quote": "The CIB licenses individuals: no company, address or phone."
+     },
+     {
+      "url": "https://apify.com/scrapebench/oklahoma-contractor-license-lookup",
+      "quote": "no export button and no download"
+     }
+    ],
+    "people_in_scope": "unknown. Third-party figures give 2,400+ active mechanical contractor licences (held by named persons). The journeyman and apprentice split is not stated.",
+    "records_basis": "Apify listing for a third-party scraper (opened). The official CIB search was not opened; its address in the listing could not be fetched. Counts are the scraper author's own.",
+    "legal": "restricted",
+    "legal_basis": "The scraper's description says the official CIB search offers no export and no download, and shows one trade or name at a time. That makes it lookup-only under the brief's rules, and the scraper itself says users must honour source terms. Draup could ask CIB for a bulk list under the Oklahoma Open Records Act, but I did not verify that route or the CIB terms. The only usable bulk copy is a paid third-party scrape.",
+    "new_people": "unknown. If the mechanical individual population is several thousand, new people would be roughly 74% of that. I could not verify it, so I am not giving a number.",
+    "issues": [
+     "The URL given is a third-party scraper, not the board.",
+     "Licence numbers are not unique across trades.",
+     "No street address, phone or email is published, so the name is confirmed by city only.",
+     "Bulk route would need a public-records request; no sign one exists."
+    ],
+    "decision": "reject",
+    "score": 33,
+    "rationale": "This is the same CIB source as gov-c5, described by a paid scraper. The only bulk copy is a third-party scrape, which Draup should not use.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "industry-c4",
+    "name": "The Training Center (NJ) EPA 608/609/A2L technician lookup",
+    "url": "https://www.thetrainingcenter.com/epa-technician-lookup",
+    "publisher": "The Training Center",
+    "source_type": "certification body",
+    "region": "national (students from many states; NJ-based)",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician"
+    ],
+    "access": "lookup only",
+    "why": "Rows carry name, certificate type, date, city, state and ZIP. The page I opened requires a typed last name. Older versions of the page appear in search results as static tables.",
+    "evidence": [
+     {
+      "url": "https://www.thetrainingcenter.com/epa-technician-lookup",
+      "quote": "Enter a technician's LAST name in the search box below"
+     },
+     {
+      "url": "https://www.thetrainingcenter.com/epa-technician-lookup",
+      "quote": "Certification | Certification No | Date Passed | First | Last | City | State…"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened the page: it loads an empty table and says 'Type at least 2 letters to search'. A last name must be typed. The ~57,500 certificate numbers in the scout's notes were not confirmed. The list also covers EPA 609 (vehicle AC), which is not HVAC.",
+    "legal": "restricted",
+    "legal_basis": "The page is a one-name-at-a-time verification tool, which is lookup-only under the brief's rules. I did not open its Terms & Conditions or robots.txt. Enumerating last names to harvest the whole directory would be scraping around a lookup and is not recommended. A data-sharing request to the school is the only clean route.",
+    "new_people": "unknown. Not collectable in bulk today.",
+    "issues": [
+     "The scout's static-table versions were not seen.",
+     "The 608 population also overlaps with state licence lists and other certifiers.",
+     "A partnership with the school would be required."
+    ],
+    "decision": "reject",
+    "score": 31,
+    "rationale": "It needs a typed surname before it shows anything, so it is lookup-only. It also mixes in EPA 609 vehicle-AC certificates, which are out of scope.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "industry-c5",
+    "name": "Mainstream Engineering (EPATest.com) Certification Credentials Lookup",
+    "url": "https://securesite.mainstream-engr.com/cert-lookup/",
+    "publisher": "Mainstream Engineering Corporation",
+    "source_type": "certification body",
+    "region": "national",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician"
+    ],
+    "access": "lookup only",
+    "why": "Mainstream is an EPA-approved certifier with remote testing and Spanish exams. Its list has city and state, but it is a one-at-a-time lookup. Use it only as a partnership route.",
+    "evidence": [
+     {
+      "url": "https://securesite.mainstream-engr.com/cert-lookup/",
+      "quote": "search by Name or Certification Number below and click \"Submit\""
+     },
+     {
+      "url": "https://securesite.mainstream-engr.com/cert-lookup/",
+      "quote": "First Name: Last Name: City: State: Zip Code:"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened the page. It shows only a search form (name fields or certification number) and no results or counts.",
+    "legal": "restricted",
+    "legal_basis": "The page says to search by name or certification number for one named individual, so it is lookup-only. I did not see terms or robots.txt. Treat any harvesting as out of bounds; the route would be a partnership or data-sharing agreement.",
+    "new_people": "unknown. Not collectable in bulk today.",
+    "issues": [
+     "Returns only certificates issued by Mainstream.",
+     "I did not see the result columns, so the field mapping is from the form inputs only."
+    ],
+    "decision": "reject",
+    "score": 30,
+    "rationale": "This is a one-person lookup by name or certificate number. It belongs only in the 608 partnership pool.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c5",
+    "name": "Maritime Institute – EPA 608 technician master list (PDF)",
+    "url": "https://maritimeinstitute.com/epa-608-technicians/",
+    "publisher": "Maritime Institute (Norfolk VA / San Diego CA / Everett WA)",
+    "source_type": "certification body",
+    "region": "national (marine-engineering trainees; sites in VA, CA, WA)",
+    "roles": [
+     "Refrigeration Technician"
+    ],
+    "access": "bulk file",
+    "why": "Another certifier that publishes a named PDF list, which the EPA rule requires. Its trainees are mostly mariners, so the HVAC fit is weak.",
+    "evidence": [
+     {
+      "url": "https://maritimeinstitute.com/epa-608-technicians/",
+      "quote": "posted this list of technicians certified with us through December 31, 2025"
+     }
+    ],
+    "people_in_scope": "about 800 raw, 0 that meet the location rule",
+    "records_basis": "I opened the master-list PDF (EPA-CERTIFICATION-MASTER-LIST-2025.pdf, 44 pages). About 45 rows per page across roughly 18 name pages gives about 800. That is my page-count estimate, not a published count. Certificate numbers run from EPA-000-14 to EPA-223-031825.",
+    "legal": "verify",
+    "legal_basis": "The page says it is published because EPA requires it and invites opt-outs by email. It has no contact data. I did not check robots.txt or the site terms.",
+    "new_people": "0 usable (about 590 raw proxy = 800 x 0.739, but no location). Trainees are mostly mariners, so HVAC fit is weak.",
+    "issues": [
+     "No city or state, so it fails the must-have.",
+     "Stale (March 2025 data despite a 'through Dec 2025' claim).",
+     "Layout spreads names and dates over separate PDF pages; parsing needs care.",
+     "Marine engineers are mostly out of scope for HVAC."
+    ],
+    "decision": "reject",
+    "score": 30,
+    "rationale": "About 800 rows of mostly marine trainees, with no location column and no data after March 2025. It fails the must-have.",
+    "gate_failed": "must_have: no city, county or state",
+    "harvest": null
+   },
+   {
+    "id": "industry-c6",
+    "name": "International Development Institute (IDI) New York – EPA 608 certified technicians",
+    "url": "https://idinewyork.com/certifications/",
+    "publisher": "International Development Institute (IDI), New York",
+    "source_type": "other",
+    "region": "New York (NYC area)",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician"
+    ],
+    "access": "browsable list",
+    "why": "This is a small, open, fully browsable example of a school-run 608 list with name, city and state. It shows the pattern across about 80 EPA-approved certifiers, but adds very few people by itself.",
+    "evidence": [
+     {
+      "url": "https://idinewyork.com/certifications/",
+      "quote": "The Names of persons listed below have been certified"
+     },
+     {
+      "url": "https://idinewyork.com/certifications/",
+      "quote": "Full Name | SID# | City | State | Certification date | Certification type"
+     }
+    ],
+    "people_in_scope": "about 10",
+    "records_basis": "I opened the page and counted ten rows. The serial numbers suggest the full list might be larger, but only ten rows were shown.",
+    "legal": "verify",
+    "legal_basis": "The page publishes the names openly, but a private school's list of its students is not a government record. I did not see the site's terms or robots.txt. Names with certification outcomes are personal data and may be republished without the people's knowledge.",
+    "new_people": "about 7 (10 x 0.739). Negligible, and it is a proxy.",
+    "issues": [
+     "Tiny and stale.",
+     "State column looks unreliable.",
+     "Not worth effort except as an example of the school-list pattern."
+    ],
+    "decision": "reject",
+    "score": 28,
+    "rationale": "About 10 visible rows, with a last date of May 2022 and an unreliable state column. It has negligible value.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c3",
+    "name": "ACCA Section 608 Certified Technicians",
+    "url": "https://hvac-contractors.acca.org/epa-608-certified",
+    "publisher": "Air Conditioning Contractors of America (ACCA)",
+    "source_type": "association",
+    "region": "national",
+    "roles": [
+     "HVAC Technician",
+     "HVAC Specialist",
+     "Refrigeration Technician"
+    ],
+    "access": "lookup only",
+    "why": "This is a large industry certifier that must publish a technician list under EPA rules. The 300K figure is lifetime; the public list is probably much smaller because it only covers 2017 onwards and allows opt-outs.",
+    "evidence": [
+     {
+      "url": "https://www.acca.org/certification/epa",
+      "quote": "ACCA has certified over 300,000 people"
+     },
+     {
+      "url": "https://hvac-contractors.acca.org/epa-608-certified",
+      "quote": "ACCA has posted the following list of technicians certified with ACCA."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page says ACCA posts a list of technicians it has certified under EPA rules, but gives no count and no fields. The 300,000 all-time figure comes from a different ACCA page that I did not open, so treat it as search-result only.",
+    "legal": "restricted",
+    "legal_basis": "Per-name search only, with no bulk file seen. Terms not read; a partnership request to ACCA would be needed.",
+    "new_people": "unknown. It overlaps with RSES, ESCO and NATE.",
+    "issues": [
+     "Fields unseen",
+     "Lookup-only",
+     "Probably well below the 300K lifetime figure"
+    ],
+    "decision": "reject",
+    "score": 27,
+    "rationale": "The list is a per-name search box, and its fields were never seen. The '300,000 certified' figure is lifetime and was not opened by the analyst, so it goes to the 608 partnership pool unsized.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c3",
+    "name": "Tap The Trades – MEP talent database",
+    "url": "https://tapthetrades.com/",
+    "publisher": "TAPMYTRADES.COM LLC (Tampa, FL)",
+    "source_type": "platform",
+    "region": "national (all 50 states claimed)",
+    "roles": [
+     "HVAC Technician",
+     "Refrigeration Technician",
+     "HVAC Supervisor",
+     "chiller/boiler/controls techs"
+    ],
+    "access": "paid",
+    "why": "A trades-only candidate database with EPA, NATE and union credentials on each profile. Employer access is paid, from $1,499 a month, and scraping or reselling is banned. At most it is a partnership or data-licence conversation, not a collection source.",
+    "evidence": [
+     {
+      "url": "https://tapthetrades.com/",
+      "quote": "Companies search a database of HVAC, chiller, boiler, controls, and pipefitting professionals"
+     },
+     {
+      "url": "https://tapthetrades.com/terms",
+      "quote": "They may not scrape the candidate database, build an unrelated contact list, resell profiles"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The terms page (opened) says candidates control profile visibility and that employers search authorised candidate profiles. It gives no counts.",
+    "legal": "restricted",
+    "legal_basis": "The terms (opened) bar employers from scraping the candidate database, building an unrelated contact list or reselling profiles. They also bar copying, scraping or reselling the Service. Candidates must opt in to visibility. The only route is a data-licence or partnership agreement.",
+    "new_people": "unknown. Not a collection source.",
+    "issues": [
+     "Behind employer accounts (paid, per the scout).",
+     "Candidate profiles are not a public list.",
+     "No named public list exists to sample."
+    ],
+    "decision": "reject",
+    "score": 26,
+    "rationale": "This is a private, opt-in candidate database behind paid employer accounts, and its terms forbid scraping and resale. The only route would be a commercial data licence, and the number of workers is unknown.",
+    "gate_failed": "legally restricted (terms ban scraping and resale)",
+    "harvest": null
+   }
+  ],
+  "recommendation": "1) Load Virginia DPOR list 2710 now: filter to MHVA/JHVA, drop the street-address and email columns, and do a header-only check of list 2709 to add Residential Tradesman HVAC holders. 2) Have someone open Idaho DOPL's 'Get a List of Licensees' in a browser, export the HVAC Board and confirm journeyman and apprentice person rows; if confirmed, promote it (about 6.5K people). 3) File a Maryland MPIA request for the 23K-licence HVACR list, and open-records requests to Kentucky DHBC and Oklahoma CIB, while buying the $15 Wisconsin HVAC Qualifier trial list only if a count shows at least 3K. 4) Open one partnership conversation with ESCO and ACCA for EPA 608 lists, the only national channel that reaches unlicensed technicians.",
+  "partners": [
+   {
+    "name": "Maryland HVACR licensee list",
+    "holder": "Maryland Department of Labor, Board of HVACR Contractors",
+    "people": "23329",
+    "why": "Ask for the active licensee file (name, level, city, state, expiry; no contact data) under the MPIA, with a written statement of reuse terms."
+   },
+   {
+    "name": "EPA Section 608 certifier lists (one pool: ESCO, ACCA, Mainstream, The Training Center, RSES, NATE)",
+    "holder": "ESCO Institute (largest; others overlap)",
+    "people": "0",
+    "why": "Ask ESCO, and then ACCA, for a bulk file of non-opted-out 608 certificants with name, city, state and certification type, under a data-use agreement."
+   }
+  ],
+  "searches": [
+   "data portal HVAC licenses individual journeyman mechanical license dataset download",
+   "Virginia DPOR HVAC tradesman licensee list download",
+   "Utah DOPL licensee list download HVAC OR mechanical OR refrigeration",
+   "Michigan LARA mechanical contractor journeyman HVAC licensee list data",
+   "Massachusetts refrigeration technician license list public records download data.mass.gov",
+   "Iowa OR Maryland OR Minnesota OR Louisiana HVAC mechanical licensed individuals open data Socrata",
+   "Nevada OR North Carolina OR South Carolina OR Tennessee licensee roster download mechanical HVAC journeyman public records",
+   "Maryland Board of HVACR Contractors licensee list data.maryland.gov",
+   "Kentucky HVAC journeyman license roster download Department of Housing Buildings Construction",
+   "Oklahoma Construction Industries Board mechanical journeyman licensee list download",
+   "Idaho Division of Building Safety HVAC journeyman license data download public records list",
+   "Idaho DOPL list of licensees request HVAC journeyman fee",
+   "Iowa Plumbing and Mechanical Systems Board licensed journeyperson list data.iowa.gov",
+   "New Mexico RLD Construction Industries Division mechanical journeyman licensee list download public",
+   "West Virginia OR Rhode Island OR District of Columbia HVAC mechanic license roster public list download",
+   "Maryland Division of Occupational and Professional Licensing request licensee list mailing list data public information",
+   "EPA 608 certified technicians list download certification organization",
+   "HVAC apprenticeship registry list of apprentices journeyman roster union UA local",
+   "HVACR technician licence roster download state board bulk data Socrata mechanical journeyman",
+   "NATE certified technicians directory search HVAC Excellence certified technician registry",
+   "EPA 608 certified technicians list published online Universal Type II name city state certification number opt out",
+   "lista técnicos certificados EPA 608 HVAC directorio certificación refrigeración Estados Unidos",
+   "State Board of Refrigeration Contractors North Carolina licensee list download",
+   "HVAC mechanical licensee data open data portal journeyman csv",
+   "data.gov mechanical contractor journeyman license active individuals Socrata HVAC refrigeration",
+   "SkillsUSA HVAC national champions winners list state",
+   "Maryland HVACR licensed individuals data download Board of HVACR Contractors",
+   "NYC DOB license info open data refrigeration oil burner licensee dataset",
+   "Iowa Plumbing and Mechanical Systems Board licensed mechanical individuals data.iowa.gov",
+   "Virginia DPOR licensee list download HVAC journeyman tradesman data",
+   "Wisconsin DSPS credential holders data download refrigeration HVAC qualifier",
+   "Michigan LARA mechanical journeyman licensee list download open data",
+   "Utah DOPL HVAC licensed individuals list download Maine Massachusetts Minnesota refrigeration license data",
+   "Idaho DOPL HVAC journeyman licensee list spreadsheet download",
+   "Oklahoma Construction Industries Board mechanical journeyman license list download data",
+   "Kentucky HVAC licensee roster download Department of Housing Buildings Construction journeyman mechanic list",
+   "Utah DOPL licensee list request fee data request secure.utah.gov datarequest professionals",
+   "Massachusetts refrigeration technician license list public records Division of Occupational Licensure licensee list request",
+   "Michigan Bureau of Construction Codes mechanical licensee list download journeyman",
+   "HVAC technician directory public profiles certified technicians find a technician",
+   "HVAC technician marketplace app worker profiles terms of service scraping",
+   "HVAC Excellence certified technician registry search",
+   "ESCO Institute EPA 608 certified technician verification list",
+   "Mainstream Engineering EPA 608 certified technician list search",
+   "NATE certified technician directory find a NATE-certified technician by name",
+   "HVAC technicians talent marketplace skilled trades app profiles workers join gig",
+   "RSES certified member technician directory CMS CRT certification roster",
+   "HVAC technician database export people data vendor licensed technicians list United States",
+   "SkillCat EPA 608 certified technicians list published online",
+   "ACCA Section 608 Certified Technicians list",
+   "\"EPA 608\" technicians certified list download spreadsheet certifying program published 82.161",
+   "RSES EPA 608 Certificants list rses.org"
+  ],
+  "rejected_on_sight": [
+   {
+    "name": "Michigan LARA Bureau of Construction Codes – Mechanical Contractor licences (Accela lookup)",
+    "reason": "One record at a time (Accela lookup). Michigan has no journeyman HVAC licence, so records are contractor-level. The detail page appeared only in a search result, not opened."
+   },
+   {
+    "name": "Massachusetts Refrigeration Technician licences (DPL / Office of Public Safety)",
+    "reason": "Lookup only; the licence covers only refrigeration systems of 10 tons or more, so it is a small slice of the family. The 'engineerhunt.org' browse list is a third-party aggregator (search result only) and was not used."
+   },
+   {
+    "name": "Iowa Active Construction Contractor Registrations (data.iowa.gov)",
+    "reason": "The open dataset covers business contractor registrations only (search result only). Individual journeyperson and master HVAC licences are on a lookup only (dial.iowa.gov/i-need/records, search result only)."
+   },
+   {
+    "name": "Apify / ScrapeBench / whoislicensed / GitHub TDLR resellers",
+    "reason": "Third-party resellers or scrapers of the state files, not the original registers. Many are business-level or include phone and email. Not collectable under the rules."
+   },
+   {
+    "name": "State of Ohio Licensure – Individual (data.ohio.gov)",
+    "reason": "The search-result snippet says a login is required, and fetching the page failed. It is not confirmed that the OCILB HVAC licences are in the file. Ohio is already on the brief's lead list."
+   },
+   {
+    "name": "Utah DOPL contractor registry",
+    "reason": "The HVAC licence (S350/H100) is held by the business with a qualifier, and the public tool is lookup only (search results only)."
+   },
+   {
+    "name": "Idaho DOPL 'Get a List of Licensees' (HVAC journeyman and apprentice)",
+    "reason": "Not rejected on merit; unresolved. The homepage lists the 'Get a List of Licensees' function and Idaho issues individual HVAC journeyman certificates. The tool (edopl.idaho.gov) returned a permission error, so output, fees and terms are unchecked. Send to the analyst."
+   },
+   {
+    "name": "NATE EPA 608 technician spreadsheet",
+    "reason": "Already in the brief's leads list (stale at 16 Sep 2024). Skipped."
+   },
+   {
+    "name": "UA union local apprenticeship pages (Locals 290, 72, 614, 404, 123, 803, 484, 250)",
+    "reason": "Marketing and training pages only. No named member or apprentice rosters; the only names are instructors and officers."
+   },
+   {
+    "name": "CHEERS EPA 608 certification lookup",
+    "reason": "Lookup by exact name or cert number with a privacy-policy consent box. It is a newer certifier, approved 2024, so it adds few people."
+   },
+   {
+    "name": "Apify and ScrapeBench contractor-licence scrapers",
+    "reason": "Paid re-packaging of state open data (WA, CO, OR, DE, NJ). It mostly lists contractor businesses and duplicates the brief's known and dead-end state sources. Not a primary source."
+   },
+   {
+    "name": "Castleport / hvacptdata / piyopass EPA 608 guides",
+    "reason": "Secondary explainer pages, used only to find the primary certifier lists. They are not people lists."
+   },
+   {
+    "name": "NC State Board of Refrigeration Contractors",
+    "reason": "Only seen in a search result. Its page says it licenses refrigeration contractors, not technicians, and its licensee database is a lookup. Unverified, so I skipped it."
+   },
+   {
+    "name": "EPA Section 608 certified programs page",
+    "reason": "This is a directory of about 80 certifying organizations, not a people list. Used as the map for follow-up (see notes)."
+   },
+   {
+    "name": "SkillsUSA national and state HVAC competition winners",
+    "reason": "Award lists name only about 3–6 students per year per state, mostly minors. This is far too small to add people, and it carries a privacy risk."
+   },
+   {
+    "name": "Montgomery County MD / Buffalo NY municipal trade licence datasets",
+    "reason": "Buffalo plumber file has 653 rows. Montgomery County is electrician licences and already a dead end for this brief. Both are too small and not HVAC."
+   },
+   {
+    "name": "Michigan LARA Bureau of Construction Codes mechanical contractor licences",
+    "reason": "The MiPLUS lists cover health and occupational licences, not construction codes. Mechanical (HVAC) licences there are contractor licences (about 4,700 HVAC), often held by firms. No bulk file for them was found."
+   },
+   {
+    "name": "Massachusetts DOL refrigeration technician licences",
+    "reason": "A search-by-name system only, with no bulk file. Third-party mirrors exist, but they are not an official list. Lookup-only fails the bulk gate."
+   },
+   {
+    "name": "Maryland Board of HVACR Contractors licensing queries",
+    "reason": "Individuals are licensed (apprentice, journey, master), but access is the labor.maryland.gov/pq lookup by name, licence number or location. No bulk download was found, and third-party sellers offer only business lists."
+   },
+   {
+    "name": "Kentucky DHBC HVAC licensee search",
+    "reason": "The page links only to a search page, searchable by name, licence number or status. No bulk file was seen. Lookup only."
+   },
+   {
+    "name": "Third-party contractor data packs and scrapers (Apify, locationlists, GitHub Texas packs)",
+    "reason": "Resold business-level or paid per-record data. Texas is already loaded. Not a primary government source."
+   },
+   {
+    "name": "Indeed Smart Sourcing – HVAC technician candidate pages",
+    "reason": "I opened it. Profiles are anonymous (no names), contact is paid with a Smart Sourcing plan ('Message with Smart Sourcing'), and the counts are only per-city pages. Failed the named-individual and paid-no-bulk tests."
+   },
+   {
+    "name": "HVACJobsHQ talent board",
+    "reason": "I opened it. It has only 82 profiles, shown as first name plus last initial, so these are not credential-level named records. The terms page I opened grants the site a licence over profile content but does not mention scraping."
+   },
+   {
+    "name": "The Training Center (NJ) EPA technician lookup",
+    "reason": "The opened page redirected to a lookup that needs a last-name search of at least 2 letters. An older list view was seen in search results only. Lookup only."
+   },
+   {
+    "name": "EPA608.com technician list",
+    "reason": "I opened it. It needs exact-spelling search, so it is lookup only. The page also says some records carry a birthday or phone number, which is a privacy risk."
+   },
+   {
+    "name": "CertVerify HVAC 'National EPA 608 Registry'",
+    "reason": "Seen in search results only. It looks like a demo or paid verifier that works from a certificate number. It is not an official registry."
+   },
+   {
+    "name": "Apify state-licence scrapers (scrapesage, scrapebench, peppy_clasp)",
+    "reason": "Seen in search results only. These repackage state board data (TX, OH, CA and others) with phone numbers, so they add no new people beyond the boards. Collecting phone numbers is also against the rules."
+   },
+   {
+    "name": "HVAC email/phone list vendors (infodepots, b2bdataindex, locationscloud, itnowtechnologies)",
+    "reason": "Seen in search results only. These are business-contact lists that sell email addresses and phone numbers, not credential lists. The sources are unclear and the data is paid per record."
+   },
+   {
+    "name": "Skill Tradr, Trade-Bridge, Tap-A-Tech, Qiggz, SkilledTrades.io, HVAC job boards",
+    "reason": "Seen in search results only. These are job boards or marketplaces with gated or paid profiles and no public worker counts. Several terms ban scraping (hvacjobs.io, commercialhvacjobs.com, hvacjobsonly.com)."
+   },
+   {
+    "name": "SkillCat (350K-technician training app)",
+    "reason": "Seen in search results only. Profiles are private. SkillCat is an EPA 608 certifier, but its verification works from a certificate number, so it is lookup only."
+   },
+   {
+    "name": "NATE EPA 608 technician list",
+    "reason": "Already a known lead in the brief (stale to 16 Sep 2024). Skipped."
+   },
+   {
+    "name": "HVAC contractor directories (hvacinformed, hvac.rsvp, hvacprosatyourservice, PVREA Select-HVAC, Angi, Lennox/Trane locators)",
+    "reason": "These list businesses, not people."
+   }
+  ],
+  "cost_usd": 18.3,
+  "finished": "2026-12-17 22:18",
+  "saved": false,
+  "problems": []
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "about": "https://scrapebench.dev/guides/how-to-idaho-contractor-license-lookup/",
+ "saved_at": "2026-12-17 22:22",
+ "value": {
+  "url": "https://scrapebench.dev/guides/how-to-idaho-contractor-license-lookup/",
+  "kind": "page",
+  "result": "wrong_page",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "This page does not list people, so there is nothing to collect here.",
+  "who": "Idaho licensed contractors, mostly businesses, from state licence records",
+  "people": [],
+  "fields": [],
+  "route": {
+   "title": "Find the right page first",
+   "owner": "Product manager",
+   "steps": [
+    "Open the site and find the page that lists people.",
+    "Check that link here."
+   ],
+   "link": null
+  },
+  "alternatives": [
+   {
+    "name": "Idaho Division of Occupational and Professional Licenses",
+    "url": "https://dopl.idaho.gov/",
+    "kind": "official_file",
+    "why": "State licensing body that publishes the free licence list exports described on this page",
+    "opens": true,
+    "already_collected": false
+   }
+  ],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "warn",
+    "detail": "The page links to an API. Ask about it before harvesting."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "1 of 1 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "warn",
+    "detail": "None recognised. Look at a page to be sure."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T16:52:12.247734Z",
+  "saved_at": null
+ }
+}
