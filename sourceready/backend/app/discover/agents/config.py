@@ -14,17 +14,16 @@ MODEL_LEAD = _env("SR_MODEL_LEAD", "claude-opus-5-5")
 MODEL_HARVESTER = _env("SR_MODEL_HARVESTER", "claude-sonnet-5-5")
 MODEL_REPAIR = _env("SR_MODEL_REPAIR", "claude-sonnet-5-5")  # only to fix a reply that is not valid JSON
 
-# Per agent call; max_uses on the web tools enforces them.
-BUDGET = {
-    "scout": {"search": int(_env("SR_SCOUT_SEARCHES", 12)), "fetch": int(_env("SR_SCOUT_FETCHES", 10))},
-    "analyst": {"search": int(_env("SR_ANALYST_SEARCHES", 4)), "fetch": int(_env("SR_ANALYST_FETCHES", 16))},
-    "lead": {"search": int(_env("SR_LEAD_SEARCHES", 2)), "fetch": int(_env("SR_LEAD_FETCHES", 10))},
-    "harvester": {"search": int(_env("SR_HARVEST_SEARCHES", 3)), "fetch": int(_env("SR_HARVEST_FETCHES", 12))},
-}
+# No search or page budget: the agents search and read as much as they need (hackathon choice, 17 Dec).
+# The one limit left is Claude's own: a request may hold at most 1,000,000 tokens. An agent whose
+# conversation nears it stops reading and answers from what it found (llm.ClaudeClient.run), so a
+# run never fails on it. FINISH_AT is that point, as an estimate of the next request's size.
+CLAUDE_MAX_TOKENS = 1_000_000
+FINISH_AT = int(_env("SR_FINISH_AT", 800_000))
 MAX_TOKENS = {"scout": 16000, "analyst": 24000, "lead": 32000, "harvester": 16000}
 ANALYST_CHUNK = int(_env("SR_ANALYST_CHUNK", 8))  # candidates per analyst call; more are split and run in parallel
 MAX_PARALLEL = int(_env("SR_MAX_PARALLEL", 4))
-FETCH_MAX_CONTENT_TOKENS = int(_env("SR_FETCH_MAX_TOKENS", 30000))  # cap on one fetched page, to control cost
+FETCH_MAX_CONTENT_TOKENS = int(_env("SR_FETCH_MAX_TOKENS", 100_000))  # one page; without a cap one huge page could pass Claude's 1M by itself
 WEB_SEARCH_TOOL, WEB_FETCH_TOOL = "web_search_20250305", "web_fetch_20250910"
 TIMEOUT = 900  # seconds for one agent call; a long search turn can take minutes
 

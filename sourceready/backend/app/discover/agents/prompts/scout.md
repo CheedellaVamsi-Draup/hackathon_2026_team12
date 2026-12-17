@@ -11,5 +11,5 @@ Output format:
    "known_lead": false, "evidence": [{"url": "...", "quote": "<=15 words"}],
    "why_relevant": "one sentence", "scout_confidence": "high | medium | low"}],
  "rejected_on_sight": [{"name": "...", "url": "...", "reason": "..."}],
- "notes": "budget used, what you could not cover"}
+ "notes": "what you searched, what you could not cover"}
 Use "{{PREFIX}}" as the id prefix.

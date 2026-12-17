@@ -366,7 +366,7 @@ WHAT_COUNTS = {
 }
 RETURN_FIELDS = ["name", "url", "owner", "is_government", "estimated_individuals", "fields", "access_mode", "update_frequency",
                  "licence_or_terms_note", "evidence_url"]
-BUDGET = {"max_searches": 15, "stop_when": "3 candidates with at least 10K estimated individuals each, or the budget runs out"}
+BUDGET = {"stop_when": "3 candidates with at least 10K estimated individuals each, or nothing new turns up"}  # a goal, not a cap
 BUCKETS = (("loaded_skip", "loaded"), ("leads_send_to_analyst", "lead"), ("dead_ends", "dead"), ("commercial", "commercial"),
            ("not_people_sources", "not_people"))
 

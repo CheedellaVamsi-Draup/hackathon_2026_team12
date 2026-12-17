@@ -73,7 +73,7 @@ export default function AgentTeam({ country, family, run, onRun }: {
         <p className="-mt-1 max-w-3xl text-body text-muted">
           For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>. Four AI scouts search the web in the local language, each from a different
           angle: government registers, industry bodies, local lists and worker platforms. An analyst opens every source, a lead picks the best, and a
-          harvester checks that each can be collected. A run takes about 5 to 10 minutes and costs about $10 to $15.
+          harvester checks that each can be collected. There is no search limit, so a run takes about 5 to 20 minutes and costs about $10, or up to $60 for a broad family.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -117,8 +117,8 @@ function Progress({ run }: { run: AgentRun }) {
   return (
     <LoadingState
       title="The agent team is at work"
-      expected="5 to 10 minutes"
-      slowAfter={900}
+      expected="5 to 20 minutes"
+      slowAfter={1500}
       detail={
         <div className="space-y-3">
           <ol className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-small">

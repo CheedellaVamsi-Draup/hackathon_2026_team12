@@ -149,3 +149,82 @@ live.run("scout", "system", "user", "claude-sonnet-5-5")
 assert ticks[:5] == [(1, 0, 0), (2, 0, 0), (2, 1, 0), (3, 1, 0), (3, 2, 0)], ticks
 assert ticks[-1] == (3, 2, 1) and live.usage.summary()["usd"] > 0
 print("agents: live counters all right")
+
+# No budget, and no failure at Claude's 1M-token limit: an agent keeps going while Claude pauses, and when
+# the next request would be too big it answers from what it found. Every part's cost is counted.
+from app.discover.agents import config as agent_config  # noqa: E402
+from app.discover.agents.llm import approx_tokens, settle  # noqa: E402
+
+assert all("max_uses" not in t for t in ClaudeClient.tools("scout")), "no search or page budget"
+
+
+def usage(i):
+    return NS(input_tokens=1000 * i, output_tokens=100, cache_read_input_tokens=0, cache_creation_input_tokens=0,
+              server_tool_use=NS(web_search_requests=1, web_fetch_requests=1))
+
+
+class Pausing:
+    """Claude that pauses every turn, each time adding a page of `size` characters and a search left unanswered."""
+
+    def __init__(self, size, too_long_after=None):
+        self.size, self.too_long_after, self.streams, self.finished = size, too_long_after, 0, []
+
+    def stream(self, **kw):
+        self.streams += 1
+        if self.too_long_after and self.streams > self.too_long_after:
+            raise RuntimeError("APIStatusError: prompt is too long: 1524595 tokens > 1000000 maximum")
+        n = self.streams
+        content = [{"type": "server_tool_use", "id": f"s{n}", "name": "web_fetch", "input": {}},
+                   {"type": "web_fetch_tool_result", "tool_use_id": f"s{n}", "content": {"url": f"https://x/{n}", "text": "p" * self.size}},
+                   {"type": "server_tool_use", "id": f"open{n}", "name": "web_search", "input": {}}]  # paused before its result
+        outer = self
+
+        class S(LiveStream):
+            def __iter__(self):
+                return iter([])
+
+            def get_final_message(self):
+                return NS(usage=usage(outer.streams), stop_reason="pause_turn", content=content)
+        return S()
+
+    def create(self, **kw):
+        self.finished.append(kw)
+        return NS(usage=usage(1), stop_reason="end_turn", content=[NS(type="text", text='{"candidates": [], "notes": "stopped"}')])
+
+
+old_finish = agent_config.FINISH_AT
+agent_config.FINISH_AT = 50_000  # a small ceiling, so the test is quick
+fake = Pausing(size=20_000)
+agent = ClaudeClient(client=NS(messages=NS(stream=fake.stream, create=fake.create)))
+assert agent.run("scout", "system", "user", "claude-sonnet-5-5") == {"candidates": [], "notes": "stopped"}
+assert 2 < fake.streams < 12, f"it kept going ({fake.streams} turns) until the size neared the ceiling"
+sent = fake.finished[0]
+assert sent["tool_choice"] == {"type": "none"} and sent["messages"][-1]["role"] == "user", "it finishes with tools off"
+assert all(b["type"] != "server_tool_use" or b["id"].startswith("s") for m in sent["messages"][1:-1] for b in m["content"]), \
+    "a search paused before its result is dropped before the finishing question"
+assert approx_tokens("system", sent["messages"][:-1]) < agent_config.FINISH_AT * 1.5
+assert agent.usage.calls[-1]["searches"] == fake.streams + 1 and agent.usage.calls[-1]["usd"] > 0, "every part's cost is counted, the finish too"
+
+# Claude still says "prompt is too long": finish from one step back instead of failing.
+fake2 = Pausing(size=10, too_long_after=3)
+agent2 = ClaudeClient(client=NS(messages=NS(stream=fake2.stream, create=fake2.create)))
+agent2.run("scout", "system", "user", "claude-sonnet-5-5")
+assert fake2.finished and len(fake2.finished[0]["messages"]) == 1 + 2 + 1, "finished from the last accepted size"
+
+# A call that fails still counts what it used.
+class Broken(Pausing):
+    def create(self, **kw):
+        raise RuntimeError("Claude is down")
+
+
+fake3 = Broken(size=20_000)
+agent3 = ClaudeClient(client=NS(messages=NS(stream=fake3.stream, create=fake3.create)))
+try:
+    agent3.run("scout", "system", "user", "claude-sonnet-5-5")
+    raise SystemExit("BAD: a broken finish should fail")
+except RuntimeError:
+    pass
+assert agent3.usage.calls and agent3.usage.calls[-1]["searches"] == fake3.streams, "the failed call's parts are still counted"
+assert settle({"role": "user", "content": "x"}) == {"role": "user", "content": "x"}
+agent_config.FINISH_AT = old_finish
+print("agents: no budget, finishing near the limit, all right")
