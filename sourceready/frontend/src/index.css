@@ -103,6 +103,20 @@
   --shadow-low: 0 1px 1px rgba(164, 169, 174, 0.5);
   --shadow-mid: 0 4px 6px rgba(164, 169, 174, 0.4);
   --shadow-high: 0 6px 16px rgba(164, 169, 174, 0.4);
+
+  /* A bar that slides across while we wait for an answer of unknown length (animate-indeterminate). */
+  --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
+  @keyframes indeterminate {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(250%); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-indeterminate,
+  .animate-spin {
+    animation: none;
+  }
 }
 
 body {

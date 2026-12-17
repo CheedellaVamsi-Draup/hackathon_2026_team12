@@ -1,8 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRightLeft, CircleHelp, KeyRound, MinusCircle, TriangleAlert, Upload } from 'lucide-react'
+import { ArrowRightLeft, CircleHelp, KeyRound, LoaderCircle, MinusCircle, TriangleAlert, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import Steps from '../components/Steps'
-import { KeyMetrics, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
+import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
 import { api } from '../lib/api'
 import type { ColumnMapping, MappingResult, Target } from '../lib/types'
 
@@ -18,6 +18,14 @@ const CONFIDENCE = {
 
 type Source = { name: string; result: MappingResult }
 
+const SAMPLE_NAME = 'Texas licences (TDLR), invented people'
+
+function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
 export default function MappingPage() {
   const input = useRef<HTMLInputElement>(null)
   const [source, setSource] = useState<Source | null>(null)
@@ -26,9 +34,12 @@ export default function MappingPage() {
     mutationFn: async (file: File | null): Promise<Source> =>
       file
         ? { name: file.name.replace(/\.[^.]+$/, ''), result: await api.mapFile(file) }
-        : { name: 'Texas licences (TDLR), invented people', result: await api.mappingSample() },
+        : { name: SAMPLE_NAME, result: await api.mappingSample() },
     onSuccess: setSource,
   })
+  // What is loading right now, for the buttons and the loading panel.
+  const loadingFile = load.isPending ? load.variables : null
+  const loadingSample = load.isPending && load.variables === null
 
   return (
     <div className="space-y-6">
@@ -38,11 +49,13 @@ export default function MappingPage() {
           <p className="text-muted">See where each column goes before we build anything.</p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={SECONDARY} disabled={load.isPending} onClick={() => load.mutate(null)}>
-            Try the Texas example
+          <button type="button" className={`${SECONDARY} inline-flex items-center gap-2`} disabled={load.isPending} onClick={() => load.mutate(null)}>
+            {loadingSample && <LoaderCircle size={16} className="animate-spin" aria-hidden />}
+            {loadingSample ? 'Mapping the example…' : 'Try the Texas example'}
           </button>
           <button type="button" className={`${PRIMARY} inline-flex items-center gap-2`} disabled={load.isPending} onClick={() => input.current?.click()}>
-            <Upload size={16} /> Upload CSV
+            {loadingFile ? <LoaderCircle size={16} className="animate-spin" aria-hidden /> : <Upload size={16} />}
+            {loadingFile ? 'Mapping…' : 'Upload CSV'}
           </button>
           <input
             ref={input}
@@ -61,7 +74,23 @@ export default function MappingPage() {
 
       <Steps />
 
-      {load.isPending && <StateMessage>Working out where each column goes. With AI this can take a minute or two…</StateMessage>}
+      {load.isPending && (
+        <LoadingState
+          key={load.submittedAt}
+          title="Working out where each column goes"
+          detail={
+            loadingFile ? (
+              <>
+                <span className="font-medium">{loadingFile.name}</span> · {fileSize(loadingFile.size)}
+              </>
+            ) : (
+              SAMPLE_NAME
+            )
+          }
+          expected="15 to 60 seconds with AI"
+          slowAfter={90}
+        />
+      )}
       {load.error && <StateMessage tone="error">Could not read this file: {load.error.message}</StateMessage>}
       {targets.error && <StateMessage tone="error">Could not load our column list: {targets.error.message}</StateMessage>}
       {!source && !load.isPending && !load.error && (

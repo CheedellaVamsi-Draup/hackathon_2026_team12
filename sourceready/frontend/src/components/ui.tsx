@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { LoaderCircle, type LucideIcon } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 // Small building blocks that copy the look of ADS components on the Draup platform.
 
@@ -56,6 +56,54 @@ export function KeyMetrics({ title, metrics }: { title: string; metrics: Metric[
         ))}
       </Panel>
     </section>
+  )
+}
+
+/** Seconds since the component appeared, counting up once a second. */
+function useElapsed(): number {
+  const [start] = useState(() => Date.now())
+  const [now, setNow] = useState(start)
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+  return Math.floor((now - start) / 1000)
+}
+
+function formatElapsed(seconds: number): string {
+  return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, '0')}s`
+}
+
+/**
+ * A wait we can't measure (an AI call, opening a website): a spinner, a sliding bar and a
+ * clock, so the page never looks stuck. `expected` says how long it usually takes;
+ * past `slowAfter` seconds a reassurance line appears.
+ */
+export function LoadingState({ title, detail, expected, slowAfter = 60 }: {
+  title: string
+  detail?: ReactNode
+  expected?: string
+  slowAfter?: number
+}) {
+  const elapsed = useElapsed()
+  return (
+    <Panel className="px-4 py-8 sm:px-8">
+      <div role="status" aria-live="polite" className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center">
+        <LoaderCircle size={32} className="animate-spin text-action" aria-hidden />
+        <div className="text-h3 font-medium text-heading">{title}</div>
+        {detail && <div className="text-body">{detail}</div>}
+        <div className="h-1.5 w-full overflow-hidden rounded-sm bg-primary-50" aria-hidden>
+          <div className="h-full w-2/5 rounded-sm bg-action animate-indeterminate" />
+        </div>
+        <div className="text-small text-muted">
+          <span className="font-medium text-body tabular-nums">{formatElapsed(elapsed)}</span>
+          {expected && <> · usually {expected}</>}
+        </div>
+        {elapsed >= slowAfter && (
+          <div className="text-small text-muted">Still working. Larger files and busy moments take longer; keep this page open.</div>
+        )}
+      </div>
+    </Panel>
   )
 }
 

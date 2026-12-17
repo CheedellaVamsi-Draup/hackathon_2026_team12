@@ -3,7 +3,7 @@ import { Bot, CalendarDays, CircleCheck, CircleX, Clock, HardDrive, Hash, Minus,
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Steps from '../components/Steps'
-import { KeyMetrics, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
+import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
 import { api } from '../lib/api'
 import type { HarvestResult } from '../lib/types'
 
@@ -87,7 +87,13 @@ export default function HarvestPage() {
 
       <div aria-live="polite" className="space-y-6">
         {live.isFetching ? (
-          <StateMessage>Opening the site, reading its pages and looking for better ways in. This can take up to a minute…</StateMessage>
+          <LoadingState
+            key={`${url} ${live.dataUpdatedAt} ${live.errorUpdatedAt}`}
+            title="Opening the site, reading its pages and looking for better ways in"
+            detail={<span className="break-all">{url}</span>}
+            expected="10 to 60 seconds"
+            slowAfter={75}
+          />
         ) : url && live.error ? (
           <StateMessage tone="error">{live.error.message}</StateMessage>
         ) : shown ? (
