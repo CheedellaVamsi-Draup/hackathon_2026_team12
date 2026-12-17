@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
-  ArrowRight, Ban, Building2, Check, CircleAlert, CircleCheck, CircleHelp, ChevronDown, Database, ExternalLink, GraduationCap, IdCard, Layers,
+  ArrowRight, Building2, Check, ChevronDown, Database, ExternalLink, GraduationCap, IdCard, Layers,
   MapPinned, Radar, Search, Star, TrendingUp, Wallet, type LucideIcon,
 } from 'lucide-react'
 import { createElement, useMemo, useState, type ReactNode } from 'react'
@@ -26,96 +26,35 @@ function SectionIcon({ section, size = 16 }: { section: string; size?: number })
   return createElement(iconFor(section), { size, className: 'shrink-0', 'aria-hidden': true })
 }
 
-/**
- * The harvest check in plain words. The research sheet says Green, Amber or Red; people see what it means:
- * whether we tried to collect the data, and what happened.
- */
-const TONES: Record<CatalogueSource['tone'], {
-  label: string
-  meaning: string
-  reason: string
-  icon: LucideIcon
-  className: string
-  soft: string
-  text: string
-}> = {
-  green: {
-    label: 'Ready to collect',
-    meaning: 'We tried it: the data downloads freely, as files or an API with no key.',
-    reason: 'What we found:',
-    icon: CircleCheck,
-    className: 'border-success-100 bg-success-50 text-success-600',
-    soft: 'bg-success-50/70',
-    text: 'text-success-600',
-  },
-  amber: {
-    label: 'Possible, with effort',
-    meaning: 'We reached the data, but it needs a free key or sign-up, a check of the terms, or extra work to pull out.',
-    reason: "What's in the way:",
-    icon: CircleAlert,
-    className: 'border-warning-100 bg-warning-50 text-warning-600',
-    soft: 'bg-warning-50/70',
-    text: 'text-warning-600',
-  },
-  red: {
-    label: 'Blocked for now',
-    meaning: 'We tried and were refused: the terms forbid automated collection, or the site turns us away.',
-    reason: "Why it's blocked:",
-    icon: Ban,
-    className: 'border-error-100 bg-error-50 text-error-600',
-    soft: 'bg-error-50/70',
-    text: 'text-error-600',
-  },
-  untested: {
-    label: 'Not tried yet',
-    meaning: 'Researched on paper only. Nobody has tried to collect it, so check it in the next step.',
-    reason: 'What we know:',
-    icon: CircleHelp,
-    className: 'border-line bg-neutral-50 text-neutral-600',
-    soft: 'bg-neutral-50',
-    text: 'text-neutral-500',
-  },
-}
-
-function ToneIcon({ tone, size = 14 }: { tone: CatalogueSource['tone']; size?: number }) {
-  return createElement(TONES[tone].icon, { size, className: 'shrink-0', 'aria-hidden': true })
-}
-
-/** The plain label, plus what the sheet adds after the colour ("Green, except Japan" → "Ready to collect (except Japan)"). */
-function verdictLabel(source: CatalogueSource): string {
-  const label = TONES[source.tone].label
-  if (source.tone === 'untested') return /not testable/i.test(source.verdict) ? "Couldn't be tried yet" : label
-  const rest = source.verdict.replace(/^(green|amber|red)\b[,\s]*/i, '').replace(/^for\s+/i, '').trim()
-  return rest ? `${label} (${rest})` : label
-}
-const TONE_ORDER: CatalogueSource['tone'][] = ['green', 'amber', 'red', 'untested']
+const TONE_ORDER: CatalogueSource['tone'][] = ['green', 'amber', 'untested', 'red']
+// We look for people, so this group opens first.
+const PEOPLE = 'Professional profiles'
 const PRIORITY_ORDER = ['Add first', 'Proposed', 'Not recommended']
 const rank = (list: string[], value: string) => (list.includes(value) ? list.indexOf(value) : list.length)
 
 /** The team's researched sources, grouped by section. Choosing one starts the journey with it. */
 export default function SourceCatalogue({ picked, onPick }: { picked: string; onPick: (id: string) => void }) {
   const catalogue = useQuery({ queryKey: ['catalogue'], queryFn: api.catalogue, staleTime: Infinity })
-  const [section, setSection] = useState('')
+  const [section, setSection] = useState(PEOPLE)
   const [query, setQuery] = useState('')
   const [priority, setPriority] = useState('')
-  const [tone, setTone] = useState('')
 
   const all = useMemo(() => catalogue.data ?? [], [catalogue.data])
-  const sections = useMemo(() => [...new Set(all.map((s) => s.section))], [all])
+  const sections = useMemo(() => [...new Set(all.map((s) => s.section))].sort((a, b) => Number(b === PEOPLE) - Number(a === PEOPLE)), [all])
   // Search and the two filters apply first; the section list then counts what is left.
   const matching = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean)
     return all
-      .filter((s) => (!priority || s.priority === priority) && (!tone || s.tone === tone))
+      .filter((s) => (!priority || s.priority === priority))
       .filter((s) => {
         const text = `${s.id} ${s.name} ${s.where} ${s.gives} ${s.why_add_it} ${s.platform_benefit}`.toLowerCase()
         return words.every((w) => text.includes(w))
       })
       .sort((a, b) => rank(PRIORITY_ORDER, a.priority) - rank(PRIORITY_ORDER, b.priority) || TONE_ORDER.indexOf(a.tone) - TONE_ORDER.indexOf(b.tone))
-  }, [all, query, priority, tone])
+  }, [all, query, priority])
   const shown = section ? matching.filter((s) => s.section === section) : matching
   const chosen = all.find((s) => s.id === picked)
-  const count = (key: 'priority' | 'tone', value: string) => all.filter((s) => s[key] === value).length
+  const count = (value: string) => all.filter((s) => s.priority === value && (!section || s.section === section)).length
 
   if (catalogue.isPending) return <LoadingState title="Loading the source catalogue" />
   if (catalogue.error) return <StateMessage tone="error">Could not load the catalogue: {catalogue.error.message}</StateMessage>
@@ -128,50 +67,22 @@ export default function SourceCatalogue({ picked, onPick }: { picked: string; on
           <div>
             <SectionTitle>Source catalogue</SectionTitle>
             <p className="-mt-1 text-body text-muted">
-              {all.length} sources the team has already researched, in {sections.length} groups. Pick a group, then choose the dataset to check.
+              {all.length} sources the team has researched. Choose one, and the next step checks if we can collect it.
             </p>
           </div>
           <label className="block text-small font-semibold text-ink">
             <span className="inline-flex items-center gap-1.5"><Search size={14} className="text-action" aria-hidden /> Search the catalogue</span>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Headcount, Japan, nurses, pay…" className={INPUT} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Nurses, lawyers, France, Texas…" className={INPUT} />
           </label>
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 w-24 text-small font-semibold text-muted">Priority</span>
             <button type="button" className={chip(priority === '')} aria-pressed={priority === ''} onClick={() => setPriority('')}>All</button>
             {PRIORITY_ORDER.map((p) => (
               <button key={p} type="button" className={chip(priority === p)} aria-pressed={priority === p} onClick={() => setPriority(priority === p ? '' : p)}>
-                {p === 'Add first' && <Star size={12} aria-hidden />} {p} <span className="text-muted">{count('priority', p)}</span>
+                {p === 'Add first' && <Star size={12} aria-hidden />} {p} <span className="text-muted">{count(p)}</span>
               </button>
             ))}
           </div>
-          <fieldset className="space-y-2">
-            <legend className="flex w-full flex-wrap items-baseline justify-between gap-x-3">
-              <span className="text-small font-semibold text-muted">Can we collect it? <span className="font-normal">The team tried each source; pick one to filter.</span></span>
-              {tone && <button type="button" className="text-small font-semibold text-action hover:underline" onClick={() => setTone('')}>Show all</button>}
-            </legend>
-            <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-              {TONE_ORDER.map((t) => {
-                const active = tone === t
-                return (
-                  <button
-                    key={t}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setTone(active ? '' : t)}
-                    className={`rounded-md border p-3 text-left transition ${
-                      active ? `${TONES[t].className} shadow-low ring-2 ring-current/20` : tone ? 'border-line bg-surface opacity-60 hover:opacity-100' : 'border-line bg-surface hover:border-primary-200 hover:shadow-low'
-                    }`}
-                  >
-                    <span className={`flex items-center gap-1.5 font-semibold ${TONES[t].text}`}>
-                      <ToneIcon tone={t} size={16} /> {TONES[t].label}
-                      <span className="ml-auto rounded-full bg-surface px-2 text-tiny font-semibold text-muted">{count('tone', t)}</span>
-                    </span>
-                    <span className="mt-1 block text-small text-body">{TONES[t].meaning}</span>
-                  </button>
-                )
-              })}
-            </div>
-          </fieldset>
         </div>
       </Panel>
 
@@ -229,7 +140,6 @@ function GroupButton({ icon: Icon, label, count, active, onClick }: { icon: Luci
 }
 
 function SourceRow({ source, picked, onPick }: { source: CatalogueSource; picked: boolean; onPick: () => void }) {
-  const tone = TONES[source.tone]
   return (
     <li>
       <Panel className={`p-4 transition sm:p-5 ${picked ? 'border-primary-300 ring-4 ring-primary-100' : 'hover:border-primary-200 hover:shadow-mid'}`}>
@@ -243,19 +153,11 @@ function SourceRow({ source, picked, onPick }: { source: CatalogueSource; picked
               ) : (
                 <Tag>{source.priority}</Tag>
               )}
-              <span title={tone.meaning} className={`inline-flex min-h-6 items-center gap-1.5 rounded-full border px-2.5 text-small font-semibold ${tone.className}`}>
-                <ToneIcon tone={source.tone} size={13} /> {verdictLabel(source)}
-              </span>
               {source.access && <Tag>Access: {source.access}</Tag>}
               <Tag>{source.primacy}</Tag>
             </div>
             <p className="text-body">{source.gives}</p>
-            {source.note && (
-              <p className={`flex gap-2 rounded-md px-3 py-2 text-small text-body ${tone.soft}`}>
-                <span className={`mt-0.5 ${tone.text}`}><ToneIcon tone={source.tone} size={14} /></span>
-                <span><b className="font-semibold text-ink">{tone.reason}</b> {source.note}</span>
-              </p>
-            )}
+            {source.note && <p className="rounded-md bg-neutral-50 px-3 py-2 text-small text-body"><b className="font-semibold text-ink">What we know:</b> {source.note}</p>}
           </div>
           <button
             type="button"
@@ -311,7 +213,6 @@ function ChosenBar({ source }: { source: CatalogueSource }) {
       <div className="min-w-48 flex-1">
         <p className="text-small text-muted">Chosen from {source.section}</p>
         <p className="truncate font-semibold text-ink-strong">{source.id} · {source.name}</p>
-        <p className={`flex items-center gap-1.5 text-small font-medium ${TONES[source.tone].text}`}><ToneIcon tone={source.tone} size={13} /> {verdictLabel(source)}</p>
         {!source.url && <p className="text-small text-warning-600">It names no single site, so add its link on the next step.</p>}
       </div>
       <button

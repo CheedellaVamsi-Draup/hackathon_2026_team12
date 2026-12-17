@@ -97,3 +97,11 @@ try:
 except sample.NoSample as exc:
     print("ok  no sample |", exc)
 print("value, recommendations and samples: all right")
+
+# The catalogue: every row has its own id, a group and words to show, and a people source we tested has a link to check.
+from app.discover.catalogue import catalogue  # noqa: E402
+
+listed = catalogue()
+assert len({s.id for s in listed}) == len(listed) and all(s.section and s.name and s.gives for s in listed)
+assert all(s.url for s in listed if s.section == "Professional profiles")
+print("catalogue: all right,", len(listed), "sources")
