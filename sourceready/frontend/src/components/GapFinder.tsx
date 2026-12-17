@@ -110,7 +110,7 @@ export function FamilyStep({ country, family, frontline, onFamily, onSearch, onB
             <select value={picked} onChange={(e) => onFamily(e.target.value)} className={`${INPUT} cursor-pointer`}>
               <option value="">Choose one of the {data.families.length} families measured for {data.country}</option>
               {data.families.map((f, k) => (
-                <option key={f.name} value={f.name}>{data.source === 'trino' ? `${k + 1}. ${f.name} · ${fmt(f.missing)} missing` : f.name}</option>
+                <option key={f.name} value={f.name}>{data.source !== 'saved' ? `${k + 1}. ${f.name} · ${fmt(f.missing)} missing` : f.name}</option>
               ))}
             </select>
           </label>
@@ -155,12 +155,15 @@ function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }
   const [all, setAll] = useState(false)
   const shown = all ? data.families : data.families.slice(0, 15)
   const t = data.totals
-  // Without Trino every number is 0 and the families are in name order, not ranked.
-  const live = data.source === 'trino'
+  // Real numbers come live from Trino or from the country's stored file (gap_data/). With neither,
+  // every number is 0 and the families are in name order, not ranked.
+  const live = data.source !== 'saved'
   return (
     <div className="space-y-5">
       {data.source === 'trino' ? (
         <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> Live from Trino · {data.as_of}</p>
+      ) : data.source === 'stored' ? (
+        <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> {data.note}</p>
       ) : (
         <p className="flex gap-2 rounded-md border border-warning-100 bg-warning-50 px-3 py-2 text-body">
           <TriangleAlert size={16} className="mt-1 shrink-0 text-warning-600" aria-hidden /> {data.note}
@@ -242,7 +245,7 @@ function FamilyPanel({ country, family, onSearch }: { country: string; family: s
         <div className="min-w-60 flex-1 space-y-1">
           <h3 className="text-h3 font-bold text-ink-strong">{d.family} in {d.country}</h3>
           <p className="text-body">
-            {d.source === 'trino'
+            {d.source !== 'saved'
               ? <>{cov(d.coverage_pct)} covered, about <b>{fmt(d.missing)}</b> people missing · rank {d.rank || '–'} of {d.of} by people missing</>
               : <>0% covered, <b>0</b> people missing <span className="text-muted">· the numbers need Trino</span></>}
           </p>

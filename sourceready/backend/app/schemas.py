@@ -250,7 +250,7 @@ class GapAnalysis(BaseModel):
     """Step 0 for one country: live from Trino, or the saved figures when Trino can't be reached."""
 
     country: str
-    source: Literal["trino", "saved"]
+    source: Literal["trino", "stored", "saved"]  # live; the stored file (gap_data/); the saved families, numbers 0
     as_of: str
     note: str
     frontline: bool
@@ -284,7 +284,7 @@ class GapFamilyDetail(BaseModel):
     over_estimate: bool
     rank: int
     of: int
-    source: Literal["trino", "saved"]
+    source: Literal["trino", "stored", "saved"]  # live; the stored file (gap_data/); the saved families, numbers 0
     as_of: str
     known: list[KnownSource]
     look_first: list[str]

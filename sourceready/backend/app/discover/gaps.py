@@ -181,14 +181,21 @@ GROUP BY 1"""
 
 def _live(country: str, query: Callable[[str], list[list]]) -> dict:
     """Workforce and profiles per family for one country, from Trino."""
+    return numbers(country, query(workforce_sql(country)), lambda: query(profiles_sql(country)))
+
+
+def numbers(country: str, workforce_rows, profile_rows) -> dict:
+    """Step 0's numbers from the two queries' rows: [(family, workforce)] and
+    [(family, profiles, junk_a, junk_b)] (or a function giving them, so Trino isn't asked for
+    profiles when there is no workforce). Used for live Trino and for the stored files alike."""
     fams, index = data()["fam"], _family_index()
     W, P, PR, no_family = [0] * len(fams), [0] * len(fams), [0] * len(fams), 0
-    for name, size in query(workforce_sql(country)):
+    for name, size in workforce_rows:
         if name in index:
             W[index[name]] += int(size or 0)
     if not any(W):
         raise RuntimeError(f"Trino has no workforce estimate for {country}")
-    for name, profiles, junk_a, junk_b in query(profiles_sql(country)):
+    for name, profiles, junk_a, junk_b in (profile_rows() if callable(profile_rows) else profile_rows):
         if name == "(no family)" or name not in index:
             no_family += int(profiles)
             continue
@@ -216,19 +223,44 @@ def _odd(W: list[int]) -> set[int]:
 
 
 _cache: dict[tuple[int, str], dict] = {}
+# One JSON file per country with the two queries' rows, made by tools/build_gap_files.py from Trino
+# exports and kept in git, so every machine shows real numbers at once, with no Trino and no waiting.
+STORE = Path(__file__).parents[1] / "gap_data"
+REAL = ("trino", "stored")  # sources whose numbers are shown; "saved" shows families with 0
 
 
-def analyse(country: str, query: Callable[[str], list[list]] = draup.query, today: str | None = None) -> dict:
-    """The country's numbers. Live from Trino, kept for the day; the 17 Dec figures when Trino can't
-    be reached (not kept, so the next try asks Trino again)."""
+def slug(name: str) -> str:
+    """United States of America -> united-states-of-america, the file's name."""
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def stored(name: str, store: Path | None = None) -> dict | None:
+    """The country's numbers from its stored file, or None when it has none."""
+    path = (store or STORE) / f"{slug(name)}.json"
+    if not path.exists():
+        return None
+    f = json.loads(path.read_text(encoding="utf-8"))
+    rows = numbers(name, f["workforce"].items(), [(k, *v) for k, v in f["profiles"].items()])
+    return rows | {"source": "stored", "as_of": f["measured"][:10],
+                   "note": f"Measured {f['measured'].replace('T', ' ')[:16]} from Draup's Trino, and stored, so no live query is needed."}
+
+
+def analyse(country: str, query: Callable[[str], list[list]] = draup.query, today: str | None = None,
+            store: Path | None = None) -> dict:
+    """The country's numbers: its stored file first (instant, same on every machine); else live from
+    Trino, kept for the day; else the saved families with 0 (not kept, so the next try asks again)."""
     ci = country_index(country)
     name, today = data()["countries"][ci], today or date.today().isoformat()
     if (ci, today) in _cache:
         return _cache[(ci, today)]
+    found = stored(name, store)
+    if found:
+        _cache[(ci, today)] = found
+        return found
     try:
-        numbers = _live(name, query) | {"source": "trino", "as_of": today, "note": ""}
-        _cache[(ci, today)] = numbers
-        return numbers
+        live = _live(name, query) | {"source": "trino", "as_of": today, "note": ""}
+        _cache[(ci, today)] = live
+        return live
     except (draup.NotConnected, RuntimeError, OSError) as exc:
         log.warning("Step 0 analysis for %s fell back to the saved figures: %s", name, exc)
         why = "Trino isn't connected" if isinstance(exc, draup.NotConnected) else f"Trino failed ({str(exc)[:120]})"
@@ -428,7 +460,7 @@ def country_view(country: str, frontline: bool = True, query: Callable[[str], li
     ci = country_index(country)
     numbers = analyse(country, query)
     rows, hidden = _rows(numbers, frontline)
-    live = numbers["source"] == "trino"
+    live = numbers["source"] in REAL
     D = data()
     families = []
     for r in rows if live else sorted(rows, key=lambda r: r["name"]):
@@ -457,7 +489,7 @@ def family_view(country: str, family: str, query: Callable[[str], list[list]] = 
                       "state": r.get("s") or None, "access": r.get("a") or None})
     order = {"lead": 0, "loaded": 1, "commercial": 2, "not_people": 3, "dead": 4}
     m = re.match(r"^.*?[.](?=\s|$)", f["d"])
-    live = numbers["source"] == "trino"
+    live = numbers["source"] in REAL
     figures = {"workforce": w, "profiles": p, "coverage_pct": round(p / w * 100, 1), "missing": max(0, w - p), "over_estimate": p > w,
                "rank": next((k + 1 for k, r in enumerate(rows) if r["i"] == i), 0)} if live else ZERO | {"rank": 0}
     return {"country": D["countries"][ci], "family": f["n"], "occupation": D["occ"][f["o"]], "frontline": bool(f["f"]),

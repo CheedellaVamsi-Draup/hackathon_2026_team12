@@ -207,7 +207,8 @@ export interface GapFamily {
 export interface GapAnalysis {
   country: string
   /** trino: asked live. saved: the saved figures, because Trino couldn't be reached (see note). */
-  source: 'trino' | 'saved'
+  /** trino: live. stored: the country's file in gap_data/ (real numbers, no Trino). saved: families only, numbers 0. */
+  source: 'trino' | 'stored' | 'saved'
   as_of: string
   note: string
   frontline: boolean
@@ -241,7 +242,8 @@ export interface GapFamilyDetail {
   over_estimate: boolean
   rank: number
   of: number
-  source: 'trino' | 'saved'
+  /** trino: live. stored: the country's file in gap_data/ (real numbers, no Trino). saved: families only, numbers 0. */
+  source: 'trino' | 'stored' | 'saved'
   as_of: string
   known: KnownSource[]
   look_first: string[]

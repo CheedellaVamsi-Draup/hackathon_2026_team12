@@ -1,8 +1,15 @@
 """python -m tests.run_gaps : Step 0 of Find a source, with a made-up Trino, so no tunnel is needed."""
+import csv
+import tempfile
+from pathlib import Path
+
 from app.discover import gaps
 from app.value import draup
+from tools.build_gap_files import build
 
 D = gaps.data()
+REAL_STORE = gaps.STORE
+gaps.STORE = Path(tempfile.mkdtemp())  # no stored country files, for the live and fallback checks below
 
 # The saved data (17 Dec 2026) gives the numbers Chetan's Step 0 page quotes.
 saved = gaps._totals(gaps._rows(gaps._saved(gaps.country_index("USA")), True)[0])
@@ -43,6 +50,41 @@ assert "O''Brien" in gaps.workforce_sql("O'Brien"), "a quote in a name can't bre
 # Trino answering with nothing for the country falls back to the saved figures, and says why.
 empty = gaps.analyse("Mexico", query=lambda _: [], today="2026-12-17-test")
 assert empty["source"] == "saved" and "Trino failed" in empty["note"]
+
+# Stored: two Trino exports become one file per country (tools/build_gap_files.py), used before Trino.
+exports = Path(tempfile.mkdtemp())
+with open(exports / "w.csv", "w", encoding="utf-8-sig", newline="") as f:
+    csv.writer(f).writerows([["country", "job_family", "workforce"], ["Japan", hvac, 1000], ["Japan", legal, 500],
+                             ["Japan", "Not a family", 7], ["Atlantis", hvac, 9], ["Mexico", "Not a family", 3]])
+with open(exports / "p.csv", "w", encoding="utf-8-sig", newline="") as f:
+    csv.writer(f).writerows([["country", "job_family", "profiles", "junk_a", "junk_b"], ["Japan", hvac, 300, 10, 20],
+                             ["Japan", legal, 200, 5, 50], ["Japan", "(no family)", 40, 0, 0]])
+assert build(str(exports / "w.csv"), str(exports / "p.csv"), "2026-12-17T18:45", store=gaps.STORE) == ["Japan"], \
+    "a country not in Step 0's list, or with no workforce estimate, gets no file"
+
+
+def no_trino(_):
+    raise AssertionError("a stored country must not ask Trino")
+
+
+kept = gaps.analyse("Japan", query=no_trino, today="2026-12-17-stored")
+assert kept["source"] == "stored" and kept["as_of"] == "2026-12-17" and "18:45" in kept["note"]
+assert (kept["W"], kept["P"], kept["PR"], kept["no_family"]) == (live["W"], live["P"], live["PR"], live["no_family"]), \
+    "a stored country and a live one give the same numbers"
+shown = gaps.country_view("Japan", False, query=no_trino)
+assert shown["source"] == "stored" and shown["families"][0]["missing"] > 0 and shown["totals"]["coverage_pct"] is not None
+assert gaps.family_view("Japan", hvac, query=no_trino)["rank"] >= 1, "stored numbers rank the families"
+
+# The committed files: the USA, measured 17 Dec 2026, matches the saved workforce exactly.
+us_file = gaps.stored("United States of America", REAL_STORE)
+assert us_file and us_file["source"] == "stored" and sum(us_file["W"]) == sum(gaps._saved(gaps.country_index("USA"))["W"])
+import json  # noqa: E402
+
+for path in REAL_STORE.glob("*.json"):
+    country = json.loads(path.read_text())["country"]
+    assert country in D["countries"] and path.stem == gaps.slug(country), path
+    assert gaps.stored(country, REAL_STORE)["source"] == "stored", f"{path.name} does not load"
+print(f"stored country files: {len(list(REAL_STORE.glob('*.json')))}")
 
 # Countries: aliases, typos and countries with no estimate.
 assert D["countries"][gaps.country_index("usa")] == "United States of America"
