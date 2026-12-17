@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import type { HarvestResult, MappingResult, Sample, ValueResult } from './types'
+import type { HarvestResult, MappingResult, Sample } from './types'
 
 /** The one source being looked at. Every step reads it and adds its own result, so nothing is asked twice. */
 export type Journey = {
@@ -17,7 +17,6 @@ export type Journey = {
   /** The approved mapping: source column to our columns. */
   columns?: Record<string, string[]>
   missing?: string[]
-  value?: ValueResult
 }
 
 type Store = {

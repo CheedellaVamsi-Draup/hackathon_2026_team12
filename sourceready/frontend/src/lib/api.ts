@@ -15,7 +15,6 @@ import type {
   Recommendation,
   Sample,
   Target,
-  ValueResult,
 } from './types'
 
 export class ApiError extends Error {
@@ -63,9 +62,6 @@ export const api = {
     get<GapFamilyDetail>(`/gaps/family?country=${encodeURIComponent(country)}&family=${encodeURIComponent(family)}`),
   recommendExamples: () => get<Recommendation[]>('/recommend/examples'),
   sample: (from: { url?: string; example?: string }) => post<Sample>('/harvestability/sample', from),
-  valuePlaces: () => get<string[]>('/value/places'),
-  value: (body: { csv: string; place: string; source_name: string; columns: Record<string, string[]> }) => post<ValueResult>('/value', body),
-  valueExample: () => get<ValueResult>('/value/example'),
   approveMapping: (approval: Approval) =>
     request<ApprovalResult>('/mapping/approve', {
       method: 'POST',

@@ -1,7 +1,7 @@
 # Python 3.12 because the newest Pythons may not have wheels for every package yet.
 PYTHON ?= python3.12
 
-.PHONY: setup backend frontend check test-ai aws-keys trino
+.PHONY: setup backend frontend check test-ai aws-keys trino summary
 
 setup:
 	$(PYTHON) -m venv backend/.venv
@@ -36,3 +36,7 @@ aws-keys:
 # Opens the connection to Draup's data, for a live value addition check. Keep it running
 trino:
 	@$(PYTHON) backend/tools/trino_tunnel.py
+
+# Counts Draup's profiles per place and kind of work, for step 4. Needs `make trino` open. Run it about once a month
+summary:
+	cd backend && .venv/bin/python -m app.value.summary

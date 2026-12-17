@@ -8,7 +8,7 @@ function useFlow() {
   const { journey, clear } = useJourney()
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const done = [!!journey, !!journey?.harvest, !!journey?.columns, !!journey?.value, false]
+  const done = [!!journey, !!journey?.harvest, !!journey?.columns, false]
   const current = Math.max(0, STEPS.findIndex((s) => s.to === pathname))
   // A live check is in the address bar, so going back shows it again.
   const harvest = journey?.example

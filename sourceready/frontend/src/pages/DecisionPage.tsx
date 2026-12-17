@@ -25,30 +25,26 @@ function decide(j: Journey) {
     j.columns
       ? { step: 'Does it fit our columns?', to: '/mapping', level: missing.length === 0 ? 'good' : missing.length > 2 ? 'bad' : 'check', text: missing.length ? `It has no ${missing.join(' or ').toLowerCase()}.` : 'All our key columns are there.' }
       : { step: 'Does it fit our columns?', to: '/mapping', level: 'todo', text: 'Not mapped yet.' },
-    j.value
-      ? { step: 'What does it add?', to: '/value', level: j.value.value === 'high' ? 'good' : j.value.value === 'medium' ? 'check' : 'bad', text: j.value.reason }
-      : { step: 'What does it add?', to: '/value', level: 'todo', text: 'Not compared yet.' },
   ]
-  const [collect, fit, value] = parts.map((p) => p.level)
+  const [collect, fit] = parts.map((p) => p.level)
   const known = h?.already_collected
   const verdict = known
     ? { label: 'Already in Draup', className: 'border-line bg-neutral-50 text-neutral-700', text: 'This is not a new source. Use the profiles we have.' }
-    : value === 'todo' || fit === 'todo'
-      ? { label: 'Not ready yet', className: 'border-line bg-neutral-50 text-neutral-700', text: 'Finish the steps marked as not done.' }
-      : value === 'bad' || fit === 'bad'
-        ? { label: 'Skip it', className: 'border-error-100 bg-error-50 text-error-600', text: value === 'bad' ? 'It adds little to what Draup already has.' : 'It is missing too many of our key columns.' }
-        : collect === 'bad'
-          ? { label: 'Not now', className: 'border-warning-100 bg-warning-50 text-warning-600', text: 'It would add value, but we are not allowed to collect it yet.' }
-          : value === 'good' && h?.needs_approval
-            ? { label: 'Add it, once approved', className: 'border-success-100 bg-success-50 text-success-600', text: 'It adds many new people and is easy to collect. Someone must approve collecting it first.' }
-            : value === 'good' && collect !== 'todo'
-              ? { label: 'Add it', className: 'border-success-100 bg-success-50 text-success-600', text: 'It adds many new people, and we can collect it.' }
-              : { label: 'Maybe', className: 'border-warning-100 bg-warning-50 text-warning-600', text: 'It adds something, but look at the points marked to check.' }
+    : collect === 'bad'
+      ? { label: 'Not now', className: 'border-warning-100 bg-warning-50 text-warning-600', text: h?.result === 'wrong_page' ? 'Find the page that lists people first.' : 'We are not allowed to collect it yet.' }
+      : fit === 'todo' || collect === 'todo'
+        ? { label: 'Not ready yet', className: 'border-line bg-neutral-50 text-neutral-700', text: 'Finish the steps marked as not done.' }
+        : fit === 'bad'
+          ? { label: 'Skip it', className: 'border-error-100 bg-error-50 text-error-600', text: 'It is missing too many of our key columns.' }
+          : fit === 'good' && h?.needs_approval
+            ? { label: 'Add it, once approved', className: 'border-success-100 bg-success-50 text-success-600', text: 'It is easy to collect and has our key columns. Someone must approve collecting it first.' }
+            : fit === 'good' && collect === 'good'
+              ? { label: 'Add it', className: 'border-success-100 bg-success-50 text-success-600', text: 'We can collect it, and it has our key columns.' }
+              : { label: 'Maybe', className: 'border-warning-100 bg-warning-50 text-warning-600', text: 'It could work, but look at the points marked to check.' }
   const next = [
     ...(h?.needs_approval ? ['Get approval to collect it, because the site asks bots not to.'] : []),
     ...(h?.route && !known ? h.route.steps.filter((s) => !/column mapping/i.test(s)) : []),
     ...(missing.length ? [`Decide how to fill ${missing.join(' and ').toLowerCase()}, or accept the gap.`] : []),
-    ...(j.value && (j.value.unsure > 0 || j.value.counts_hidden) ? ['Agree how to match people with the same name before loading.'] : []),
     'Read the source’s terms of use.',
   ]
   return { parts, verdict, next, known }
@@ -60,23 +56,21 @@ export default function DecisionPage() {
   if (!journey) {
     return (
       <div className="space-y-8">
-        <PageHeader step={5} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
+        <PageHeader step={4} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
         <StateMessage>Start by finding a source or checking a link. <Link to="/" className="font-semibold text-action hover:underline">Find a source</Link></StateMessage>
       </div>
     )
   }
   const { parts, verdict, next, known } = decide(journey)
-  const v = journey.value
   const summary = [
     `${journey.name}: ${verdict.label}`, verdict.text, '',
     ...parts.map((p) => `- ${p.step} ${p.text}`),
-    ...(v?.counts_hidden ? [`- ${v.new_low_pct}% to ${v.new_high_pct}% of ${v.compared.toLocaleString('en-US')} people could be new.`] : v ? [`- ${v.new.toLocaleString('en-US')} of ${v.compared.toLocaleString('en-US')} people are clearly new (${v.new_low_pct}% to ${v.new_high_pct}% could be new).`] : []),
     ...(journey.url ? ['', `Source: ${journey.url}`] : []), '', 'Next steps', ...next.map((s, i) => `${i + 1}. ${s}`),
   ].join('\n')
 
   return (
     <div className="space-y-8">
-      <PageHeader step={5} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
+      <PageHeader step={4} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
       <Panel className="relative animate-rise overflow-hidden p-6 sm:p-8">
         <div aria-hidden className="pointer-events-none absolute -top-20 -right-10 size-72 rounded-full bg-linear-to-br from-primary-100 to-secondary-100 opacity-70 blur-3xl" />
         <div className="relative space-y-3">
@@ -87,7 +81,7 @@ export default function DecisionPage() {
       </Panel>
       <section>
         <SectionTitle>Why</SectionTitle>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2">
           {parts.map((p) => {
             const { icon: Icon, className, label } = ICONS[p.level]
             return (

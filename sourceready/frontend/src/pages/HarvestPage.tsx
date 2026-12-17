@@ -6,7 +6,7 @@ import { chip, INPUT, PRIMARY, SECONDARY } from '../components/buttons'
 import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
-import type { HarvestResult } from '../lib/types'
+import type { HarvestResult, Sample } from '../lib/types'
 
 
 const RESULTS = {
@@ -160,8 +160,21 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
   const { journey, start } = useJourney()
   const navigate = useNavigate()
   // The same source goes on to the next step: we take the sample, nobody has to add a file.
+  // It is taken as soon as the result is there, so this step shows the fields that column mapping will get.
+  const canContinue = result.result === 'easy' || result.result === 'medium'
+  const sample = useQuery({
+    queryKey: ['sample', example ?? result.url, result.checked_at],
+    queryFn: (): Promise<{ sample: Sample } | { sampleProblem: string }> =>
+      api.sample(example ? { example } : { url: result.url }).then((sample) => ({ sample }), (e: Error) => ({ sampleProblem: e.message })),
+    enabled: canContinue && !result.needs_approval && (!saved || !!example),
+    staleTime: Infinity,
+  })
+  const fields = sample.data && 'sample' in sample.data ? sample.data.sample : null
   const next = useMutation({
-    mutationFn: () => api.sample(example ? { example } : { url: result.url }).then((sample) => ({ sample }), (e: Error) => ({ sampleProblem: e.message })),
+    mutationFn: async () => {
+      const taken = sample.data ?? (await sample.refetch()).data
+      return taken ?? { sampleProblem: 'We have no sample from this source.' }
+    },
     onSuccess: (taken) => {
       const same = !!journey && !example && journey.url === result.url
       // Coming back to a source that was already sampled keeps its mapping and comparison.
@@ -182,7 +195,6 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
   const [approved, setApproved] = useState(false)
   const verdict = RESULTS[result.result]
   const date = new Date(result.checked_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
-  const canContinue = result.result === 'easy' || result.result === 'medium'
 
   return (
     <>
@@ -246,6 +258,27 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
           </Panel>
           <p className="mt-2 text-small text-muted">Suggested by AI. A person should confirm before we rely on it.</p>
         </section>
+      )}
+
+      {sample.isFetching && <LoadingState title="Reading the fields on this source" detail="They go to column mapping next." expected="5 seconds for a file, up to a minute for a website" slowAfter={90} />}
+      {fields && (
+        <section>
+          <SectionTitle>Fields we will send to column mapping</SectionTitle>
+          <Panel>
+            <ul className="max-h-96 overflow-y-auto">
+              {fields.columns.map((c) => (
+                <li key={c.name} className="grid gap-x-4 border-t border-divider px-5 py-2.5 first:border-t-0 hover:bg-surface-hover sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+                  <span className="font-semibold break-words text-ink">{c.name}</span>
+                  <span className="break-words text-body">{c.example ?? <span className="text-muted">Empty in the sample</span>}</span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <p className="mt-2 text-small text-muted">{fields.columns.length} fields, with one example each. {fields.note}</p>
+        </section>
+      )}
+      {sample.data && 'sampleProblem' in sample.data && !sample.isFetching && (
+        <p className="text-body">We could not read its fields. {sample.data.sampleProblem} You can add a file in the next step.</p>
       )}
 
       {(result.fields.length > 0 || result.people.length > 0) && (
@@ -316,7 +349,7 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
             {result.already_collected
               ? 'Draup already has this source. Continue only if you want to check its columns.'
               : canContinue
-              ? 'Next, we take a sample from this source and see where each column goes.'
+              ? fields ? `Next, we see where each of these ${fields.columns.length} fields goes.` : 'Next, we see where each field goes.'
               : result.result === 'blocked'
                 ? 'Try one of the other ways above, or ask the site for written permission.'
                 : result.result === 'wrong_page'
@@ -334,7 +367,7 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
             <button type="button" className={PRIMARY} disabled>Continue to column mapping <ArrowRight size={16} aria-hidden /></button>
           ) : (
             <button type="button" className={PRIMARY} disabled={next.isPending} onClick={() => next.mutate()}>
-              {next.isPending ? 'Getting a sample…' : 'Continue to column mapping'} <ArrowRight size={16} aria-hidden />
+              {next.isPending ? 'Reading the fields…' : 'Continue to column mapping'} <ArrowRight size={16} aria-hidden />
             </button>
           ))}
       </NextBar>

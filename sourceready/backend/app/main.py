@@ -17,11 +17,13 @@ from .discover import gaps
 from .discover.agents import runs as agent_runs
 from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
-from .harvest.sample import NoSample, take
+from .harvest.sample import NoSample, sample_columns, take, whole_file
 from .mapping import approval
-from .mapping.profiler import read_sample, read_table
+from .mapping.profiler import Table, read_sample, read_table
 from .value.compare import PLACES, compare
 from .value.draup import NotConnected
+from .value.impact import NEEDED, impact
+from .value.summary import load
 from .schemas import (
     Approval,
     ApprovalResult,
@@ -38,6 +40,8 @@ from .schemas import (
     HarvestExample,
     HarvestRequest,
     HarvestResult,
+    ImpactRequest,
+    ImpactResult,
     MappingResult,
     Recommendation,
     RecommendRequest,
@@ -151,9 +155,10 @@ def harvestability_sample(body: SampleRequest) -> Sample:
         if body.example not in SAMPLES:
             raise HTTPException(status_code=422, detail="This saved example has no sample.")
         text = (SAMPLE_DIR / SAMPLES[body.example]).read_text()
-        return Sample(csv=text, rows=len(text.splitlines()) - 1, note="Invented people in the source's own layout.", invented=True)
+        return Sample(csv=text, columns=sample_columns(text), rows=len(text.splitlines()) - 1, note="Invented people in the source's own layout.", invented=True)
     try:
-        return Sample(**take(body.url), invented=False)
+        taken = take(body.url)
+        return Sample(**taken, columns=sample_columns(taken["csv"]), invented=False)
     except NoSample as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -240,11 +245,34 @@ def value_places() -> list[str]:
     return PLACES
 
 
+def _people_file(url: str, csv: str, columns: dict[str, list[str]] | None) -> tuple[Table, str]:
+    """The source's whole file when we can read it, else the rows we have."""
+    whole = whole_file(url, [c for c, targets in columns.items() if NEEDED & set(targets)]) if url and columns else None
+    return (read_table(whole, max_rows=3_000_000), "full") if whole else (read_table(csv), "sample" if url else "file")
+
+
+@app.post("/api/impact", response_model=ImpactResult)
+def impact_analysis(body: ImpactRequest) -> ImpactResult:
+    """How would Draup change? Counts the full source against Draup's stored summary, in seconds."""
+    try:
+        summary = load()
+        if body.example == "Texas licences":
+            # The sample is invented, but the full file was counted before.
+            full = value_example()
+            return ImpactResult(**impact(read_table(body.csv), full.place, body.source_name, body.columns, summary, "full", [g.model_dump() for g in full.groups]))
+        table, basis = _people_file(body.url, body.csv, body.columns)
+        return ImpactResult(**impact(table, body.place, body.source_name, body.columns, summary, basis, url=body.url))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except NotConnected as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
 @app.post("/api/value", response_model=ValueResult)
 def value_addition(body: ValueRequest) -> ValueResult:
-    """What would this file add to Draup? Compares up to 2,000 people live, which takes 1 to 3 minutes."""
+    """Who is new? Looks up to 2,000 people from the source up by name, which takes 1 to 3 minutes."""
     try:
-        return ValueResult(**compare(read_table(body.csv), body.place, body.source_name, body.columns))
+        return ValueResult(**compare(_people_file(body.url, body.csv, body.columns)[0], body.place, body.source_name, body.columns))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except NotConnected as exc:

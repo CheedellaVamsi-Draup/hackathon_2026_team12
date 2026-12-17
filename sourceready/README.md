@@ -1,13 +1,12 @@
 # SourceReady (Team 12)
 
 SourceReady helps product managers decide whether a new profile source is worth adding, before anyone
-builds it. One source goes through five steps, and nobody uploads the same data twice:
+builds it. One source goes through four steps, and nobody uploads the same data twice:
 
 1. **Find a source**: say which people you need and where, and get sources to check.
 2. **Harvestability**: can we collect it, and what is the best way?
 3. **Column mapping**: where does each column go?
-4. **Value addition**: how many people are new to Draup, by job family, location and job title, and how one would look as a profile?
-5. **Decision**: add it, maybe or skip it, with the reasons and next steps.
+4. **Decision**: add it, maybe or skip it, with the reasons and next steps.
 
 ## What you need
 
@@ -46,18 +45,15 @@ instead of AI, and the screen says so.
 1. Open **Harvestability** and click the saved example **Texas licences**.
 2. Tick the approval box and click **Continue to column mapping**. The sample has invented people.
 3. Click **Approve all suggestions**, decide what is left, and click **Approve mapping**.
-4. Click **Continue to value addition**. It shows the full Texas file, compared with Draup on 17 Dec 2026.
-   Draup's own counts are not in this repo. To see them, ask Team 12 for `value_texas.json` and put it in `backend/data/`.
-5. Click **Continue to the decision**.
+4. Click **Continue to the decision**.
 
 ## Try it on a real source
 
 1. Open http://localhost:5173, say who you need, and click **Check this source** on a result. Or paste a link in **Harvestability**.
 2. Click **Continue**. The app takes a sample from the source itself: the first rows of a file, the data behind a
-   page, or up to 40 people read from the pages. It only opens what the site allows bots to open. For anything
+   page, or, for a website, everything on six people's own pages (up to 40 people when there is only a list). It only opens what the site allows bots to open. For anything
    else, add a CSV once and the next steps use it too.
-3. Approve the mapping, choose where the people live, and compare. Comparing takes 2 to 5 minutes, and you
-   can open other steps meanwhile.
+3. Approve the mapping and continue to the decision.
 
 Approved mappings are saved in `backend/data/approved/` on your computer. The harvestability API is described in
 [docs/harvestability-api.md](docs/harvestability-api.md).
@@ -81,7 +77,9 @@ key is read from Draup's AWS account, so you only need temporary AWS access.
 If the AI can't be reached, the app uses our rules and shows why. Emails, phone numbers and house
 numbers are hidden before anything is sent to the AI, but names are not. Use invented people for demos.
 
-### Compare with Draup's real profiles (optional)
+### Compare with Draup's real profiles (optional, not used by the dashboard now)
+
+The comparison is not a step in the dashboard, but `POST /api/impact` and `POST /api/value` still work.
 
 This needs access to Draup's Trino through your own `bigdata_ops` settings and SSH key.
 
@@ -91,6 +89,14 @@ This needs access to Draup's Trino through your own `bigdata_ops` settings and S
    ```bash
    make trino
    ```
+
+   Then count Draup's profiles once, with the connection open. It takes about 4 minutes and is kept on your computer only:
+
+   ```bash
+   make summary
+   ```
+
+   `/api/impact` uses these counts to show how Draup would grow, in seconds. Run it again about once a month.
 
 3. Restart `make backend`.
 
@@ -125,7 +131,6 @@ To check it, run `make test-ai`. It lists anything missing, then makes one real 
 | Find a source | AI keys. Saved examples need nothing |
 | Harvestability | Internet. AI keys and Chrome make it better |
 | Column mapping | Nothing. AI keys make it better |
-| Value addition | The Trino connection. The Texas example needs nothing |
 | Decision | Nothing. It uses plain rules |
 
 ## How the pieces fit
@@ -137,7 +142,7 @@ backend/app/ai_mapping/     the AI column mapping; adapter.py connects it to the
 backend/app/mapping/        the rules used when AI isn't available, and the file checks
 backend/app/discover/       finds sources for the people you need
 backend/app/harvest/        the harvestability check, and the sample it passes on
-backend/app/value/          compares a source with Draup's profiles
+backend/app/value/          compares a source with Draup's profiles; the dashboard does not use it now
 backend/app/mock_data/      JSON the routes return until the real source is wired in
 frontend/src/lib/types.ts   the same contract in TypeScript
 frontend/src/lib/api.ts     one typed function per endpoint

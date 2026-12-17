@@ -9,6 +9,7 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from functools import lru_cache
 
 from ..mapping.engine import load_targets, map_table
 from ..mapping.profiler import ORG_WORDS, Table
@@ -21,18 +22,41 @@ SUFFIX = {"jr", "sr", "ii", "iii", "iv", "md", "do", "phd", "mr", "mrs", "ms", "
 TRADES = [
     ("Teachers", r"teacher|professor|faculty|lecturer|educator", r"teacher|professor|faculty|lecturer|educator"),
     ("Electricians", r"electrician|wireman|lineman|electrical (contractor|sign)", r"electrician|wireman|lineman|electrical (contractor|apprentice|foreman|superintendent|supervisor|technician|helper)"),
-    ("Beauty and barbering", r"cosmet|barber|manicur|esthetic|\bhair|\blash\b|eyelash", r"cosmetolog|\bhair|salon|stylist|beautician|barber|\bnail tech|manicur|esthetician|aesthetician|\blash\b|eyelash|makeup"),
+    ("Beauty and barbering", r"cosmet|barber|manicur|\bnail tech|esthetic|\bhair|\blash\b|eyelash", r"cosmetolog|\bhair|salon|stylist|beautician|barber|\bnail tech|manicur|esthetician|aesthetician|\blash\b|eyelash|makeup"),
     ("Heating and A/C", r"\ba/c\b|hvac|air condition|refrigerat", r"hvac|\ba/c\b|air condition|\bheating\b|refrigerat"),
     ("Towing", r"\btow\b|\btowing\b|^vsf\b", r"\btow truck|\btowing\b|wrecker|roadside"),
     ("Property tax", r"property tax", r"property tax|apprais|assessor|tax collector"),
-    ("Nurses", r"\bnurs(e|es|ing)\b|\brn\b|\blpn\b", r"\bnurs(e|es|ing)\b|\brn\b|\blpn\b"),
+    ("Nurses", r"\bnurs(e|es|ing)\b|\brn\b|\blpn\b|\bnp\b", r"\bnurs(e|es|ing)\b|\brn\b|\blpn\b"),
     ("Doctors", r"physician|surgeon|\bmd\b|\bdoctor\b", r"physician|surgeon|\bdoctor\b"),
     ("Lawyers", r"attorney|lawyer|\bcounsel\b", r"attorney|lawyer|\bcounsel\b"),
+    ("Financial advisers", r"(financial|wealth|investment) (advis|planner)", r"(financial|wealth|investment|private client) advis|financial planner|paraplanner|wealth manage"),
     ("Engineers", r"engineer", r"engineer"),
+    ("Plumbers", r"plumb|pipefit", r"plumb|pipefit"),
+    ("Carpenters and welders", r"carpent|\bweld|cabinetmak", r"carpent|\bweld|cabinetmak"),
+    ("Mechanics", r"mechanic\b|millwright", r"mechanic\b|millwright"),
+    ("Drivers", r"\bdriver\b|chauffeur", r"\b(truck|delivery|bus|van|cdl|taxi) driver|chauffeur"),
+    ("Security guards", r"security (guard|officer)", r"security (guard|officer)"),
+    ("Pharmacy workers", r"pharmac(ist|y)", r"pharmac(ist|y)"),
+    ("Dental workers", r"dentist|dental", r"dentist|dental"),
+    ("Accountants", r"accountant|\bc\.?p\.?a\b", r"accountant|\bcpa\b"),
+    ("Real estate agents", r"real estate|realtor|(?<!insurance )(?<!mortgage )(?<!customs )(?<!freight )\bbroker\b", r"real estate (agent|broker|sales)|realtor"),
+    ("Massage therapists", r"massage", r"massage therap|masseu"),
+    ("Physical and speech therapists", r"(physical|occupational|respiratory) therap|respiratory (care|pract)|speech.{0,3}lang|athletic trainer", r"(physical|occupational|respiratory) therap|speech.{0,3}lang|athletic trainer"),
+    ("Counselors and social workers", r"counsell?or|social work|psycholog|marriage and family|substance use|behavior tech", r"counsell?or|social work|psycholog|psychotherap|behavior (tech|analyst)"),
+    ("Medical assistants", r"(medical|health care) assistant|phlebotom", r"(medical|health ?care) assistant|phlebotom"),
+    ("Emergency medical workers", r"emergency medical|paramedic|\bemt\b|\bems\b", r"emergency medical|paramedic|\bemt\b"),
+    ("Medical technicians", r"radiolog|x-?ray|surgical tech|sonograph", r"radiolog|x-?ray|surgical tech|sonograph"),
+    ("Veterinary workers", r"veterinar", r"veterinar"),
+    ("Eye care workers", r"optomet|optician", r"optomet|optician"),
 ]
+BLUE_COLLAR = {"Electricians", "Beauty and barbering", "Heating and A/C", "Towing", "Plumbers", "Carpenters and welders", "Mechanics", "Drivers"}
 COMMON = {"senior", "junior", "assistant", "associate", "licensed", "certified", "registered", "apprentice", "master", "class",
           "specialist", "manager", "officer", "other", "general", "establishment", "service", "services", "limited", "full"}
-PLACES = ["Anywhere", "United States", "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
+COUNTRIES = ["Argentina", "Australia", "Belgium", "Brazil", "Canada", "Chile", "Colombia", "Egypt", "France", "Germany", "India",
+             "Indonesia", "Ireland", "Italy", "Japan", "Malaysia", "Mexico", "Netherlands", "New Zealand", "Nigeria", "Pakistan", "Philippines",
+             "Poland", "Portugal", "Saudi Arabia", "Singapore", "South Africa", "South Korea", "Spain", "Sweden", "Switzerland", "Turkey",
+             "United Arab Emirates", "United Kingdom"]
+PLACES = ["Anywhere", "United States", *COUNTRIES, "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", "Delaware",
           "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland",
           "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire",
           "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", "Oklahoma", "Oregon", "Pennsylvania",
@@ -53,6 +77,7 @@ def split_name(full: str) -> tuple[str, str] | None:
     return (words[0], words[-1]) if len(words) > 1 else None
 
 
+@lru_cache(maxsize=100_000)
 def line_of_work(job: str) -> tuple[str, str]:
     """(group, words to look for in a profile). Only a-z, spaces, / and | go into the query."""
     for label, source, profile in TRADES:
@@ -69,15 +94,21 @@ def _place_sql(place: str) -> str:
         return "fullname IS NOT NULL"
     if place == "United States":
         return "fullname IS NOT NULL AND msa LIKE '%United States%'"
+    if place in COUNTRIES:
+        return f"fullname IS NOT NULL AND (msa LIKE '%, {place}' OR regexp_like(location, '(?i)(^|, ){place}$'))"
     # The state alone isn't enough: most people in New Jersey are stored under Greater New York City, New York.
     return f"fullname IS NOT NULL AND (state = '{place}' OR regexp_like(location, '(?i)(^|, ){place}(, (United States|USA?))?$'))"
+
+
+JOB_FIELDS = ("title", "certification.name", "clinician_type", "specialty")
 
 
 def _columns(table: Table, chosen: dict[str, list[str]]) -> dict[str, list]:
     by_name = {c.name: c for c in table.columns}
     out: dict[str, list] = {}
     for source, targets in chosen.items():
-        for target in targets:
+        # A column can go to education as a whole, which fills the school too.
+        for target in dict.fromkeys("education.university" if t == "education" else t for t in targets):
             if source in by_name:
                 out.setdefault(target, []).append(by_name[source])
     return out
@@ -124,7 +155,8 @@ def make_card(table: Table, columns: dict[str, list]) -> dict:
                 "licence_expires": " ".join(get(i, "certification.endDate")), "job_family": None, "job_role": None, "group": line_of_work(job)[0]}
 
     best = None
-    for i in range(min(table.rows, 300)):
+    ended = _ended(table)
+    for i in [i for i in range(table.rows) if i not in ended][:300]:
         full = " ".join(c.values[i] for c in columns["fullName"])
         if ORG_WORDS.search(full) or not split_name(full):
             continue
@@ -135,33 +167,72 @@ def make_card(table: Table, columns: dict[str, list]) -> dict:
     return best[1] if best else {}
 
 
-def read_people(table: Table, columns: dict[str, list]) -> tuple[list[dict], dict[str, int]]:
+ENDED = re.compile(r"ceased|inactive|not (registered|current|active)|expired|cancel|revok|lapse|surrender|retired|deceased|closed|suspen|deactivat|annul|inoperable|void|terminat|denied|withdrawn|pending|delinquent|relinquish|superseded|\bnot renewed", re.I)
+ACTIVE = re.compile(r"active|current|registered|licensed|valid|in force|practi[sc]ing|good standing|probation|condition|renewed|issued|approved", re.I)
+STATES = dict(zip("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".lower().split(),
+                  PLACES[PLACES.index("Alabama"):]))
+
+
+def _ended(table: Table) -> set[int]:
+    """Rows about a job or licence that is over, when the source has a status column that says so."""
+    best = None
+    for c in table.columns:
+        if "status" not in c.key or c.fill <= 0.9 or c.distinct > 60 or (best and best[0].fill >= c.fill):
+            continue
+        over = {v: bool(ENDED.search(v)) for v in set(c.values) if v and (ENDED.search(v) or ACTIVE.search(v))}
+        known = sum(v in over for v in c.values)
+        if known > 0.9 * c.filled and any(over.values()) and not all(over.values()):
+            best = (c, over)
+    return {i for i, v in enumerate(best[0].values) if best[1].get(v)} if best else set()
+
+
+def _state_column(columns: list):
+    """A column of US states, so people who live elsewhere can be left out."""
+    for c in columns:
+        if "state" in re.split(r"_|(?<=state)", c.key) or c.key.endswith("state"):
+            filled = [v.lower() for v in c.values if v]
+            if filled and sum(v in STATES or v.title() in STATES.values() for v in filled) > 0.8 * len(filled):
+                return c
+
+
+def read_people(table: Table, columns: dict[str, list], place: str = "Anywhere") -> tuple[list[dict], dict[str, int]]:
     names = columns.get("fullName")
     if not names:
         raise ValueError("No name column is mapped, so people can't be compared. Map the name column first.")
     # First name before last name, however the file orders them.
     names = sorted(names, key=lambda c: 2 if re.search("last|surname|family", c.key) else 1 if "middle" in c.key else 0)
-    jobs = next((columns[t] for t in ("title", "certification.name", "specialty") if t in columns), [])
-    people, left_out, seen = [], {"Businesses, not people": 0, "No full name": 0, "Outside the place": 0, "Repeated rows": 0}, set()
+    jobs = [columns[t] for t in JOB_FIELDS if t in columns]
+    numbers = columns.get("certification.licenseNumber", [])
+    people, left_out, seen = [], {"Businesses, not people": 0, "No full name": 0, "Outside the place": 0, "The job or licence has ended": 0, "Repeated rows": 0}, set()
     places = columns.get("location", [])
-    where = _where_column(places)
-    for i in range(table.rows):
+    where, ended = _where_column(places), _ended(table)
+    state = _state_column(table.columns) if place in STATES.values() else None
+    elsewhere = {v for v in set(state.values) if v and STATES.get(v.lower(), v.title()) != place} if state else set()
+    # Rows with a place first, so a second row about the same person without one is seen as a repeat.
+    for i in sorted(range(table.rows), key=lambda i: not any(c.values[i] for c in places)):
         full = " ".join(c.values[i] for c in names if c.values[i])
-        job = " ".join(c.values[i] for c in jobs if c.values[i])
+        # The title says what someone does. When it doesn't tell us the kind of work, the licence often does.
+        said = [j for j in (" ".join(c.values[i] for c in cells if c.values[i]) for cells in jobs) if j]
+        job = next((j for j in said if line_of_work(j)[0] != "Other"), said[0] if said else "")
         name = split_name(full)
-        key = (full.lower(), job.lower(), tuple(c.values[i] for c in places))
+        person, at = (full.lower(), job.lower()), tuple(c.values[i] for c in places)
+        number = " ".join(c.values[i] for c in numbers if c.values[i])
+        # The same name with the same licence number is one person, wherever they work.
+        key = (*person, number) if number else (*person, at)
         if ORG_WORDS.search(full) or "establishment" in job.lower():
             left_out["Businesses, not people"] += 1
         elif not name:
             left_out["No full name"] += 1
-        elif any(re.search(r"out of state", c.values[i], re.I) for c in places):
+        elif (state and state.values[i] in elsewhere) or any(re.search(r"out of state", c.values[i], re.I) for c in places):
             left_out["Outside the place"] += 1
-        elif key in seen:
+        elif i in ended:
+            left_out["The job or licence has ended"] += 1
+        elif key in seen or (not number and person in seen and not any(at)):
             left_out["Repeated rows"] += 1
         else:
-            seen.add(key)
+            seen |= {key, person}
             group, words = line_of_work(job)
-            people.append({"first": name[0], "last": name[1], "group": group, "words": words, "job": job[:80].strip(), "place": _tidy_place(where.values[i], where) if where else ""})
+            people.append({"row": i, "first": name[0], "last": name[1], "group": group, "words": words, "job": job[:80].strip(), "place": _tidy_place(where.values[i], where) if where else ""})
     return people, {k: n for k, n in left_out.items() if n}
 
 
@@ -209,7 +280,7 @@ def compare(table: Table, place: str, source_name: str, chosen: dict[str, list[s
     chosen = chosen or {c["source_column"]: c["targets"] for c in map_table(table)["columns"] if c["targets"]}
     columns = _columns(table, chosen)
     _place_sql(place)
-    everyone, left_out = read_people(table, columns)
+    everyone, left_out = read_people(table, columns, place)
     if not everyone:
         raise ValueError("No people were found in this file.")
     people = everyone if len(everyone) <= MAX_PEOPLE else random.Random(1).sample(everyone, MAX_PEOPLE)

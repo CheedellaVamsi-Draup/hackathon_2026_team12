@@ -21,7 +21,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 
 from ..mapping.engine import load_targets
-from . import known, reader, robots
+from . import open_data, known, reader, robots
 from .browser import Browser
 from .sample import keep
 
@@ -31,8 +31,9 @@ MAX_BYTES = 3_000_000
 PAUSE = 1.0  # seconds between requests, also counted in the effort
 SAMPLE_PAGES = 3
 FILE_TYPES = ("csv", "tsv", "xlsx", "xls", "json", "jsonl", "xml", "zip", "gz", "parquet")
+DOCUMENT = re.compile(r"\.(pdf|docx?|pptx?|html?|png|jpe?g)(\?|#|$)", re.I)
 FILE_LINK = re.compile(r"\.(csv|tsv|xlsx?|jsonl?|parquet)(\?|$)|\.(csv|xlsx?)\.(zip|gz)(\?|$)", re.I)
-PERSON_PATH = re.compile(r"(people|person|profile|provider|doctor|physician|member|staff|faculty|expert|attorney|agent|team|bio)", re.I)
+PERSON_PATH = re.compile(r"(people|person|profile|provider|doctor|physician|member|staff|faculty|expert|attorney|lawyer|solicitor|barrister|partner|professional|researcher|scholar|speaker|author|agent|team|bio)", re.I)
 CHALLENGE = re.compile(r"just a moment\.\.\.|cf-challenge|challenge-platform|attention required! \| cloudflare|px-captcha|verify you are (a )?human", re.I)
 LOGIN_PATH = re.compile(r"/(log-?in|sign-?in|auth|sso|authwall)(/|\?|$|\.)", re.I)
 BLOCK_STATUS = {401: "It asks for a login", 403: "It refuses bots", 429: "It says we are asking too often", 999: "It refuses bots"}
@@ -70,6 +71,7 @@ class Site:
         self.rules: dict[str, str] = {}
         self.hidden: set[str] = set()  # sites that refused to show their robots.txt
         self.last = 0.0
+        self.max_bytes = MAX_BYTES
 
     def _request(self, method: str, url: str) -> Page:
         parts = urlsplit(url)
@@ -84,9 +86,9 @@ class Site:
                 body = bytearray()
                 for chunk in res.iter_bytes():
                     body += chunk
-                    if len(body) >= MAX_BYTES:
+                    if len(body) >= self.max_bytes:
                         break
-                return Page(url, res.status_code, res.headers, bytes(body[:MAX_BYTES]), time.monotonic() - start)
+                return Page(url, res.status_code, res.headers, bytes(body[:self.max_bytes]), time.monotonic() - start)
         except httpx.HTTPError as exc:
             raise Unreachable(f"{parts.hostname} did not answer ({type(exc).__name__}).") from exc
         finally:
@@ -107,12 +109,12 @@ class Site:
             self.rules[origin] = page.html if page.status == 200 and "<html" not in page.html[:500].lower() else ""
         return self.rules[origin]
 
-    def render(self, browser: Browser | None, url: str) -> tuple["Page", list] | None:
+    def render(self, browser: Browser | None, url: str, search=None) -> tuple["Page", list] | None:
         """The page as a real browser shows it, with the data it loaded on the way."""
         if not browser or self.blocked_by(url):
             return None
         time.sleep(max(0.0, self.pause - (time.monotonic() - self.last)))
-        seen = browser.open(url)
+        seen = browser.open(url, search, lambda u: not self.blocked_by(u)) if search else browser.open(url)
         self.last = time.monotonic()
         if not seen or not self.is_public(urlsplit(seen["url"]).hostname or "") or self.blocked_by(seen["url"]):
             return None
@@ -263,8 +265,8 @@ def _needs_browser(page: Page) -> bool:
 
 def _page_count(site: Site, page: Page, people: list[str]) -> int | None:
     """From "of 12,000 results" on the page, else from the sitemap's person pages."""
-    stated = re.search(r"\bof\s+(?:about\s+)?([\d,]{2,})\s+(?:results|people|members|profiles|records|providers|doctors|entries)|"
-                       r"\b([\d,]{2,})\s+(?:results|people|members|profiles|providers|doctors)\b", page.text, re.I)
+    stated = re.search(r"\bof\s+(?:about\s+)?([\d,]{2,})\s+(?:results|people|members|profiles|records|providers|doctors|lawyers|attorneys|entries)|"
+                       r"\b([\d,]{2,})\s+(?:results|people|members|profiles|providers|doctors|lawyers|attorneys)\b", page.text, re.I)
     if stated:
         return int((stated[1] or stated[2]).replace(",", "") or 0) or None
     if not people:
@@ -282,8 +284,8 @@ def _page_count(site: Site, page: Page, people: list[str]) -> int | None:
     return None
 
 
-def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Page) -> dict:
-    report.route = FILE_ROUTE
+def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Page, rows: int | None = None) -> dict:
+    report.route = report.route or FILE_ROUTE
     length = head.headers.get("content-length", "")
     size = int(length) if length.isdigit() else 0
     extension = next((e for e in FILE_TYPES if urlsplit(url).path.lower().endswith("." + e)), "data")
@@ -297,7 +299,10 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
         return report.done("unknown", f"The file could not be opened (status {head.status}). Check the link.", kind="file")
     report.set("Opens without login", "pass", f"Yes, status {head.status}.")
     keep(report.url, {"file": url})
-    report.fact("Size", _size(size) if size else "Not given")
+    if rows:
+        report.fact("Rows", f"{rows:,}")
+    else:
+        report.fact("Size", _size(size) if size else "Not given")
     report.fact("Effort", "One download")
     day = _updated(head.headers.get("last-modified"))
     if day:
@@ -423,6 +428,18 @@ def _links(page: Page) -> list[tuple[str, str]]:
     return [(label, address) for address, label in out.items()]
 
 
+def _people_text(page: Page, people: list[str], links: list[tuple[str, str]]) -> str:
+    """The page's text from where its people start, because long menus and filters can come first."""
+    text, wanted = page.text, set(people)
+    if len(text) < 8000:
+        return text
+    labels = Counter(label for label, u in links if u in wanted)
+    names = [label for label, n in labels.items() if n == 1 and " " in label and len(label) < 60]  # not "Learn more"
+    starts = [at for at in (text.rfind(n) for n in names) if at >= 0]
+    start = min(starts, default=0) - 300
+    return text if start < 2000 else text[:300] + " ... " + text[start:]
+
+
 def _run(site: Site, report: Report, url: str, read, browser) -> dict:
     rule = site.blocked_by(url)
     looks_like_file = any(urlsplit(url).path.lower().endswith("." + e) for e in FILE_TYPES)
@@ -440,6 +457,11 @@ def _run(site: Site, report: Report, url: str, read, browser) -> dict:
             report.set("Allowed by robots.txt", "warn", "The site refused to show its robots.txt.")
         else:
             report.set("Allowed by robots.txt", "pass", "No rule blocks this link." if text else "The site has no robots.txt.")
+    portal = None if rule else open_data.socrata_file(site, url)
+    if portal:
+        address, first, rows = portal
+        report.route = FILE_ROUTE | {"link": address}
+        return _check_file(site, report, address, None, first, rows)
     if looks_like_file:
         return _check_file(site, report, url, rule, site.open(url, "HEAD", ignore_rule=bool(rule)))
 
@@ -467,23 +489,33 @@ def _run(site: Site, report: Report, url: str, read, browser) -> dict:
                 report.fact("List found at", page.url)
         except (Unreachable, PermissionError):
             pass
+    if (browser and report.ai and report.ai["page_type"] not in ("not_about_people", "person_page") and not seen["data"]
+            and len(report.ai["people"]) < 2 and not seen["people"]):  # one person is often just a highlight
+        # People show only after a search, so make one, to see which fields there are.
+        words = []
+
+        def choose(boxes):
+            picked = reader.pick_search(seen["page"].url, report.ai["who"], boxes)
+            words.extend([picked[1]] if picked else [])
+            return picked
+        shown = site.render(browser, seen["page"].url, choose)
+        if shown and words and shown[0].status == 200 and not _wall(shown[0]):
+            first = report.ai
+            found = _look(site, report, shown[0], read, browser, shown[1])
+            if report.ai and (len(report.ai["people"]) > len(first["people"]) or found["data"]):
+                report.ai["alternatives"] = first["alternatives"] or report.ai["alternatives"]
+                report.ai["similar_to"], report.ai["who"] = first["similar_to"], first["who"]
+                report.ai["total"] = None  # it counts one search, not the source
+                seen = found | {"searched": True}
+            else:
+                report.ai = first
     return _decide(site, report, seen)
 
 
-def _look(site: Site, report: Report, page: Page, read, browser) -> dict:
-    """Open the page and up to two people on it, in a browser when needed, and have the AI read them."""
-    calls, scripted = [], _needs_browser(page)
-    people = _people_links(page)
-    if scripted or not people:
-        shown = site.render(browser, page.url)
-        if shown and not _wall(shown[0]) and len(shown[0].text) >= len(page.text):
-            before, (page, calls) = len(page.text), shown
-            people = _people_links(page)
-            scripted = scripted or len(page.text) > 2 * before + 500
-    data = _people_data(calls)
-
-    pages, refused = [page], None
-    for link in people[: SAMPLE_PAGES - 1]:
+def _person_pages(site: Site, browser, links: list[str]) -> tuple[list[Page], str | None, bool]:
+    """The pages about each person, why one was refused, and whether they needed a browser."""
+    pages, refused, by_browser = [], None, False
+    for link in links:
         if site.blocked_by(link):
             refused = "bots may not open the person pages"
             continue
@@ -494,17 +526,34 @@ def _look(site: Site, report: Report, page: Page, read, browser) -> dict:
         refused = _wall(sample) or refused
         if sample.status == 200 and not _wall(sample):
             if _needs_browser(sample):
-                scripted = True
+                by_browser = True
                 shown = site.render(browser, sample.url)
                 sample = shown[0] if shown and not _wall(shown[0]) else sample
             pages.append(sample)
+    return pages, refused, by_browser
+
+
+def _look(site: Site, report: Report, page: Page, read, browser, results: list | None = None) -> dict:
+    """Open the page and up to two people on it, in a browser when needed, and have the AI read them."""
+    calls, scripted = results or [], results is not None or _needs_browser(page)
+    people = _people_links(page)
+    if results is None and (scripted or not people):
+        shown = site.render(browser, page.url)
+        if shown and not _wall(shown[0]) and len(shown[0].text) >= len(page.text):
+            before, (page, calls) = len(page.text), shown
+            people = _people_links(page)
+            scripted = scripted or len(page.text) > 2 * before + 500
+    data = _people_data(calls)
+    opened, refused, by_browser = _person_pages(site, browser, people[: SAMPLE_PAGES - 1])
+    pages, scripted = [page, *opened], scripted or by_browser
     links = _links(page)
+    texts = [(page.url, _people_text(page, people, links)), *((p.url, p.text) for p in pages[1:])]
     if read:
         report.ai = None
-        report.ai = read(page.url, None, [(p.url, p.text) for p in pages], links, data["rows"][:3] if data else [])
+        report.ai = read(page.url, None, texts, links, data["rows"][:3] if data else [])
     if report.ai and not report.ai["data_is_people"]:
         data = None  # a list of states or job types, not people
-    return {"page": page, "pages": pages, "people": people, "refused": refused, "data": data, "scripted": scripted, "links": links}
+    return {"page": page, "pages": pages, "people": people, "refused": refused, "data": data, "scripted": scripted, "links": links, "texts": texts, "searched": False}
 
 
 def _decide(site: Site, report: Report, seen: dict) -> dict:
@@ -512,7 +561,10 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
     ai = report.ai or {}
     on_page = ai.get("people", [])
     files = [u for _, u in seen["links"] if FILE_LINK.search(u)]
+    if DOCUMENT.search(ai.get("file_url") or ""):
+        ai["file_url"] = None  # a PDF or a Word file is not a table
     file_url = ai.get("file_url") or (files[0] if files else None)
+    file_url = open_data.french_file(file_url or "") or file_url
 
     if data:
         report.set("File or API", "pass", f"The page loads its people from {data['url'].split('?')[0]}")
@@ -547,7 +599,7 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
                (f"Found: {', '.join(found)}." if found else "None recognised. Look at a page to be sure.")
                + (f" Not seen: {', '.join(missing)}." if found and missing else ""))
 
-    count = ai.get("total") or (data or {}).get("total") or _page_count(site, page, people)
+    count = None if seen["searched"] else ai.get("total") or (data or {}).get("total") or _page_count(site, page, people)
     per_call = len(data["rows"]) if data else 1
     seconds = 1 + site.pause if data else sum(p.seconds for p in pages) / len(pages) + site.pause
     shown = len(data["rows"]) if data else max(len(people), len(on_page))
@@ -565,12 +617,12 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
         _check_alternatives(site, report)
         return report.done("wrong_page", "This page does not list people, so there is nothing to collect here.")
     # Remember what was opened, so the next steps use the same data.
-    if ai.get("file_url") and FILE_LINK.search(file_url):
+    if ai.get("file_url") and (FILE_LINK.search(file_url) or "/datasets/r/" in file_url):
         keep(report.url, {"file": file_url})
     elif data:
         keep(report.url, {"data": data["rows"]})
     elif people or on_page:
-        keep(report.url, {"pages": [(p.url, p.text) for p in pages]})
+        keep(report.url, {"pages": seen["texts"], "people": people, "scripted": scripted})
     if file_url and ai.get("file_url"):
         report.facts = [{"label": "Effort", "value": "One download"}]
         report.route = FILE_ROUTE | {"link": file_url}
@@ -583,7 +635,7 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
             return report.done("easy", "The site offers the people as a file. It asks bots not to fetch that file, so a person must approve it first.",
                                needs_approval=True)
         return report.done("easy", "The site offers the people as a file, so no harvesting is needed.")
-    if data:
+    if data and not seen["searched"]:
         report.route = {"title": "Read the data behind the page", "owner": "Harvester team", "link": data["url"],
                         "steps": ["Ask the site, or read its terms, to confirm we may use this data address.",
                                   f"Call it page by page. Each call gives {per_call} people or more.",
@@ -592,11 +644,19 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
     pages_route = {"title": "Harvest the pages with a browser" if scripted else "Harvest the pages", "owner": "Harvester team",
                    "steps": [f"Start from {page.url}", "Open each person's page." if people else "Read the people from the list itself.",
                              f"Take {', '.join(f.lower() for f in list(values)[:6]) or 'the fields'}."]}
-    if not people and len(on_page) < 2:
+    if seen["searched"] or (not people and len(on_page) < 2):
         report.facts = []
         report.route = {"title": "Harvest by searching", "owner": "Harvester team",
-                        "steps": ["Agree on what to search for, such as cities or job types.", "The harvester runs each search and opens the results."]}
+                        "steps": ["Make a list of words to search for, such as universities or cities. Our Google Scholar harvester searches by university.",
+                                  "The harvester puts each word in the site's search link, and goes through every page of results.",
+                                  "It saves the link of each person, then opens each person's page once."]}
         _check_alternatives(site, report)
+        api = next((a for a in report.alternatives if a.get("opens") and "api" in a["name"].lower()), None)
+        if api:
+            report.route["title"] = "Use its API, or harvest by searching"
+            report.route["steps"].insert(0, f"Try the {api['name']} first. It gives the data directly, so no pages need harvesting.")
+        if seen["searched"]:
+            return report.done("medium", "People appear only after a search. We made one search to see which fields there are.")
         return report.done("medium", "The page is open, but people appear only after a search." if ai.get("page_type") == "people_search"
                            else "The page is open, but we did not find a list of people on it. It may need a search first. A person should look.")
     report.route = pages_route

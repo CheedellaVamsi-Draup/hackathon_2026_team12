@@ -37,6 +37,36 @@ assert r["breakdowns"][0] == {"title": "Location", "others": 0, "items": [{"labe
 assert (r["card"]["name"], r["card"]["location"], r["card"]["job_family"]) == ("Ann Roe", "Harris County", "MEP"), r["card"]
 assert {x["label"] for x in r["left_out"]} == {"Businesses, not people", "Outside the place"}, r["left_out"]
 assert all("LICENSE" not in q and "--" not in q for q in asked)
+# The same person again without a place is a repeat; with another place it may be someone else.
+twice = read_table('title,state,name\nFinancial Adviser,,ANN ROE\nFinancial Adviser,NSW,ANN ROE\nFinancial Adviser,VIC,ANN ROE\nFinancial Adviser,,BOB DOE\n')
+got = compare(twice, "Australia", "x", {"title": ["title"], "state": ["location"], "name": ["fullName"]}, query=lambda sql: [])
+assert got["compared"] == 3 and got["groups"][0]["label"] == "Financial advisers", got
+# One person with two rows and one licence number counts once. A job that has ended doesn't count.
+from app.value.impact import impact
+from app.value import summary as stored
+jobs = read_table("name,role,reg_no,role_status,country\n" + "".join(f"{n},Financial Adviser,{i},{s},Australia\n" for n, i, s in (
+    ("ANN ROE", 1, "Current"), ("ANN ROE", 1, "Current"), ("BOB DOE", 2, "Ceased"), ("CAT POE", 3, "Current"))))
+to = {"name": ["fullName"], "role": ["title"], "reg_no": ["certification.licenseNumber"]}
+have = [4, 4, 4, 3, 2, 0]
+counts = stored.build(lambda sql: [["australia", "Financial advisers", None, 1, 4, have, {"Finance": 3}, {"x": 1}], ["australia", "Financial advisers", "Victoria", 0, 3, have, None, None]])
+got = impact(jobs, None, "x", to, counts, "full")
+assert (got["place"], got["place_guessed"], got["people"], got["level"]) == ("Australia", True, 2, "high"), got
+assert got["groups"][0]["in_draup"] == 4 and got["groups"][0]["job_family"] == "Finance" and got["areas"] == [{"label": "Victoria", "people": 3}], got
+assert {f["label"]: f["effect"] for f in got["fields"]} == {"Licence number": "fills", "Job title": "have", "Company": "none", "Location": "none", "Skills": "none", "Education": "none"}, got["fields"]
+assert {x["label"] for x in got["left_out"]} == {"The job or licence has ended", "Repeated rows"}, got["left_out"]
+assert "up to" not in impact(jobs, "Australia", "x", to, counts, "sample")["reason"]
+# Kinds of work, licences that ended and the place, as other states write them.
+from app.harvest import open_data
+from app.value.compare import line_of_work
+for job, kind in {"ASSOCIATE BROKER": "Real estate agents", "Insurance Broker": "Other", "C.P.A. Permit": "Accountants", "Family NP": "Nurses", "General Counsel": "Lawyers",
+                  "Mental Health Counselor License": "Counselors and social workers", "Physical Therapist Assistant": "Physical and speech therapists"}.items():
+    assert line_of_work(job)[0] == kind, (job, line_of_work(job))
+some = read_table("name,type,no,status,state\n" + "".join(f"P{i} Q,Registered Nurse,{i},{s},{w}\n" for i, (s, w) in enumerate(
+    [("Active", "WA"), ("Active", "WA"), ("Active", "WA"), ("Active", "WA"), ("Active", "OR"), ("Summary Suspension", "WA"), ("Deactivated", "WA")])))
+got = impact(some, "Washington", "x", {"name": ["fullName"], "type": ["title"], "no": ["certification.licenseNumber"], "state": ["location"]}, counts, "full")
+assert got["people"] == 4 and {x["label"]: x["count"] for x in got["left_out"]} == {"Outside the place": 1, "The job or licence has ended": 2}, got
+assert got["groups"][0]["in_draup"] is None and "on top of" not in got["reason"], "a kind that was never counted is not 0"
+assert open_data.is_socrata("https://data.wa.gov/resource/qxh8-f4bd.csv?$limit=5") and not open_data.is_socrata("https://x.test/a.csv")
 for place, text in (("Texas' OR 1=1", FILE), ("Texas", "colour,size\nred,1\nblue,2\n")):
     try:
         compare(read_table(text), place, "x", query=draup); raise SystemExit("BAD: this should be refused")

@@ -234,7 +234,7 @@ columns:
     fields:
       name: {type: string, description: Certification name}
       authority: {type: string, description: Issuing body, seen_as: [issuer, authority]}
-      licenseNumber: {type: string, description: Licence number, seen_as: [license_number]}
+      licenseNumber: {type: string, description: "The person's own licence or registration number with a regulator, such as an adviser or bar number. Never the employer's licence number", seen_as: [license_number, registration_number, adviser_number, bar_number]}
       i18nStartDate: {type: string, description: Date the licence or certification was issued}
       i18nEndDate: {type: string, description: Date the licence or certification expires, seen_as: [expiration_date]}
       url: {type: string, description: Verification URL}

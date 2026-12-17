@@ -398,6 +398,63 @@ class ValueRequest(BaseModel):
     place: str
     source_name: str = Field(default="New source", max_length=120)
     columns: dict[str, list[str]] | None = None  # source column -> our columns. Our rules decide when it is left out
+    url: str = Field(default="", max_length=2000)  # the checked source. Its full file is used when we can read it
+
+
+class ImpactRequest(BaseModel):
+    csv: str = Field(min_length=1, max_length=50_000_000)
+    columns: dict[str, list[str]]
+    place: str | None = None  # found in the source when it is left out
+    source_name: str = Field(default="New source", max_length=120)
+    url: str = Field(default="", max_length=2000)
+    example: str | None = None
+
+
+class ImpactGroup(BaseModel):
+    label: str
+    in_source: int
+    in_draup: int | None  # None when we don't recognise the work
+    job_family: str | None
+    job_role: str | None
+    blue_collar: bool
+
+
+class ImpactField(BaseModel):
+    """How many people have this detail, in Draup today and in the source."""
+
+    label: str
+    draup_pct: int
+    source_pct: int
+    effect: Literal["fills", "helps", "have", "none"]
+
+
+class ImpactTotal(BaseModel):
+    in_source: int
+    in_draup: int
+
+
+class ImpactArea(BaseModel):
+    label: str
+    people: int
+
+
+class ImpactResult(BaseModel):
+    """Draup before and after. `in_source` is the most it could add, because some people may be in Draup already."""
+
+    source_name: str
+    place: str
+    place_guessed: bool
+    basis: Literal["full", "file", "sample"]  # the source's whole file, the file that was added, or only a sample
+    people: int
+    groups: list[ImpactGroup]
+    blue_collar: ImpactTotal | None
+    fields: list[ImpactField]
+    compared_with: list[str]
+    areas: list[ImpactArea]
+    level: Literal["high", "medium", "low"]
+    reason: str
+    left_out: list[dict[str, str | int]]
+    draup_counted_at: datetime
 
 
 class ValueGroup(BaseModel):
@@ -481,8 +538,14 @@ class SampleRequest(BaseModel):
     example: str | None = None  # or the name of a saved example
 
 
+class SampleColumn(BaseModel):
+    name: str
+    example: str | None  # the first value in the sample
+
+
 class Sample(BaseModel):
     csv: str
+    columns: list[SampleColumn] = []  # what goes to column mapping
     rows: int
     note: str
     invented: bool

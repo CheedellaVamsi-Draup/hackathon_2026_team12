@@ -55,7 +55,7 @@ export default function MappingPage() {
     mutationFn: async (file: File) => {
       const csv = await file.text()
       const rows = countRecords(csv)
-      return { name: file.name.replace(/\.[^.]+$/, ''), sample: { csv, rows, note: `${plural(rows, 'row')} from ${file.name}`, invented: false } }
+      return { name: file.name.replace(/\.[^.]+$/, ''), sample: { csv, rows, columns: [], note: `${plural(rows, 'row')} from ${file.name}`, invented: false } }
     },
     onSuccess: ({ name, sample: added }) => {
       // A file for the source being looked at stays with it. Otherwise it starts a new one.
@@ -79,14 +79,14 @@ export default function MappingPage() {
     queryClient.removeQueries({ queryKey: ['mapping'] })
     const found = journey && (journey.harvest || journey.url || journey.example || journey.need)
     // A source that only came from a file was named after it, so it goes too.
-    if (found) update({ sample: undefined, sampleProblem: undefined, mapping: undefined, columns: undefined, missing: undefined, value: undefined })
+    if (found) update({ sample: undefined, sampleProblem: undefined, mapping: undefined, columns: undefined, missing: undefined })
     else clear()
   }
 
   // Maps the same file again, with today's mapper: a saved result doesn't change by itself.
   const mapAgain = () => {
     queryClient.removeQueries({ queryKey: ['mapping'] })
-    update({ mapping: undefined, columns: undefined, missing: undefined, value: undefined })
+    update({ mapping: undefined, columns: undefined, missing: undefined })
   }
 
   return (
@@ -210,7 +210,6 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       updateJourney({
         columns: Object.fromEntries(result.columns.filter((c) => choices[c.source_column].targets.length).map((c) => [c.source_column, choices[c.source_column].targets])),
         missing: missing.map((t) => t.label),
-        value: undefined,
       }),
   })
 
@@ -403,7 +402,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
             <div className="flex flex-wrap items-center gap-3 border-t border-divider bg-linear-to-r from-primary-50 to-secondary-50 px-5 py-4">
               <button type="button" className={SECONDARY} onClick={() => copy(approve.data.ticket_text)}><Copy size={14} aria-hidden /> Copy ticket text</button>
               <span className="text-muted" role="status">{copied}</span>
-              <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/value')}>Continue to value addition <ArrowRight size={16} aria-hidden /></button>
+              <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/decision')}>Continue to the decision <ArrowRight size={16} aria-hidden /></button>
             </div>
           </Panel>
         </section>

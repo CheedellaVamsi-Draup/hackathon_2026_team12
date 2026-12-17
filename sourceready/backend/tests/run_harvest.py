@@ -1,6 +1,7 @@
 """python -m tests.run_harvest : made-up sites, so no real site is contacted."""
 import httpx
 from app.harvest.check import check_source
+from app.harvest import reader, sample
 from app.harvest.reader import _only_real
 from app.harvest.robots import blocking_rule
 
@@ -89,9 +90,14 @@ got = _only_real(answer(people=[person("Ana Roy")], total=99), [], [], [{"first_
 assert got["people"] and got["total"] is None, got
 
 # A fake AI and a fake browser, to check what the rules do with their answers.
+FOUND = []
+reader.pick_search = lambda url, who, boxes: None
 class FakeBrowser:
     def __init__(self, rows): self.rows = rows
-    def open(self, url):
+    def open(self, url, search=None, may_open=None):
+        if search:
+            FOUND.append(search(["Email for news", "Last name"]))
+            return {"url": url + "results", "status": 200, "html": "<p>" + "Smith, Chef. " * 100, "seconds": 1, "calls": []} if FOUND[-1] else None
         return {"url": url, "status": 200, "html": "<p>" + "People. " * 300, "seconds": 1, "calls": [("http://app.test/api/list?page=1", {"total": 900, "items": self.rows})]}
 
 def check(url, ai, rows=None):
@@ -109,5 +115,26 @@ for label, r, want in [
     bad += not ok
     print("ok " if ok else "BAD", label, r["result"], "|", r["route"]["title"])
 assert [(a["url"], a["opens"]) for a in r["alternatives"]] == [("http://open.test/", True), ("http://private.test/", False)], r["alternatives"]
+# People show only after a search: one search is made, and its page gives the fields. Two pages are never searched twice.
+reader.pick_search = lambda url, who, boxes: (1, "Smith")
+asks = iter([answer(page_type="home_page"), answer(people=[person("Smith", "Chef")], fields={"name": "Smith", "job_title": "Chef"}, total=7)])
+FOUND.clear()
+r = check_source("http://app.test/", client, is_public=lambda h: True, pause=0, read=lambda *a: next(asks), browser=FakeBrowser([]))
+assert FOUND == [(1, "Smith")] and "We made one search" in r["reason"] and r["result"] == "medium", r
+assert {f["label"] for f in r["fields"]} == {"Name", "Current job title"} and not r["facts"], r
+got = sample.take("http://app.test/", read_pages=lambda pages: "full_name,job_title\nSmith,Chef\n")
+assert sample.sample_columns(got["csv"]) == [{"name": "full_name", "example": "Smith"}, {"name": "job_title", "example": "Chef"}], got
+# Menus can fill the top of a page. Reading starts where the people do.
+SITES["menus"] = {"/": "<p>" + "Filter by court. " * 2000 + "</p>" + "".join(f'<a href="/people/{i}">Ana Roy{i}</a>' for i in range(6))}
+check("http://menus.test/", {"people": [person("Ana Roy0")]})
+assert 0 < sample.KEPT["http://menus.test/"]["pages"][0][1].find("Ana Roy0") < 1000
+# The sample reads several people's own pages, without the menu they share, and not the short list.
+check("http://open.test/", {"people": [person("P0"), person("P1")]})
+given = []
+sample.take("http://open.test/", client=client, is_public=lambda h: True, pause=0, read_pages=lambda pages: given.append(pages) or "full_name,school\nA,B\nC,D\n")
+assert len(given) == 1 and len(given[0]) == 6 and all("/people/" in u for u, _ in given[0]), given
+# A PDF is not a file we can load.
+r = check("http://open.test/", {"people": [person("A")], "file_url": "http://open.test/roster.pdf"})
+assert r["route"]["title"] != "Download the file", r["route"]
 print("all right" if not bad else f"{bad} wrong")
 raise SystemExit(bool(bad))

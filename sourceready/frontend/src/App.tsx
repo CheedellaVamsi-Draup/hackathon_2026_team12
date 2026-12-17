@@ -9,7 +9,6 @@ import DecisionPage from './pages/DecisionPage'
 import HarvestPage from './pages/HarvestPage'
 import MappingPage from './pages/MappingPage'
 import RecommendPage from './pages/RecommendPage'
-import ValuePage from './pages/ValuePage'
 
 /** No top bar: the steps run down the left (or across the top on phones), and the page sits beside them. */
 export default function App() {
@@ -28,7 +27,6 @@ export default function App() {
               <Route path="/" element={<RecommendPage />} />
               <Route path="/harvest" element={<HarvestPage />} />
               <Route path="/mapping" element={<MappingPage />} />
-              <Route path="/value" element={<ValuePage />} />
               <Route path="/decision" element={<DecisionPage />} />
               <Route path="/companies" element={<CompaniesPage />} />
               <Route path="/companies/:id" element={<CompanyDetailPage />} />

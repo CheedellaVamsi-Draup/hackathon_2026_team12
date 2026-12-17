@@ -7,6 +7,7 @@ import re
 import time
 import urllib.error
 import urllib.request
+from functools import lru_cache
 
 LIMIT = 420  # seconds
 log = logging.getLogger(__name__)
@@ -23,8 +24,9 @@ def table() -> str:
     return name
 
 
+@lru_cache(maxsize=64)
 def query(sql: str) -> list[list]:
-    """Tries again when a Trino machine restarts in the middle, which is common and harmless."""
+    """Remembers answers until the backend restarts, so the same question is asked once. Tries again when a Trino machine restarts in the middle, which is common and harmless."""
     for attempt in range(4):
         try:
             return _run(sql)
@@ -51,7 +53,7 @@ def _run(sql: str) -> list[list]:
     request = urllib.request.Request(home + "/v1/statement", sql.encode(), {"X-Trino-User": "sourceready", "X-Trino-Source": "sourceready"})
     rows, end = [], time.monotonic() + LIMIT
     try:
-        answer = json.load(urllib.request.urlopen(request, timeout=30))
+        answer = json.load(urllib.request.urlopen(request, timeout=120))
         while True:
             if "error" in answer:
                 raise RuntimeError(answer["error"]["message"][:200])

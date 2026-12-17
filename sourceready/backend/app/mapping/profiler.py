@@ -8,6 +8,7 @@ import csv
 import io
 import re
 from collections import Counter
+from functools import cached_property
 from dataclasses import dataclass, field
 
 EMPTY = {"", "na", "n/a", "null", "none", "-", "nan"}
@@ -46,7 +47,6 @@ class Column:
     values: list[str]
     filled: int = 0
     distinct: int = 0
-    kinds: dict[str, float] = field(default_factory=dict)
     examples: list[str] = field(default_factory=list)
 
     def __post_init__(self):
@@ -54,8 +54,12 @@ class Column:
         counts = Counter(present)
         self.filled, self.distinct = len(present), len(counts)
         self.examples = [v[:60] for v, _ in counts.most_common(3)]
-        kinds = Counter(value_kind(v) for v in present)
-        self.kinds = {k: n / len(present) for k, n in kinds.most_common()}
+
+    @cached_property
+    def kinds(self) -> dict[str, float]:
+        """Worked out only when asked, because a full file has millions of values."""
+        present = [v for v in self.values if v.lower() not in EMPTY]
+        return {k: n / len(present) for k, n in Counter(value_kind(v) for v in present).most_common()}
 
     @property
     def fill(self) -> float:

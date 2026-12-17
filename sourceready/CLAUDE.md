@@ -21,7 +21,7 @@ completeness.
   `text-tiny`; headings use `font-display`. Radii are `rounded-sm`/`md`/`lg`/`xl` (pills are
   `rounded-full`); shadows are `shadow-low`/`mid`/`high`. Don't use Tailwind's default colours
   (`gray-*`, `blue-*`, ...) or hard-coded hex values in components.
-- There is no top bar. The app is one guided flow: `components/Flow.tsx` shows the five steps
+- There is no top bar. The app is one guided flow: `components/Flow.tsx` shows the four steps
   (from `lib/steps.ts`) as a rail on the left at `xl` and as a strip above the page below that.
   Each step page starts with `PageHeader` (step number, question, actions) and ends with
   `NextBar` (the button to the next step). Build pages from `components/ui.tsx` (`Panel`,

@@ -132,6 +132,12 @@ export interface Recommendation {
   sources: RecommendedSource[]
 }
 
+export interface SampleColumn {
+  name: string
+  /** The first value in the sample. */
+  example: string | null
+}
+
 // Step 0 of Find a source: where our people data is thin.
 export interface GapTotals {
   workforce: number
@@ -297,58 +303,10 @@ export interface AgentExample {
 
 export interface Sample {
   csv: string
+  /** What goes to column mapping. */
+  columns: SampleColumn[]
   rows: number
   note: string
   invented: boolean
 }
 
-export interface ValueResult {
-  source_name: string
-  place: string
-  total: number
-  compared: number
-  sampled: boolean
-  new: number
-  already: number
-  unsure: number
-  new_low_pct: number
-  new_high_pct: number
-  value: 'high' | 'medium' | 'low'
-  reason: string
-  groups: {
-    label: string
-    in_source: number
-    in_draup: number | null
-    new: number
-    already: number
-    unsure: number
-    new_pct: number
-    job_family: string | null
-    job_role: string | null
-  }[]
-  breakdowns: { title: string; items: { label: string; in_source: number; new_pct: number }[]; others: number }[]
-  card: ValueCard | null
-  have: { label: string; have: number; of: number }[]
-  fills: string[]
-  brings: string[]
-  missing: string[]
-  left_out: { label: string; count: number }[]
-  /** Draup's own counts were taken out, so new, already and unsure are 0. */
-  counts_hidden: boolean
-  checked_at: string
-}
-
-/** One person from the sample, as a profile. */
-export interface ValueCard {
-  name: string
-  title: string
-  company: string
-  location: string
-  skills: string[]
-  education: string
-  licence: string
-  licence_number: string
-  licence_expires: string
-  job_family: string | null
-  job_role: string | null
-}
