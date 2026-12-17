@@ -4,6 +4,7 @@ Endpoints serve mock JSON from app/mock_data/ until the real source (Trino, an
 LLM call, ...) is wired in. Swap the body of a route; keep its response model.
 """
 
+import csv
 import json
 from functools import cache
 from pathlib import Path
@@ -98,9 +99,9 @@ def _map(text: str, source_type: str, source_name: str) -> MappingResult:
     if source_type != "profile":
         raise HTTPException(status_code=422, detail="Only profile sources can be mapped.")
     try:
-        # The mapping looks at 30 rows picked from the whole file (profiler.read_sample).
+        # The mapping looks at the first 30 rows with values (profiler.read_sample).
         return MappingResult(**map_with_ai_or_rules(read_sample(text), source_name))
-    except ValueError as exc:
+    except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
@@ -131,7 +132,7 @@ def list_targets() -> list[Target]:
 def approve_mapping(body: Approval) -> ApprovalResult:
     try:
         text = approval.ticket_text(body)
-    except ValueError as exc:
+    except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     approval.save(body)
     return ApprovalResult(ticket_text=text)
@@ -142,7 +143,7 @@ def check_harvestability(body: HarvestRequest) -> HarvestResult:
     """Can we collect this source? Opens the link now, so it can take up to a minute."""
     try:
         return HarvestResult(**check_source(body.url))
-    except ValueError as exc:
+    except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
@@ -270,7 +271,7 @@ def impact_analysis(body: ImpactRequest) -> ImpactResult:
             return ImpactResult(**impact(read_table(body.csv), full.place, body.source_name, body.columns, summary, "full", [g.model_dump() for g in full.groups]))
         table, basis = _people_file(body.url, body.csv, body.columns)
         return ImpactResult(**impact(table, body.place, body.source_name, body.columns, summary, basis, url=body.url))
-    except ValueError as exc:
+    except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except NotConnected as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
@@ -281,7 +282,7 @@ def value_addition(body: ValueRequest) -> ValueResult:
     """Who is new? Looks up to 2,000 people from the source up by name, which takes 1 to 3 minutes."""
     try:
         return ValueResult(**compare(_people_file(body.url, body.csv, body.columns)[0], body.place, body.source_name, body.columns))
-    except ValueError as exc:
+    except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except NotConnected as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc

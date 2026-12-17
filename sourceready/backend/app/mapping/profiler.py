@@ -114,6 +114,11 @@ def pick_rows(fullness: list[int], size: int = ANALYSIS_ROWS) -> list[int]:
     return sorted(picked)
 
 
+MAX_CELL = 10_000_000  # characters one cell may have (Python's default, 131,072, stopped CoreSignal's activity JSON)
+KEEP_CELL = 1_000      # characters of a cell that are kept: Claude and JEV see 200, the page 60
+csv.field_size_limit(MAX_CELL)
+
+
 def _reader(text: str):
     """A CSV reader on the text, with the delimiter guessed from the header line."""
     text = text.lstrip("﻿")
@@ -132,33 +137,27 @@ def _header(reader) -> list[str]:
 
 
 def read_sample(text: str, size: int = ANALYSIS_ROWS) -> Table:
-    """`size` rows picked from the whole file (see pick_rows). Every row is counted, and checked
-    for a value count that differs from the header, but only the picked rows are kept."""
+    """The first `size` rows with values, and nothing more is parsed: the rest of the file is
+    never read as CSV, so a huge file or a huge cell further down cannot stop the mapping. Each
+    kept value is cut to KEEP_CELL characters. The file's total is counted from its non-empty
+    lines, without parsing (a cell holding a line break makes it slightly high)."""
     reader = _reader(text)
     header = _header(reader)
-    fullness: list[int] = []
-    uneven = 0
-    for row in reader:
-        if not any(v.strip() for v in row):
-            continue
-        fullness.append(sum(bool(v.strip()) for v in row))
-        uneven += len(row) != len(header)
-    if not fullness:
-        raise ValueError("The file has a header but no rows.")
-
-    keep = set(pick_rows(fullness, size))
     data: list[list[str]] = [[] for _ in header]
-    reader = _reader(text)
-    next(reader)
-    i = 0
+    rows = uneven = 0
     for row in reader:
         if not any(v.strip() for v in row):
             continue
-        if i in keep:
-            for j in range(len(header)):
-                data[j].append(row[j].strip() if j < len(row) else "")
-        i += 1
-    return Table([Column(h, v) for h, v in zip(header, data)], len(keep), uneven, rows_in_file=len(fullness))
+        uneven += len(row) != len(header)
+        for j in range(len(header)):
+            data[j].append(row[j].strip()[:KEEP_CELL] if j < len(row) else "")
+        rows += 1
+        if rows == size:
+            break
+    if not rows:
+        raise ValueError("The file has a header but no rows.")
+    lines = sum(1 for line in text.lstrip("﻿").splitlines()[1:] if line.strip())
+    return Table([Column(h, v) for h, v in zip(header, data)], rows, uneven, rows_in_file=max(lines, rows))
 
 
 def read_table(text: str, max_rows: int = 50_000) -> Table:

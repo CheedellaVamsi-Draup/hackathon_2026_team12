@@ -10,10 +10,14 @@ from app.schemas import Approval, ApprovedColumn
 from tests.run_tdlr import ANSWER, show
 
 text = (Path(__file__).parents[1] / "app/samples/tdlr_sample.csv").read_text()
-# As the API does: 30 rows picked from the whole file, every column kept, every row counted.
+# As the API does: the first 30 rows with values, every column kept, every row counted.
 table = read_sample(text)
 whole = read_table(text)
 assert table.rows == ANALYSIS_ROWS and table.rows_in_file == whole.rows > ANALYSIS_ROWS
+assert [c.values for c in table.columns] == [c.values[:ANALYSIS_ROWS] for c in whole.columns], "the first 30 rows, nothing else"
+# A cell over Python's CSV limit (CoreSignal's activity JSON is 323,000 characters) is read and cut.
+huge = read_sample("name,activity\n" + "".join(f"P{i},{'x' * (500_000 if i == 3 else 5)}\n" for i in range(100)))
+assert huge.rows == ANALYSIS_ROWS and huge.rows_in_file == 100 and max(len(v) for v in huge.columns[1].values) == 1_000
 assert [c.name for c in table.columns] == [c.name for c in whole.columns], "a column was lost"
 
 
@@ -74,7 +78,8 @@ assert rows["CONTINUING EDUCATION FLAG"]["targets"] == ["headline"], "a 'new' co
 assert rows["BUSINESS COUNTY CODE"]["decision"] != "column_addition"
 assert any("county code" in d for d in result["dropped"]), "a malformed name is dropped, and said so"
 assert result["summary"]["column_addition"] == 1
-assert rows["BUSINESS ZIP"]["targets"] == ["zip"], "the AI may choose our extra ZIP code column"
+# BUSINESS ZIP is empty in the first 30 rows: left to decide, whatever the AI said.
+assert rows["BUSINESS ZIP"]["decision"] == "left_to_decide" and not rows["BUSINESS ZIP"]["fill_pct"]
 assert "<extra_columns>" in system_prompt() and "zip" in output_schema(list(choosable_columns()))[
     "properties"]["mappings"]["items"]["properties"]["dpd_column"]["enum"]
 
