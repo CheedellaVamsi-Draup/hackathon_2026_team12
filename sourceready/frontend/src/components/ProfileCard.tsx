@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import type { ValueCard } from '../lib/types'
 import { Panel, Tag } from './ui'
 
-const DOTS = { source: 'bg-action', draup: 'bg-success-600' }
+const DOTS = { source: 'bg-action', draup: 'bg-success-500' }
 type From = keyof typeof DOTS
 
 /** An example of a profile made from this source. The dots say where each detail comes from. */
@@ -16,22 +16,22 @@ export default function ProfileCard({ card, invented }: { card: ValueCard; inven
     !card.location && 'Location',
   ].filter(Boolean)
   return (
-    <Panel>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider px-4 py-2 text-small text-body">
+    <Panel className="overflow-hidden">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider bg-neutral-50/60 px-5 py-2.5 text-small font-medium text-body">
         <Tag>{invented ? 'Example, invented person' : 'Example from the sample'}</Tag>
         <span className="flex items-center gap-2"><Dot from="source" /> From this source</span>
         <span className="flex items-center gap-2"><Dot from="draup" /> Added by Draup</span>
       </div>
-      <div className="flex gap-4 px-4 py-4">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary-50 text-h3 font-medium text-action" aria-hidden>{initials}</span>
+      <div className="flex gap-4 bg-linear-to-r from-primary-50 via-surface to-secondary-50 px-5 py-5">
+        <span className="flex size-16 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-400 to-secondary-500 font-display text-h2 font-bold text-surface shadow-mid ring-4 ring-surface" aria-hidden>{initials}</span>
         <div className="min-w-0 space-y-1">
-          <div className="flex items-center gap-2 text-h2 font-semibold text-heading">{card.name} <Dot from="source" /></div>
+          <div className="flex items-center gap-2 font-display text-h2 font-bold text-heading">{card.name} <Dot from="source" /></div>
           {card.title && <Line icon={Briefcase} from="source">{card.title}{card.company && ` at ${card.company}`}</Line>}
           {card.location && <Line icon={MapPin} from="source">{card.location}</Line>}
           {card.education && <Line icon={GraduationCap} from="source">{card.education}</Line>}
         </div>
       </div>
-      <dl className="grid gap-4 border-t border-divider px-4 py-4 sm:grid-cols-2">
+      <dl className="grid gap-5 border-t border-divider px-5 py-5 sm:grid-cols-2">
         {card.job_family && <Detail label="Job family" from="draup">{card.job_family}</Detail>}
         {card.job_role && <Detail label="Job role" from="draup">{card.job_role}</Detail>}
         {card.licence_number && (
@@ -46,7 +46,7 @@ export default function ProfileCard({ card, invented }: { card: ValueCard; inven
           <Detail label="Skills" from="source"><span className="flex flex-wrap gap-2">{card.skills.map((s) => <Tag key={s}>{s}</Tag>)}</span></Detail>
         )}
       </dl>
-      {missing.length > 0 && <p className="border-t border-divider px-4 py-3 text-body"><span className="text-muted">Would be empty</span> {missing.join(', ')}</p>}
+      {missing.length > 0 && <p className="border-t border-divider bg-neutral-50/60 px-5 py-3 text-body"><span className="text-muted">Would be empty</span> {missing.join(', ')}</p>}
     </Panel>
   )
 }
@@ -62,7 +62,7 @@ function Line({ icon: Icon, from, children }: { icon: LucideIcon; from: From; ch
 function Detail({ label, from, children }: { label: string; from: From; children: ReactNode }) {
   return (
     <div>
-      <dt className="flex items-center gap-2 text-small text-muted">{label} <Dot from={from} /></dt>
+      <dt className="flex items-center gap-2 text-small font-semibold tracking-wide text-muted uppercase">{label} <Dot from={from} /></dt>
       <dd className="mt-1 text-ink">{children}</dd>
     </div>
   )

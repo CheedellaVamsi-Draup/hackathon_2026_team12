@@ -1,89 +1,91 @@
 @import "tailwindcss";
 
 /*
- * ADS (Aesir Design System) tokens, copied from the ADS Storybook
- * (http://storybook.draup.technology, "ADS Foundations") on 2026-11-25.
- * Each variable becomes a Tailwind class: --color-action -> text-action, bg-action, ...
- * Use these instead of Tailwind's default palette so the demo looks like the Draup app.
+ * SourceReady design tokens: a light, airy palette (soft iris and violet accents on a pale
+ * lavender page). Each variable becomes a Tailwind class: --color-action -> text-action, bg-action, ...
+ * Use these instead of Tailwind's default palette, so every page stays in one system.
  */
 @theme {
-  /* Semantic colours: ADS "mapped" tokens. Reach for these first. */
-  --color-heading: #151618;       /* text-heading */
-  --color-body: #292d30;          /* text-body */
-  --color-muted: #677078;         /* neutral-500, secondary text */
-  --color-disabled: #868d93;      /* text-disabled */
-  --color-action: #146ef5;        /* text-action: links, primary buttons */
-  --color-action-hover: #1058c4;  /* text-actionhover */
-  --color-page: #f0f1f1;          /* surface-page: app background */
-  --color-surface: #ffffff;       /* surface-default: cards, panels */
-  --color-surface-hover: #f3f8fe; /* surface-hover: hovered rows and items */
-  --color-surface-disabled: #e1e2e4;
-  --color-line: #e1e2e4;          /* border-default */
-  --color-focus: #146ef5;         /* border-focus */
+  /* Semantic colours. Reach for these first. */
+  --color-heading: #171a26;
+  --color-body: #3b3f52;
+  --color-muted: #646a80;         /* 5:1 on white */
+  --color-disabled: #9a9fb2;
+  --color-action: #5b5bd6;        /* links, primary buttons */
+  --color-action-hover: #4a48c0;
+  --color-page: #f7f8fc;          /* app background */
+  --color-surface: #ffffff;       /* cards, panels */
+  --color-surface-hover: #f5f5fe; /* hovered rows and items */
+  --color-surface-disabled: #eceef4;
+  --color-line: #e6e8f1;          /* borders */
+  --color-focus: #8b8cf0;
 
-  /* Platform component colours, measured from the ADS Navbar, Table and KeyMetrics stories. */
-  --color-nav-search: #f7f8f8;    /* navbar search box */
-  --color-table-head: #f1f0fa;    /* table header row */
-  --color-divider: #e4e7ed;       /* table and widget borders */
-  --color-ink: #222e39;           /* table cells, metric labels */
-  --color-ink-strong: #000e19;    /* metric values, section titles */
-  --color-spot-yellow: #c8a90f;   /* yellow spot icon */
-  --color-spot-yellow-bg: #fffbe7;
+  --color-nav-search: #f5f6fa;
+  --color-table-head: #f8f8fe;    /* table header row */
+  --color-divider: #eef0f6;       /* lines inside cards */
+  --color-ink: #2f3242;
+  --color-ink-strong: #171a26;
+  --color-spot-yellow: #b07f06;
+  --color-spot-yellow-bg: #fff8e1;
 
-  /* Primitive scales (ADS Foundations/Colors). */
-  --color-primary-50: #e7f0fe;
-  --color-primary-100: #d0e2fd;
-  --color-primary-200: #a1c5fb;
-  --color-primary-300: #72a8f9;
-  --color-primary-400: #438bf7;
-  --color-primary-500: #146ef5;
-  --color-primary-600: #1058c4;
-  --color-primary-700: #0c4293;
-  --color-primary-800: #082c62;
-  --color-primary-900: #041631;
+  /* Primitive scales. */
+  --color-primary-50: #f3f3fe;
+  --color-primary-100: #e6e6fc;
+  --color-primary-200: #cdcdf8;
+  --color-primary-300: #ababf2;
+  --color-primary-400: #8484e8;
+  --color-primary-500: #5b5bd6;
+  --color-primary-600: #4a48c0;
+  --color-primary-700: #3c3a9c;
+  --color-primary-800: #2d2c74;
+  --color-primary-900: #1d1c4a;
 
-  --color-neutral-50: #f0f1f1;
-  --color-neutral-100: #e1e2e4;
-  --color-neutral-200: #c2c6c9;
-  --color-neutral-300: #a4a9ae;
-  --color-neutral-400: #868d93;
-  --color-neutral-500: #677078;
-  --color-neutral-600: #535a60;
-  --color-neutral-700: #3e4348;
-  --color-neutral-800: #292d30;
-  --color-neutral-1000: #151618;
+  --color-neutral-50: #f5f6fa;
+  --color-neutral-100: #eceef4;
+  --color-neutral-200: #d8dbe5;
+  --color-neutral-300: #b8bccc;
+  --color-neutral-400: #9196aa;
+  --color-neutral-500: #646a80;
+  --color-neutral-600: #535869;
+  --color-neutral-700: #424656;
+  --color-neutral-800: #2f3242;
+  --color-neutral-1000: #171a26;
 
-  --color-secondary-50: #f0ebf8;
-  --color-secondary-100: #e1d8f1;
-  --color-secondary-500: #673ab7;
-  --color-secondary-600: #522e92;
+  --color-secondary-50: #f7f1fe;
+  --color-secondary-100: #ede2fd;
+  --color-secondary-200: #dcc6fb;
+  --color-secondary-500: #9061f0;
+  --color-secondary-600: #7442d6;
 
-  --color-information-50: #eceef8;
-  --color-information-100: #d9dcf0;
-  --color-information-500: #3f51b5;
-  --color-information-600: #324191;
+  --color-information-50: #eef4ff;
+  --color-information-100: #dce8ff;
+  --color-information-500: #4f7ef0;
+  --color-information-600: #3762cc;
 
-  --color-success-50: #edf7ed;
-  --color-success-100: #dbefdc;
-  --color-success-500: #4caf50;
-  --color-success-600: #3d8c40;
+  --color-success-50: #ebfaf3;
+  --color-success-100: #d2f3e3;
+  --color-success-500: #22a876;
+  --color-success-600: #15805a;
 
-  --color-error-50: #feeceb;
-  --color-error-100: #fdd9d7;
-  --color-error-500: #f44336;
-  --color-error-600: #c3362b;
+  --color-error-50: #fff1f2;
+  --color-error-100: #ffe0e4;
+  --color-error-500: #ec4f63;
+  --color-error-600: #c2344a;
 
-  --color-warning-50: #fff5e5;
-  --color-warning-100: #ffeacc;
-  --color-warning-500: #ff9800;
-  --color-warning-600: #cc7a00;
+  --color-warning-50: #fff8eb;
+  --color-warning-100: #ffedcc;
+  --color-warning-500: #f2a424;
+  --color-warning-600: #a96d07;
 
-  /* Typography (ADS Foundations/Typography). Body text in the app is 14px. */
+  /* Typography. Body text is 14px; headings use a rounder display face. */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --text-display: 2rem;
+  --text-display--line-height: 2.5rem;
   --text-h1: 1.5rem;
-  --text-h1--line-height: 2.5rem;
+  --text-h1--line-height: 2rem;
   --text-h2: 1.25rem;
-  --text-h2--line-height: 2rem;
+  --text-h2--line-height: 1.75rem;
   --text-h3: 1rem;
   --text-h3--line-height: 1.5rem;
   --text-h4: 0.813rem;
@@ -95,14 +97,14 @@
   --text-tiny: 0.6875rem;
   --text-tiny--line-height: 1rem;
 
-  /* Radius and elevation (ADS theme tokens). */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 1rem;
+  /* Radius and elevation: soft corners, light layered shadows. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.125rem;
   --radius-xl: 1.5rem;
-  --shadow-low: 0 1px 1px rgba(164, 169, 174, 0.5);
-  --shadow-mid: 0 4px 6px rgba(164, 169, 174, 0.4);
-  --shadow-high: 0 6px 16px rgba(164, 169, 174, 0.4);
+  --shadow-low: 0 1px 2px rgba(30, 34, 70, 0.04), 0 1px 3px rgba(30, 34, 70, 0.04);
+  --shadow-mid: 0 6px 16px -6px rgba(60, 58, 156, 0.14), 0 2px 4px rgba(30, 34, 70, 0.04);
+  --shadow-high: 0 18px 40px -12px rgba(60, 58, 156, 0.22), 0 4px 10px rgba(30, 34, 70, 0.05);
 
   /* A bar that slides across while we wait for an answer of unknown length (animate-indeterminate). */
   --animate-indeterminate: indeterminate 1.4s ease-in-out infinite;
@@ -110,15 +112,62 @@
     0% { transform: translateX(-100%); }
     100% { transform: translateX(250%); }
   }
+
+  /* Each page and result rises in gently (animate-rise). */
+  --animate-rise: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  /* A soft glow behind the loading spinner (animate-glow). */
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  @keyframes glow {
+    0%, 100% { transform: scale(0.9); opacity: 0.55; }
+    50% { transform: scale(1.12); opacity: 0.9; }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-indeterminate,
-  .animate-spin {
+  .animate-spin,
+  .animate-glow,
+  .animate-rise {
     animation: none;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   @apply bg-page font-sans text-general text-body antialiased;
+  /* Two faint colour washes, so the page never feels flat. */
+  background-image:
+    radial-gradient(60rem 40rem at 100% -10%, rgba(144, 97, 240, 0.07), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 20%, rgba(91, 91, 214, 0.07), transparent 60%),
+    radial-gradient(40rem 30rem at 60% 110%, rgba(34, 168, 118, 0.05), transparent 60%);
+  background-attachment: fixed;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+::selection {
+  background: var(--color-primary-100);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
 }

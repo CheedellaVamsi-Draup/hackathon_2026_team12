@@ -1,18 +1,17 @@
-import { CircleCheck, CircleX, Minus, TriangleAlert } from 'lucide-react'
+import { ArrowRight, Check, CircleCheck, CircleX, Copy, Minus, Radar, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { PRIMARY, SECONDARY } from '../components/buttons'
-import Steps from '../components/Steps'
-import { Panel, SectionTitle, StateMessage } from '../components/ui'
+import { NextBar, PageHeader, Panel, SectionTitle, StateMessage } from '../components/ui'
 import { useJourney, type Journey } from '../lib/journey'
 
 type Level = 'good' | 'check' | 'bad' | 'todo'
 type Part = { step: string; to: string; level: Level; text: string }
 const ICONS = {
-  good: { icon: CircleCheck, className: 'text-success-600', label: 'Good' },
-  check: { icon: TriangleAlert, className: 'text-warning-600', label: 'Check' },
-  bad: { icon: CircleX, className: 'text-error-600', label: 'Problem' },
-  todo: { icon: Minus, className: 'text-muted', label: 'Not done' },
+  good: { icon: CircleCheck, className: 'bg-success-50 text-success-600', label: 'Good' },
+  check: { icon: TriangleAlert, className: 'bg-warning-50 text-warning-600', label: 'Check' },
+  bad: { icon: CircleX, className: 'bg-error-50 text-error-600', label: 'Problem' },
+  todo: { icon: Minus, className: 'bg-neutral-50 text-muted', label: 'Not done' },
 }
 
 /** Plain rules, so anyone can see why. */
@@ -33,18 +32,18 @@ function decide(j: Journey) {
   const [collect, fit, value] = parts.map((p) => p.level)
   const known = h?.already_collected
   const verdict = known
-    ? { label: 'Already in Draup', className: 'bg-neutral-100', text: 'This is not a new source. Use the profiles we have.' }
+    ? { label: 'Already in Draup', className: 'border-line bg-neutral-50 text-neutral-700', text: 'This is not a new source. Use the profiles we have.' }
     : value === 'todo' || fit === 'todo'
-      ? { label: 'Not ready yet', className: 'bg-neutral-100', text: 'Finish the steps marked as not done.' }
+      ? { label: 'Not ready yet', className: 'border-line bg-neutral-50 text-neutral-700', text: 'Finish the steps marked as not done.' }
       : value === 'bad' || fit === 'bad'
-        ? { label: 'Skip it', className: 'bg-error-100', text: value === 'bad' ? 'It adds little to what Draup already has.' : 'It is missing too many of our key columns.' }
+        ? { label: 'Skip it', className: 'border-error-100 bg-error-50 text-error-600', text: value === 'bad' ? 'It adds little to what Draup already has.' : 'It is missing too many of our key columns.' }
         : collect === 'bad'
-          ? { label: 'Not now', className: 'bg-warning-100', text: 'It would add value, but we are not allowed to collect it yet.' }
+          ? { label: 'Not now', className: 'border-warning-100 bg-warning-50 text-warning-600', text: 'It would add value, but we are not allowed to collect it yet.' }
           : value === 'good' && h?.needs_approval
-            ? { label: 'Add it, once approved', className: 'bg-success-50', text: 'It adds many new people and is easy to collect. Someone must approve collecting it first.' }
+            ? { label: 'Add it, once approved', className: 'border-success-100 bg-success-50 text-success-600', text: 'It adds many new people and is easy to collect. Someone must approve collecting it first.' }
             : value === 'good' && collect !== 'todo'
-              ? { label: 'Add it', className: 'bg-success-50', text: 'It adds many new people, and we can collect it.' }
-              : { label: 'Maybe', className: 'bg-warning-100', text: 'It adds something, but look at the points marked to check.' }
+              ? { label: 'Add it', className: 'border-success-100 bg-success-50 text-success-600', text: 'It adds many new people, and we can collect it.' }
+              : { label: 'Maybe', className: 'border-warning-100 bg-warning-50 text-warning-600', text: 'It adds something, but look at the points marked to check.' }
   const next = [
     ...(h?.needs_approval ? ['Get approval to collect it, because the site asks bots not to.'] : []),
     ...(h?.route && !known ? h.route.steps.filter((s) => !/column mapping/i.test(s)) : []),
@@ -60,10 +59,9 @@ export default function DecisionPage() {
   const [copied, setCopied] = useState('')
   if (!journey) {
     return (
-      <div className="space-y-6">
-        <h1 className="text-h1 font-medium text-heading">Should we add this source?</h1>
-        <Steps />
-        <StateMessage>Start by finding a source or checking a link. <Link to="/" className="text-action hover:underline">Find a source</Link></StateMessage>
+      <div className="space-y-8">
+        <PageHeader step={5} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
+        <StateMessage>Start by finding a source or checking a link. <Link to="/" className="font-semibold text-action hover:underline">Find a source</Link></StateMessage>
       </div>
     )
   }
@@ -77,50 +75,64 @@ export default function DecisionPage() {
   ].join('\n')
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-h1 font-medium text-heading">Should we add this source?</h1>
-        <p className="text-muted">The answer from all the steps, in one place.</p>
-      </div>
-      <Steps />
-      <Panel className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-5">
-        <span className={`rounded-sm px-4 py-2 text-h1 font-medium text-neutral-800 ${verdict.className}`}>{verdict.label}</span>
-        <p className="min-w-60 flex-1 text-h3 text-body">{verdict.text}</p>
+    <div className="space-y-8">
+      <PageHeader step={5} title="Should we add this source?">The answer from all the steps, in one place.</PageHeader>
+      <Panel className="relative animate-rise overflow-hidden p-6 sm:p-8">
+        <div aria-hidden className="pointer-events-none absolute -top-20 -right-10 size-72 rounded-full bg-linear-to-br from-primary-100 to-secondary-100 opacity-70 blur-3xl" />
+        <div className="relative space-y-3">
+          <div className="text-small font-semibold tracking-wider text-muted uppercase">Verdict for {journey.name}</div>
+          <span className={`inline-flex items-center rounded-full border px-5 py-2 font-display text-h1 font-extrabold ${verdict.className}`}>{verdict.label}</span>
+          <p className="max-w-2xl text-h3 font-normal text-ink">{verdict.text}</p>
+        </div>
       </Panel>
       <section>
         <SectionTitle>Why</SectionTitle>
-        <Panel>
-          <ul>
-            {parts.map((p) => {
-              const { icon: Icon, className, label } = ICONS[p.level]
-              return (
-                <li key={p.step} className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 border-t border-divider px-4 py-3 first:border-t-0 sm:grid-cols-[20px_220px_minmax(0,1fr)]">
-                  <Icon size={18} role="img" aria-label={label} className={`mt-0.5 ${className}`} />
-                  <span className="font-medium text-ink">{p.step}</span>
-                  <span className="col-start-2 text-body sm:col-start-3">{p.text} {p.level === 'todo' && <Link to={p.to} className="text-action hover:underline">Do it now</Link>}</span>
-                </li>
-              )
-            })}
-          </ul>
-        </Panel>
+        <div className="grid gap-3 md:grid-cols-3">
+          {parts.map((p) => {
+            const { icon: Icon, className, label } = ICONS[p.level]
+            return (
+              <Panel key={p.step} className="flex flex-col gap-3 p-5 transition hover:-translate-y-0.5 hover:shadow-mid">
+                <div className="flex items-center gap-3">
+                  <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${className}`}><Icon size={18} role="img" aria-label={label} /></span>
+                  <span className="font-semibold text-ink">{p.step}</span>
+                </div>
+                <p className="text-body">{p.text}</p>
+                {p.level === 'todo' && <Link to={p.to} className="mt-auto inline-flex items-center gap-1 font-semibold text-action hover:underline">Do it now <ArrowRight size={14} aria-hidden /></Link>}
+              </Panel>
+            )
+          })}
+        </div>
       </section>
       {!known && (
         <section>
           <SectionTitle>Next steps</SectionTitle>
-          <Panel className="px-4 py-4"><ol className="list-decimal space-y-1 pl-5 text-body">{next.map((s) => <li key={s} className="break-words">{s}</li>)}</ol></Panel>
+          <Panel className="p-5">
+            <ol className="space-y-3">
+              {next.map((s, i) => (
+                <li key={s} className="flex gap-3 break-words text-body">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-100 to-secondary-100 text-small font-bold text-action">{i + 1}</span>
+                  <span className="pt-0.5">{s}</span>
+                </li>
+              ))}
+            </ol>
+          </Panel>
         </section>
       )}
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <NextBar>
+        <p className="flex flex-1 basis-60 items-center gap-2 text-body">
+          <span className="flex size-7 items-center justify-center rounded-full bg-success-50 text-success-600"><Check size={15} strokeWidth={3} aria-hidden /></span>
+          All done. Share the summary, or look at another source.
+        </p>
         <span className="text-muted" role="status">{copied}</span>
         <button
           type="button"
           className={SECONDARY}
           onClick={() => navigator.clipboard.writeText(summary).then(() => setCopied('Copied'), () => setCopied('Could not copy.'))}
         >
-          Copy summary
+          <Copy size={14} aria-hidden /> Copy summary
         </button>
-        <Link to="/" className={PRIMARY}>Find another source</Link>
-      </div>
+        <Link to="/" className={PRIMARY}><Radar size={16} aria-hidden /> Find another source</Link>
+      </NextBar>
     </div>
   )
 }
