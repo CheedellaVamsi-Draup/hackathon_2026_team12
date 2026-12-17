@@ -98,6 +98,7 @@ class HarvestResult(BaseModel):
     kind: Literal["file", "page"]
     result: Literal["easy", "medium", "blocked", "unknown"]
     needs_approval: bool
+    already_collected: bool = False  # Draup has this source today, so it is not new
     reason: str
     facts: list[HarvestFact]
     checks: list[HarvestCheck]

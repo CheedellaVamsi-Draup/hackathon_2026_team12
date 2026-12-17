@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, CircleCheck, CircleX, Clock, HardDrive, Hash, Minus, Timer, TriangleAlert, Users } from 'lucide-react'
+import { Bot, CalendarDays, CircleCheck, CircleX, Clock, HardDrive, Hash, Minus, Timer, TriangleAlert, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Steps from '../components/Steps'
@@ -28,6 +28,8 @@ const FACTS: Record<string, Pick<Metric, 'icon' | 'tone'>> = {
   'Time per page': { icon: Timer, tone: 'yellow' },
   Effort: { icon: Clock, tone: 'green' },
   Updated: { icon: CalendarDays, tone: 'orange' },
+  'How we collect it': { icon: Bot, tone: 'green' },
+  Loaded: { icon: CalendarDays, tone: 'orange' },
 }
 
 /** The link or example being shown lives in the address bar, so Back and refresh keep it. */
@@ -142,7 +144,8 @@ function Result({ result, saved, invented, onRecheck }: {
   return (
     <>
       <Panel className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
-        <span className={`rounded-sm px-3 py-1 text-h3 font-medium text-neutral-800 ${verdict.className}`}>{verdict.label}</span>
+        <span className={`rounded-sm px-3 py-1 text-h3 font-medium text-neutral-800 ${verdict.className}`}>{result.already_collected ? 'Can harvest' : verdict.label}</span>
+        {result.already_collected && <Tag>Already in Draup</Tag>}
         {result.needs_approval && <span className="rounded-sm bg-warning-100 px-3 py-1 text-h3 font-medium text-neutral-800">Needs approval</span>}
         <p className="min-w-60 flex-1 text-body">{result.reason}</p>
         {invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : 'Checked '}{date}</Tag>}
@@ -150,7 +153,7 @@ function Result({ result, saved, invented, onRecheck }: {
 
       {result.facts.length > 0 && (
         <KeyMetrics
-          title="Size and effort"
+          title={result.already_collected ? 'How Draup gets it today' : 'Size and effort'}
           metrics={result.facts.map((f) => ({ ...f, ...(FACTS[f.label] ?? { icon: Hash, tone: 'indigo' }) }))}
         />
       )}
@@ -181,7 +184,9 @@ function Result({ result, saved, invented, onRecheck }: {
           </label>
         ) : (
           <p className="flex-1 basis-60 text-muted">
-            {canContinue
+            {result.already_collected
+              ? 'Draup already has this source. Continue only if you want to check its columns.'
+              : canContinue
               ? 'Next, upload a sample to see where each column goes.'
               : result.result === 'blocked'
                 ? "Don't collect this source unless the site gives written permission."

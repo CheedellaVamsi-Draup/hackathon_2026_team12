@@ -18,7 +18,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 
 from ..mapping.engine import load_targets
-from . import robots
+from . import known, robots
 
 USER_AGENT = "SourceReadyBot/0.1"
 TIMEOUT = 15
@@ -291,6 +291,10 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
 
 
 def check_source(url: str, client: httpx.Client | None = None, is_public=_is_public, pause: float = PAUSE) -> dict:
+    return known.apply(_check(url, client, is_public, pause), url)
+
+
+def _check(url: str, client: httpx.Client | None, is_public, pause: float) -> dict:
     url = url.strip()
     report = Report(url)
     own = client is None

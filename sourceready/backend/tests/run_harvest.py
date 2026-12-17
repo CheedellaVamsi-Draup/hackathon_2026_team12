@@ -58,5 +58,20 @@ for url in ("http://private.test/", "http://jump.test/", "ftp://x.test/"):
         check_source(url, client, is_public=lambda h: h != "private.test", pause=0); bad += 1; print("BAD", url, "was opened")
     except ValueError as exc:
         print("ok ", url, "refused |", exc)
+def refuse(req: httpx.Request) -> httpx.Response:
+    asked.append(("known", req.method, req.url.path))
+    if req.url.path == "/robots.txt":
+        return httpx.Response(200, text="User-agent: *\nDisallow: /citations?") if "scholar" in req.url.host else httpx.Response(404)
+    return httpx.Response(403, text="no")
+
+refusing = httpx.Client(transport=httpx.MockTransport(refuse))
+for url, have in {"https://scholar.google.com/citations?user=x": True, "https://www.healthgrades.com/x": True, "https://www.doximity.com/directory": True,
+                  "https://data.cms.gov/provider-data/dataset/mj5m-pzi6": True, "https://data.cms.gov/other": False,
+                  "https://notdoximity.com/": False, "https://doximity.com.evil.test/": False}.items():
+    r = check_source(url, refusing, is_public=lambda h: True, pause=0)
+    ok = r["already_collected"] == have and r["result"] == ("easy" if have else "blocked") and not (have and any(c["status"] == "fail" for c in r["checks"]))
+    bad += not ok
+    print("ok " if ok else "BAD", url, r["result"], "| already collected" if have else "")
+assert ("known", "GET", "/citations") not in asked, "opened a page robots.txt forbids"
 print("all right" if not bad else f"{bad} wrong")
 raise SystemExit(bool(bad))

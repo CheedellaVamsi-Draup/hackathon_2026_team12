@@ -52,6 +52,7 @@ This example is shortened. There are always six checks, in the same order.
 | | `medium` | It can probably be collected, but it needs a browser or a person's look |
 | | `blocked` | Stop. The site has a login or a block, or does not allow bots |
 | | `unknown` | We could not open it. Offer "Try again", and don't call it blocked |
+| `already_collected` | `true` or `false` | When `true`, Draup already has this source. The result is always `easy`. Show "Can harvest" and "Already in Draup" |
 | `needs_approval` | `true` or `false` | When `true`, show "Needs approval" next to the result and stop until a person approves |
 | `kind` | `file` or `page` | For a file, the next step is uploading a sample in column mapping |
 | `reason` | text | Show it under the result |
@@ -72,8 +73,8 @@ A site that is down is not an error. It returns 200 with `"result": "unknown"`.
 
 ## Build without the internet
 
-`GET /api/harvestability/examples` returns three saved results: Texas licences, a public directory
-and LinkedIn. Each has `name`, `invented` and `result`, where `result` has the shape above. The public
+`GET /api/harvestability/examples` returns four saved results: Texas licences, Google Scholar, a
+public directory and LinkedIn. Each has `name`, `invented` and `result`, where `result` has the shape above. The public
 directory is invented (`"invented": true`), so label it that way. Use these for the demo if the
 network fails.
 
@@ -91,6 +92,9 @@ A page on another local port can also call the API directly.
 ## What it does and doesn't do
 
 - It reads `robots.txt` first, and opens at most three pages with a one-second pause between requests.
+- It knows the sources Draup already collects (Doximity, Google Scholar, Healthgrades and CMS) and never
+  calls them blocked. What the site said still shows as a warning. The list is in
+  `backend/app/harvest/known.py`.
 - It never logs in, solves a CAPTCHA or gets around a block.
 - It doesn't open a real browser. When a page needs one, it says so, and the time is a rough estimate.
 - It finds fields by their labels, so it can miss fields on pages without labels. Those come back as

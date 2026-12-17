@@ -70,6 +70,7 @@ export interface HarvestResult {
   kind: 'file' | 'page'
   result: 'easy' | 'medium' | 'blocked' | 'unknown'
   needs_approval: boolean
+  already_collected: boolean
   reason: string
   facts: { label: string; value: string }[]
   checks: { name: string; status: 'pass' | 'warn' | 'fail' | 'not_checked'; detail: string }[]

@@ -58,6 +58,61 @@
     }
   },
   {
+    "name": "Google Scholar",
+    "invented": false,
+    "result": {
+      "url": "https://scholar.google.com/citations?view_op=search_authors&mauthors=princeton",
+      "kind": "page",
+      "result": "easy",
+      "needs_approval": false,
+      "already_collected": true,
+      "reason": "Yes. Draup already harvests Google Scholar, so this is not a new source.",
+      "facts": [
+        {
+          "label": "How we collect it",
+          "value": "Our harvester"
+        },
+        {
+          "label": "Loaded",
+          "value": "Weekly"
+        }
+      ],
+      "checks": [
+        {
+          "name": "File or API",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Allowed by robots.txt",
+          "status": "warn",
+          "detail": "The rule \"Disallow: /citations?\" covers this link. Ask the harvester team how this was approved."
+        },
+        {
+          "name": "Opens without login",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Needs a browser",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Our key fields",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Kept up to date",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        }
+      ],
+      "checked_at": "2026-12-17T06:39:40.859439Z"
+    }
+  },
+  {
     "name": "Public directory",
     "invented": true,
     "result": {
