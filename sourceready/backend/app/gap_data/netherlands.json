@@ -1,0 +1,1437 @@
+{
+ "country": "Netherlands",
+ "measured": "2026-12-17T19:00",
+ "source": "trino",
+ "queries": "app/discover/gaps.py workforce_sql and profiles_sql",
+ "workforce": {
+  "Academic Guidance & Career Advising": 27175,
+  "Accounting & Auditing": 71875,
+  "Actuaries": 1509,
+  "Administrative & Executive Assistants": 301278,
+  "Advertising & Promotions": 62023,
+  "Aerospace Engineering": 3524,
+  "Agricultural Engineering": 2323,
+  "Agricultural Operations & Equipment Management": 82268,
+  "Agricultural Quality & Inspection": 13026,
+  "Agricultural Scientists": 29812,
+  "Aircraft Maintenance, Repair, & Overhaul (MRO) Technicians": 2259,
+  "Aircraft Testing & Inspection": 540,
+  "Allied Health Professionals": 124202,
+  "Animal Care Services": 10674,
+  "Animal Husbandry": 34854,
+  "Anti-Money Laundering (AML) & Fraud Prevention": 2657,
+  "Apparel & Fashion": 12182,
+  "Appraisers & Assessors": 4081,
+  "Architectural Design": 24253,
+  "Architecture & Engineering Management": 23533,
+  "Artificial Intelligence & Data Science": 28835,
+  "Arts & Creative Design": 36449,
+  "Assembly, Fabrication, & Welding": 165977,
+  "Automobile & Heavy Equipment Service & Maintenance": 29874,
+  "Automobile Engineering": 4060,
+  "Aviation Operations": 13719,
+  "Billing Management": 2777,
+  "Bioinformatics & Computational Biology": 3551,
+  "Biological & Chemical Scientists": 12186,
+  "Biomedical Engineering": 1146,
+  "Blockchain": 1113,
+  "Broadcasting Technologists": 2398,
+  "Brokerage Operations": 1041,
+  "Budget Management": 1523,
+  "Business Consulting & Process Improvement": 22981,
+  "Business Intelligence & Analytics": 36887,
+  "Calibration Technologists": 3573,
+  "Career/Technical Instructors": 64603,
+  "Carrier & Freight Management": 17684,
+  "Chemical & Bioprocess Engineering": 6699,
+  "Childcare & Residential Services": 180073,
+  "Civil & Structural Engineering": 11460,
+  "Claims Management": 8800,
+  "Clinical Data & Information Management": 11389,
+  "Clinical Research & Development": 10087,
+  "Compensation & Benefits": 13107,
+  "Computer Hardware Engineering": 4037,
+  "Construction Equipment Operations": 40581,
+  "Construction Trades & Management": 388794,
+  "Correctional & Rehabilitation Services": 25720,
+  "Credit Analysts & Managers": 5115,
+  "Criminal Investigation, Intelligence & Forensics": 17911,
+  "Customer Service & Support": 46348,
+  "Customs & Border Protection": 21200,
+  "Data Collection & Support": 15286,
+  "Database & Systems Administrators": 34624,
+  "Digital Marketing": 129875,
+  "Dishwashing & Support Services": 14414,
+  "Diversity & Inclusion": 769,
+  "Document Management": 21264,
+  "Drafting & Technical Drawing": 22285,
+  "Drilling & Extraction": 6753,
+  "Early & Primary Education Instructors": 45350,
+  "Economists & Policy Researchers": 12015,
+  "Editorial & Writing": 35969,
+  "Educational Administration": 70293,
+  "Electrical Design & Engineering": 16757,
+  "Electronic & Precision Equipment Repair": 2581,
+  "Electronics & Communication Engineering": 6039,
+  "Emergency & Rescue Services": 20260,
+  "Emergency Transportation Services": 3333,
+  "Employee Relations & Engagement": 6145,
+  "Energy Efficiency & Weatherization Services": 9747,
+  "Energy Engineering": 6236,
+  "Entertainers & Performers": 26697,
+  "Environment, Health & Safety (EHS)": 20777,
+  "Environmental Engineering": 1262,
+  "Environmental Scientists & Geoscientists": 10591,
+  "Event Management": 12914,
+  "Executive Leadership": 41660,
+  "Facility Cleaning": 181252,
+  "Facility Management": 45045,
+  "Field Sales": 18326,
+  "Financial Advisors & Consultants": 19020,
+  "Financial Management": 60056,
+  "Financial Quantitative Analysts": 3616,
+  "Financial Risk Management": 8315,
+  "Fire Protection & Prevention": 17462,
+  "Fishing & Hunting": 1259,
+  "Fitness & Wellness Services": 72823,
+  "Food & Beverage Services": 148272,
+  "Food Preparation & Culinary Operations": 88944,
+  "Food Production & Processing": 56664,
+  "Food Scientists & Technologists": 3026,
+  "Forestry & Conservation Scientists": 13109,
+  "Forestry, Conservation, & Logging": 7668,
+  "Foundry & Casting": 5360,
+  "Fundraising": 3162,
+  "Funeral & Mortuary Services": 15909,
+  "General & Specialty Physicians": 119097,
+  "General Educational Instructors & Tutors": 189096,
+  "General Maintenance & Repairs": 47616,
+  "Geneticists": 659,
+  "Graphic Design & Desktop Publishing (DTP)": 39617,
+  "Guest Services & Front Desk": 87545,
+  "HVAC Service & Maintenance": 11176,
+  "Hazardous Materials & Waste Management": 7820,
+  "Health & Safety Engineering": 5059,
+  "Healthcare Management & Administration": 53444,
+  "Human Resources Management": 89645,
+  "IT Security": 31163,
+  "IT Support": 55681,
+  "Industrial Engineering": 6760,
+  "Industrial Equipment Installation & Maintenance": 58204,
+  "Inside Sales & Presales": 40865,
+  "Insurance Sales": 15844,
+  "Investment Management": 13920,
+  "Jewelry & Precious Metal Fabrication": 1197,
+  "Judicial & Legal Adjudication": 25254,
+  "Laboratory Technologists & Technicians": 15597,
+  "Landscaping & Ground Maintenance": 93747,
+  "Laundry Services": 1939,
+  "Law Enforcement & Public Safety": 41597,
+  "Learning & Development": 24389,
+  "Legal Counsel & Advisory": 224757,
+  "Legal Support & Administration": 111804,
+  "Lending": 6415,
+  "Library & Archival Services": 11290,
+  "Logistics & Supply Chain Management": 74976,
+  "MEMS Engineering": 531,
+  "Machine Operations & Tooling": 272316,
+  "Manufacturing Engineering": 8314,
+  "Marine Engineering & Naval Architecture": 7232,
+  "Marine Operations": 12518,
+  "Market Research & Marketing Operations": 104084,
+  "Material Handling & Equipment Operations": 57801,
+  "Materials Engineering": 3078,
+  "Mechanical Design & Engineering": 66629,
+  "Mechanical, Electrical & Plumbing (MEP)": 96302,
+  "Media Production": 62301,
+  "Medical & Clinical Social Work": 70239,
+  "Medical Equipment Installation & Maintenance": 5016,
+  "Medical Imaging & Diagnostics": 11549,
+  "Medical Scientists": 19725,
+  "Mental Health & Behavioral Counseling": 70214,
+  "Merchandising": 18426,
+  "Mining Engineering": 208,
+  "Network Administrators & Technicians": 23388,
+  "Network Engineering & Architecture": 6331,
+  "Nuclear Energy Engineering": 584,
+  "Nursing & Patient Care": 243332,
+  "Office Management & Support Services": 116520,
+  "Operations Management": 105216,
+  "Order Processing & Support": 14975,
+  "Packaging Operations": 21370,
+  "Paralegals & Legal Assistants": 36710,
+  "Passenger Services": 9227,
+  "Payroll Management": 7328,
+  "Personal Care & Service Management": 331681,
+  "Personal Grooming Services": 38838,
+  "Petroleum Engineering": 803,
+  "Petroleum, Oil, & Gas Operations": 9216,
+  "Pharmacy Operations": 21510,
+  "Photography & Imaging Services": 15489,
+  "Photonics & Optical Engineering": 2147,
+  "Physical & Space Scientists": 3410,
+  "Plant Operations & Management": 135161,
+  "Postal & Delivery Services": 27155,
+  "Postsecondary Education & Instructors": 208146,
+  "Printing Operations": 14589,
+  "Procurement & Sourcing": 44219,
+  "Product & Industrial Design": 15369,
+  "Project & Program Management": 100907,
+  "Psychology & Behavioral Health": 87866,
+  "Public Health & Community Wellness": 14299,
+  "Public Health & Preventive Medicine": 7230,
+  "Public Relations & Media Representation": 52056,
+  "Publicity & Media Representation": 12554,
+  "Quality Assurance & Control": 91686,
+  "Rail Engineering": 763,
+  "Rail Transportation Operations": 4293,
+  "Real Estate Sales": 50896,
+  "Recreation & Amusement Services": 38648,
+  "Rehabilitation & Therapy Services": 47289,
+  "Religious & Spiritual Services": 8481,
+  "Renewable & Sustainable Energy Engineering": 12864,
+  "Reporting & Hosting": 12548,
+  "Research & Development (R&D) Engineering": 6532,
+  "Residential & Commercial Equipment Installation": 14467,
+  "Retail Banking": 46616,
+  "Retail Sales": 592870,
+  "Risk, Compliance & Regulatory Management": 14042,
+  "Robotics & Industrial Automation": 18517,
+  "Safety, Security, & Protective Services": 171051,
+  "Sales Management": 358949,
+  "Security Equipment Installation & Maintenance": 4349,
+  "Set & Exhibit Designers": 4196,
+  "Shipping & Inventory Management": 15365,
+  "Social & Behavioral Scientists": 24184,
+  "Social Work & Human Support Services": 216044,
+  "Software & Technology Management": 113616,
+  "Software Developers": 120534,
+  "Software Quality Assurance & Testing": 17769,
+  "Soil & Plant Scientists": 1986,
+  "Special Education Instructors": 27105,
+  "Sports & Athletics": 39594,
+  "Statisticians": 3276,
+  "Surveying & Geographic Information Systems (GIS)": 8426,
+  "Systems Management & Engineering": 54183,
+  "Tax Management": 18679,
+  "Teaching Assistants": 103228,
+  "Technical Sales": 55779,
+  "Telecommunications Engineering": 4098,
+  "Telecommunications Operations & Maintenance": 8842,
+  "Testing Engineering": 9253,
+  "Textiles & Apparel Manufacturing": 13836,
+  "Title & Property Examination": 1473,
+  "Transportation & Fleet Management": 102908,
+  "Transportation Engineering": 2999,
+  "Transportation Equipment & Infrastructure Maintenance": 4095,
+  "Transportation Safety & Compliance": 1935,
+  "Travel & Tourism Services": 18525,
+  "Treasury Management": 30571,
+  "UI/UX Design & Development": 14622,
+  "Underwriters": 1754,
+  "Urban & Regional Planning": 28660,
+  "Utilities Equipment Installation & Maintenance": 11514,
+  "Utilities Operations & Metering": 5624,
+  "Vehicle & Equipment Service": 5989,
+  "Veterinary Medicine": 9403,
+  "Warehouse & Distribution Management": 60559,
+  "Waste Management & Recycling": 6186,
+  "Water Resource Management": 6186,
+  "Web Development": 28363,
+  "Wildlife & Environmental Protection": 10515,
+  "Woodworkers": 40656,
+  "eCommerce": 8182
+ },
+ "profiles": {
+  "(no family)": [
+   88764,
+   42,
+   675
+  ],
+  "Academic Guidance & Career Advising": [
+   20252,
+   1,
+   12
+  ],
+  "Accounting & Auditing": [
+   51154,
+   2,
+   54
+  ],
+  "Actuaries": [
+   2214,
+   0,
+   1
+  ],
+  "Administrative & Executive Assistants": [
+   224425,
+   40,
+   133
+  ],
+  "Advertising & Promotions": [
+   54819,
+   18,
+   62
+  ],
+  "Aerospace Engineering": [
+   1852,
+   0,
+   1
+  ],
+  "Agricultural Engineering": [
+   2399,
+   0,
+   1
+  ],
+  "Agricultural Operations & Equipment Management": [
+   24179,
+   610,
+   5161
+  ],
+  "Agricultural Quality & Inspection": [
+   1284,
+   2,
+   0
+  ],
+  "Agricultural Scientists": [
+   9199,
+   0,
+   6
+  ],
+  "Aircraft Maintenance, Repair, & Overhaul (MRO) Technicians": [
+   1676,
+   0,
+   0
+  ],
+  "Aircraft Testing & Inspection": [
+   637,
+   0,
+   0
+  ],
+  "Allied Health Professionals": [
+   205169,
+   2249,
+   6561
+  ],
+  "Animal Care Services": [
+   9636,
+   15,
+   13
+  ],
+  "Animal Husbandry": [
+   5470,
+   15,
+   1485
+  ],
+  "Anti-Money Laundering (AML) & Fraud Prevention": [
+   1722,
+   0,
+   1
+  ],
+  "Apparel & Fashion": [
+   6108,
+   2,
+   5
+  ],
+  "Appraisers & Assessors": [
+   7218,
+   0,
+   1855
+  ],
+  "Architectural Design": [
+   26642,
+   0,
+   23
+  ],
+  "Architecture & Engineering Management": [
+   5670,
+   0,
+   2
+  ],
+  "Artificial Intelligence & Data Science": [
+   16849,
+   0,
+   0
+  ],
+  "Arts & Creative Design": [
+   49996,
+   3,
+   47
+  ],
+  "Assembly, Fabrication, & Welding": [
+   45400,
+   32,
+   1337
+  ],
+  "Automobile & Heavy Equipment Service & Maintenance": [
+   15316,
+   544,
+   19
+  ],
+  "Automobile Engineering": [
+   4289,
+   1,
+   2
+  ],
+  "Aviation Operations": [
+   20347,
+   0,
+   4
+  ],
+  "Billing Management": [
+   1206,
+   0,
+   0
+  ],
+  "Bioinformatics & Computational Biology": [
+   3846,
+   0,
+   0
+  ],
+  "Biological & Chemical Scientists": [
+   10050,
+   3,
+   1
+  ],
+  "Biomedical Engineering": [
+   829,
+   0,
+   0
+  ],
+  "Blockchain": [
+   1511,
+   0,
+   0
+  ],
+  "Broadcasting Technologists": [
+   483,
+   0,
+   2
+  ],
+  "Brokerage Operations": [
+   947,
+   0,
+   0
+  ],
+  "Budget Management": [
+   1728,
+   0,
+   0
+  ],
+  "Business Consulting & Process Improvement": [
+   18113,
+   0,
+   5
+  ],
+  "Business Intelligence & Analytics": [
+   27049,
+   0,
+   4
+  ],
+  "Calibration Technologists": [
+   3376,
+   0,
+   1
+  ],
+  "Career/Technical Instructors": [
+   56093,
+   451,
+   136
+  ],
+  "Carrier & Freight Management": [
+   11999,
+   0,
+   9
+  ],
+  "Chemical & Bioprocess Engineering": [
+   6012,
+   0,
+   0
+  ],
+  "Childcare & Residential Services": [
+   37333,
+   4759,
+   22
+  ],
+  "Civil & Structural Engineering": [
+   4324,
+   0,
+   3
+  ],
+  "Claims Management": [
+   9675,
+   0,
+   2
+  ],
+  "Clinical Data & Information Management": [
+   13863,
+   0,
+   2
+  ],
+  "Clinical Research & Development": [
+   6138,
+   0,
+   2
+  ],
+  "Compensation & Benefits": [
+   28262,
+   893,
+   11
+  ],
+  "Computer Hardware Engineering": [
+   6294,
+   1,
+   0
+  ],
+  "Construction Equipment Operations": [
+   12274,
+   408,
+   1715
+  ],
+  "Construction Trades & Management": [
+   98166,
+   1319,
+   360
+  ],
+  "Correctional & Rehabilitation Services": [
+   3527,
+   0,
+   0
+  ],
+  "Credit Analysts & Managers": [
+   6072,
+   0,
+   0
+  ],
+  "Criminal Investigation, Intelligence & Forensics": [
+   4852,
+   0,
+   3
+  ],
+  "Customer Service & Support": [
+   45241,
+   3,
+   19
+  ],
+  "Customs & Border Protection": [
+   6570,
+   0,
+   2
+  ],
+  "Data Collection & Support": [
+   15542,
+   0,
+   2
+  ],
+  "Database & Systems Administrators": [
+   34699,
+   0,
+   8
+  ],
+  "Digital Marketing": [
+   60940,
+   0,
+   61
+  ],
+  "Dishwashing & Support Services": [
+   5203,
+   1577,
+   426
+  ],
+  "Diversity & Inclusion": [
+   1398,
+   0,
+   1
+  ],
+  "Document Management": [
+   46711,
+   1,
+   17
+  ],
+  "Drafting & Technical Drawing": [
+   16606,
+   3,
+   18
+  ],
+  "Drilling & Extraction": [
+   45302,
+   12,
+   17104
+  ],
+  "Early & Primary Education Instructors": [
+   28253,
+   3,
+   8
+  ],
+  "Economists & Policy Researchers": [
+   4495,
+   0,
+   3
+  ],
+  "Editorial & Writing": [
+   28839,
+   3,
+   34
+  ],
+  "Educational Administration": [
+   52476,
+   890,
+   17
+  ],
+  "Electrical Design & Engineering": [
+   8354,
+   8,
+   4
+  ],
+  "Electronic & Precision Equipment Repair": [
+   4482,
+   22,
+   6
+  ],
+  "Electronics & Communication Engineering": [
+   4394,
+   0,
+   2
+  ],
+  "Emergency & Rescue Services": [
+   19542,
+   2208,
+   17
+  ],
+  "Emergency Transportation Services": [
+   4130,
+   0,
+   3
+  ],
+  "Employee Relations & Engagement": [
+   18498,
+   112,
+   9
+  ],
+  "Energy Efficiency & Weatherization Services": [
+   2488,
+   0,
+   5
+  ],
+  "Energy Engineering": [
+   588,
+   0,
+   0
+  ],
+  "Entertainers & Performers": [
+   46750,
+   62,
+   81
+  ],
+  "Environment, Health & Safety (EHS)": [
+   24410,
+   0,
+   13
+  ],
+  "Environmental Engineering": [
+   600,
+   0,
+   0
+  ],
+  "Environmental Scientists & Geoscientists": [
+   10531,
+   0,
+   2
+  ],
+  "Event Management": [
+   20051,
+   2,
+   15
+  ],
+  "Executive Leadership": [
+   128116,
+   1,
+   11213
+  ],
+  "Facility Cleaning": [
+   23720,
+   7771,
+   15
+  ],
+  "Facility Management": [
+   25688,
+   6,
+   22
+  ],
+  "Field Sales": [
+   29354,
+   5,
+   8402
+  ],
+  "Financial Advisors & Consultants": [
+   22930,
+   0,
+   20
+  ],
+  "Financial Management": [
+   59574,
+   0,
+   646
+  ],
+  "Financial Quantitative Analysts": [
+   3826,
+   0,
+   1
+  ],
+  "Financial Risk Management": [
+   9228,
+   0,
+   2
+  ],
+  "Fire Protection & Prevention": [
+   9020,
+   1,
+   17
+  ],
+  "Fishing & Hunting": [
+   1129,
+   0,
+   80
+  ],
+  "Fitness & Wellness Services": [
+   32833,
+   10,
+   46
+  ],
+  "Food & Beverage Services": [
+   89994,
+   3080,
+   277
+  ],
+  "Food Preparation & Culinary Operations": [
+   41809,
+   242,
+   2085
+  ],
+  "Food Production & Processing": [
+   16226,
+   5,
+   406
+  ],
+  "Food Scientists & Technologists": [
+   2470,
+   0,
+   0
+  ],
+  "Forestry & Conservation Scientists": [
+   1942,
+   0,
+   4
+  ],
+  "Forestry, Conservation, & Logging": [
+   5885,
+   4,
+   114
+  ],
+  "Foundry & Casting": [
+   17314,
+   44,
+   1733
+  ],
+  "Fundraising": [
+   4670,
+   0,
+   6
+  ],
+  "Funeral & Mortuary Services": [
+   91647,
+   1392,
+   41849
+  ],
+  "General & Specialty Physicians": [
+   100115,
+   17,
+   65
+  ],
+  "General Educational Instructors & Tutors": [
+   43326,
+   39,
+   14
+  ],
+  "General Maintenance & Repairs": [
+   24710,
+   3,
+   716
+  ],
+  "Geneticists": [
+   668,
+   0,
+   0
+  ],
+  "Graphic Design & Desktop Publishing (DTP)": [
+   30727,
+   1,
+   30
+  ],
+  "Guest Services & Front Desk": [
+   71953,
+   98,
+   195
+  ],
+  "HVAC Service & Maintenance": [
+   1530,
+   0,
+   2
+  ],
+  "Hazardous Materials & Waste Management": [
+   927,
+   10,
+   0
+  ],
+  "Health & Safety Engineering": [
+   4913,
+   0,
+   2
+  ],
+  "Healthcare Management & Administration": [
+   14558,
+   0,
+   8
+  ],
+  "Human Resources Management": [
+   95673,
+   660,
+   59
+  ],
+  "IT Security": [
+   27417,
+   11,
+   11
+  ],
+  "IT Support": [
+   70757,
+   137,
+   40
+  ],
+  "Industrial Engineering": [
+   8054,
+   3,
+   4
+  ],
+  "Industrial Equipment Installation & Maintenance": [
+   35284,
+   177,
+   448
+  ],
+  "Inside Sales & Presales": [
+   3985,
+   0,
+   1
+  ],
+  "Insurance Sales": [
+   4510,
+   0,
+   6
+  ],
+  "Investment Management": [
+   19563,
+   0,
+   15
+  ],
+  "Jewelry & Precious Metal Fabrication": [
+   1591,
+   0,
+   2
+  ],
+  "Judicial & Legal Adjudication": [
+   32826,
+   3,
+   29
+  ],
+  "Laboratory Technologists & Technicians": [
+   11670,
+   16,
+   3
+  ],
+  "Landscaping & Ground Maintenance": [
+   46837,
+   47,
+   25915
+  ],
+  "Laundry Services": [
+   771,
+   17,
+   0
+  ],
+  "Law Enforcement & Public Safety": [
+   23902,
+   1,
+   10
+  ],
+  "Learning & Development": [
+   42131,
+   3,
+   26
+  ],
+  "Legal Counsel & Advisory": [
+   49399,
+   1,
+   15
+  ],
+  "Legal Support & Administration": [
+   18427,
+   0,
+   23
+  ],
+  "Lending": [
+   4533,
+   0,
+   4
+  ],
+  "Library & Archival Services": [
+   11390,
+   1,
+   5
+  ],
+  "Logistics & Supply Chain Management": [
+   57743,
+   0,
+   11
+  ],
+  "MEMS Engineering": [
+   1566,
+   2,
+   0
+  ],
+  "Machine Operations & Tooling": [
+   119295,
+   380,
+   17646
+  ],
+  "Manufacturing Engineering": [
+   1898,
+   0,
+   0
+  ],
+  "Marine Engineering & Naval Architecture": [
+   4087,
+   0,
+   1
+  ],
+  "Marine Operations": [
+   30463,
+   0,
+   12331
+  ],
+  "Market Research & Marketing Operations": [
+   53230,
+   0,
+   40
+  ],
+  "Material Handling & Equipment Operations": [
+   40775,
+   29,
+   15438
+  ],
+  "Materials Engineering": [
+   3729,
+   0,
+   2
+  ],
+  "Mechanical Design & Engineering": [
+   68264,
+   46,
+   32
+  ],
+  "Mechanical, Electrical & Plumbing (MEP)": [
+   12957,
+   1,
+   11
+  ],
+  "Media Production": [
+   163655,
+   84,
+   150
+  ],
+  "Medical & Clinical Social Work": [
+   12580,
+   1,
+   7
+  ],
+  "Medical Equipment Installation & Maintenance": [
+   3072,
+   0,
+   2
+  ],
+  "Medical Imaging & Diagnostics": [
+   12321,
+   27,
+   3
+  ],
+  "Medical Scientists": [
+   26828,
+   1,
+   2
+  ],
+  "Mental Health & Behavioral Counseling": [
+   16412,
+   21,
+   7
+  ],
+  "Merchandising": [
+   4035,
+   7,
+   5
+  ],
+  "Mining Engineering": [
+   112,
+   0,
+   0
+  ],
+  "Network Administrators & Technicians": [
+   26573,
+   0,
+   4
+  ],
+  "Network Engineering & Architecture": [
+   4133,
+   0,
+   2
+  ],
+  "Nuclear Energy Engineering": [
+   507,
+   0,
+   0
+  ],
+  "Nursing & Patient Care": [
+   94514,
+   2,
+   21
+  ],
+  "Office Management & Support Services": [
+   59576,
+   69,
+   562
+  ],
+  "Operations Management": [
+   148748,
+   2,
+   127
+  ],
+  "Order Processing & Support": [
+   8189,
+   1,
+   2
+  ],
+  "Packaging Operations": [
+   4978,
+   10,
+   26
+  ],
+  "Paralegals & Legal Assistants": [
+   1888,
+   0,
+   1
+  ],
+  "Passenger Services": [
+   16618,
+   5,
+   6
+  ],
+  "Payroll Management": [
+   7057,
+   35,
+   5
+  ],
+  "Personal Care & Service Management": [
+   67904,
+   725,
+   22
+  ],
+  "Personal Grooming Services": [
+   22820,
+   17,
+   1533
+  ],
+  "Petroleum Engineering": [
+   745,
+   0,
+   0
+  ],
+  "Petroleum, Oil, & Gas Operations": [
+   2248,
+   1,
+   472
+  ],
+  "Pharmacy Operations": [
+   14239,
+   21,
+   5
+  ],
+  "Photography & Imaging Services": [
+   16191,
+   0,
+   17
+  ],
+  "Photonics & Optical Engineering": [
+   1504,
+   0,
+   0
+  ],
+  "Physical & Space Scientists": [
+   4194,
+   3,
+   0
+  ],
+  "Plant Operations & Management": [
+   106027,
+   58,
+   710
+  ],
+  "Postal & Delivery Services": [
+   19027,
+   11,
+   7
+  ],
+  "Postsecondary Education & Instructors": [
+   173051,
+   4480,
+   64
+  ],
+  "Printing Operations": [
+   13148,
+   215,
+   2168
+  ],
+  "Procurement & Sourcing": [
+   66282,
+   1,
+   1048
+  ],
+  "Product & Industrial Design": [
+   18991,
+   3,
+   5
+  ],
+  "Project & Program Management": [
+   120951,
+   0,
+   98
+  ],
+  "Psychology & Behavioral Health": [
+   39240,
+   30,
+   17
+  ],
+  "Public Health & Community Wellness": [
+   3312,
+   0,
+   2
+  ],
+  "Public Health & Preventive Medicine": [
+   3920,
+   0,
+   0
+  ],
+  "Public Relations & Media Representation": [
+   21581,
+   1,
+   15
+  ],
+  "Publicity & Media Representation": [
+   95756,
+   0,
+   38951
+  ],
+  "Quality Assurance & Control": [
+   36905,
+   0,
+   12
+  ],
+  "Rail Engineering": [
+   664,
+   0,
+   0
+  ],
+  "Rail Transportation Operations": [
+   65017,
+   91,
+   48650
+  ],
+  "Real Estate Sales": [
+   27907,
+   0,
+   182
+  ],
+  "Recreation & Amusement Services": [
+   148517,
+   307,
+   44578
+  ],
+  "Rehabilitation & Therapy Services": [
+   35997,
+   2,
+   27
+  ],
+  "Religious & Spiritual Services": [
+   23553,
+   3,
+   16
+  ],
+  "Renewable & Sustainable Energy Engineering": [
+   20511,
+   0,
+   177
+  ],
+  "Reporting & Hosting": [
+   18135,
+   1,
+   12
+  ],
+  "Research & Development (R&D) Engineering": [
+   3945,
+   0,
+   0
+  ],
+  "Residential & Commercial Equipment Installation": [
+   16480,
+   144,
+   1427
+  ],
+  "Retail Banking": [
+   59838,
+   2,
+   29
+  ],
+  "Retail Sales": [
+   61656,
+   234,
+   441
+  ],
+  "Risk, Compliance & Regulatory Management": [
+   20244,
+   1,
+   7
+  ],
+  "Robotics & Industrial Automation": [
+   8368,
+   0,
+   4
+  ],
+  "Safety, Security, & Protective Services": [
+   47497,
+   36,
+   3479
+  ],
+  "Sales Management": [
+   111919,
+   3,
+   460
+  ],
+  "Security Equipment Installation & Maintenance": [
+   1408,
+   1,
+   0
+  ],
+  "Set & Exhibit Designers": [
+   3977,
+   0,
+   2
+  ],
+  "Shipping & Inventory Management": [
+   11047,
+   0,
+   2
+  ],
+  "Social & Behavioral Scientists": [
+   34258,
+   1,
+   7
+  ],
+  "Social Work & Human Support Services": [
+   22506,
+   3823,
+   13
+  ],
+  "Software & Technology Management": [
+   107754,
+   0,
+   65
+  ],
+  "Software Developers": [
+   110968,
+   24,
+   42
+  ],
+  "Software Quality Assurance & Testing": [
+   13580,
+   0,
+   4
+  ],
+  "Soil & Plant Scientists": [
+   1790,
+   0,
+   0
+  ],
+  "Special Education Instructors": [
+   21978,
+   45,
+   11
+  ],
+  "Sports & Athletics": [
+   50923,
+   1,
+   238
+  ],
+  "Statisticians": [
+   5320,
+   0,
+   3
+  ],
+  "Surveying & Geographic Information Systems (GIS)": [
+   9289,
+   0,
+   3
+  ],
+  "Systems Management & Engineering": [
+   22187,
+   0,
+   6
+  ],
+  "Tax Management": [
+   16194,
+   0,
+   6
+  ],
+  "Teaching Assistants": [
+   34778,
+   206,
+   8
+  ],
+  "Technical Sales": [
+   9802,
+   0,
+   9
+  ],
+  "Telecommunications Engineering": [
+   3908,
+   0,
+   4
+  ],
+  "Telecommunications Operations & Maintenance": [
+   11602,
+   5,
+   17
+  ],
+  "Testing Engineering": [
+   12023,
+   4409,
+   4
+  ],
+  "Textiles & Apparel Manufacturing": [
+   27519,
+   78,
+   8551
+  ],
+  "Title & Property Examination": [
+   2471,
+   0,
+   1
+  ],
+  "Transportation & Fleet Management": [
+   74569,
+   63,
+   2058
+  ],
+  "Transportation Engineering": [
+   499,
+   0,
+   0
+  ],
+  "Transportation Equipment & Infrastructure Maintenance": [
+   3164,
+   0,
+   2
+  ],
+  "Transportation Safety & Compliance": [
+   1624,
+   0,
+   0
+  ],
+  "Travel & Tourism Services": [
+   18532,
+   0,
+   9
+  ],
+  "Treasury Management": [
+   39209,
+   0,
+   863
+  ],
+  "UI/UX Design & Development": [
+   14590,
+   33,
+   17
+  ],
+  "Underwriters": [
+   2816,
+   1,
+   149
+  ],
+  "Urban & Regional Planning": [
+   27354,
+   0,
+   13
+  ],
+  "Utilities Equipment Installation & Maintenance": [
+   6464,
+   2,
+   96
+  ],
+  "Utilities Operations & Metering": [
+   266,
+   0,
+   0
+  ],
+  "Vehicle & Equipment Service": [
+   4463,
+   158,
+   27
+  ],
+  "Veterinary Medicine": [
+   6418,
+   0,
+   7
+  ],
+  "Warehouse & Distribution Management": [
+   13937,
+   19,
+   506
+  ],
+  "Waste Management & Recycling": [
+   4273,
+   14,
+   246
+  ],
+  "Water Resource Management": [
+   4155,
+   0,
+   2
+  ],
+  "Web Development": [
+   32695,
+   0,
+   915
+  ],
+  "Wildlife & Environmental Protection": [
+   1034,
+   0,
+   0
+  ],
+  "Woodworkers": [
+   10603,
+   4,
+   569
+  ],
+  "eCommerce": [
+   9373,
+   2,
+   10
+  ]
+ }
+}

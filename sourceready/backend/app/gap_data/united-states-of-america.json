@@ -1,6 +1,6 @@
 {
  "country": "United States of America",
- "measured": "2026-12-17T18:45",
+ "measured": "2026-12-17T19:00",
  "source": "trino",
  "queries": "app/discover/gaps.py workforce_sql and profiles_sql",
  "workforce": {
