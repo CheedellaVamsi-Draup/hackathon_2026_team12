@@ -1,6 +1,6 @@
 {
  "about": "https://www.dca.ca.gov/consumers/public_info/index.html",
- "saved_at": "2026-12-17 21:33",
+ "saved_at": "2026-12-17 21:36",
  "value": {
   "url": "https://www.dca.ca.gov/consumers/public_info/index.html",
   "kind": "page",
@@ -18,10 +18,6 @@
    {
     "label": "Current job title",
     "example": "Executive Director"
-   },
-   {
-    "label": "Current company",
-    "example": "Legal Services of Northern California"
    },
    {
     "label": "Location",
@@ -43,7 +39,7 @@
     "name": "Contractors State License Board Data Portal",
     "url": "https://cslb.ca.gov/onlineservices/dataportal/",
     "kind": "official_file",
-    "why": "Covers contractors, which are left out of the DCA files",
+    "why": "Official licensee files for contractors, which are left out of the DCA files.",
     "opens": true,
     "already_collected": false
    }
@@ -74,8 +70,8 @@
    },
    {
     "name": "Our key fields",
-    "status": "pass",
-    "detail": "Found: Name, Current job title, Current company, Location."
+    "status": "warn",
+    "detail": "Found: Name, Current job title, Location. Not seen: Current company."
    },
    {
     "name": "Kept up to date",
@@ -83,7 +79,7 @@
     "detail": "Pages do not give a reliable date."
    }
   ],
-  "checked_at": "2026-12-17T16:03:27.927228Z",
+  "checked_at": "2026-12-17T16:06:50.392615Z",
   "saved_at": null
  }
 }
