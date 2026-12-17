@@ -5,6 +5,7 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 MAX_SAMPLE_ROWS = 30  # profiler.ANALYSIS_ROWS: the rows the mapping looks at
+NEW_COLUMN_TYPES = ["text", "number", "date", "boolean", "list"]
 
 TransformType = Literal[
     "direct",            # copy the value as is
@@ -67,12 +68,24 @@ class UnmappedField(BaseModel):
     reason: str
 
 
+class NewColumn(BaseModel):
+    """A DPD column to add, because no existing one holds this source field."""
+    source_field: str
+    name: str
+    parent: str = ""  # an existing struct DPD column it goes inside, or "" for the top level
+    type: Literal["text", "number", "date", "boolean", "list"]
+    description: str
+    reason: str = ""
+    confidence: float = 0.5
+
+
 class MapResponse(BaseModel):
     source_name: str
     model: str
     source_summary: str = Field("", description="What one record is, and how well the file fits profile data")
     looks_like_profiles: Optional[bool] = None
     mappings: List[ColumnMapping]
+    new_columns: List[NewColumn] = []
     unmapped_source_fields: List[UnmappedField]
     unfilled_dpd_columns: List[str]
     needs_review: List[str]

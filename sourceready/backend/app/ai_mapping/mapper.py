@@ -1,10 +1,11 @@
 """Turns Claude's proposal into the API response: checks it against the catalog and the
 sample data, lists what is unmapped and unfilled, and drafts a mapper_dict."""
 
+import re
 from typing import Any, Callable, Dict, List, Set
 
-from .catalog import struct_fields, target_columns
-from .schemas import ColumnMapping, MapRequest, MapResponse, UnmappedField
+from .catalog import choosable_columns, load_catalog, struct_fields, target_columns
+from .schemas import ColumnMapping, MapRequest, MapResponse, NewColumn, SubFieldMapping, UnmappedField
 
 REVIEW_THRESHOLD = 0.7
 
@@ -43,9 +44,10 @@ def validate(proposal: dict, request: MapRequest) -> MapResponse:
 
     mappings: List[ColumnMapping] = []
     dropped: List[str] = []
+    choosable = choosable_columns()  # the DPD columns and our extra columns (a ZIP code)
     for raw in proposal.get("mappings", []):
         m = ColumnMapping(**raw)
-        if m.dpd_column not in columns:
+        if m.dpd_column not in choosable:
             dropped.append(f"{m.dpd_column}: not a DPD column in the catalog")
             continue
         unknown = [f for f in m.source_fields if f not in known_paths]
@@ -81,6 +83,10 @@ def validate(proposal: dict, request: MapRequest) -> MapResponse:
         for f in m.source_fields:
             used.add(top(f))
 
+    # May add mappings (a proposed name that already exists), so `used` is counted again after.
+    new_columns = proposed_columns(proposal, known_paths, top, used, mappings, dropped)
+    used = {top(f) for m in mappings for f in m.source_fields} | {top(n.source_field) for n in new_columns}
+
     unmapped = [UnmappedField(**u) for u in proposal.get("unmapped_source_fields", [])
                 if top(u.get("source_field", "")) not in used]
     listed = {top(u.source_field) for u in unmapped}
@@ -99,12 +105,57 @@ def validate(proposal: dict, request: MapRequest) -> MapResponse:
         source_summary=proposal.get("source_summary", ""),
         looks_like_profiles=proposal.get("looks_like_profiles"),
         mappings=mappings,
+        new_columns=new_columns,
         unmapped_source_fields=unmapped,
         unfilled_dpd_columns=[c for c in columns if c not in filled],
         needs_review=needs_review,
         dropped=dropped,
         mapper_dict=mapper_dict(mappings),
     )
+
+
+NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+
+
+def proposed_columns(proposal: dict, known_paths: Set[str], top: Callable[[str], str], used: Set[str],
+                     mappings: List[ColumnMapping], dropped: List[str]) -> List[NewColumn]:
+    """The new DPD columns Claude proposed, checked. A field keeps one answer, so one that is
+    already mapped keeps its mapping. A proposed name that already exists becomes a mapping to
+    it (appended to `mappings`); one the pipeline derives, or a malformed one, is dropped."""
+    columns = choosable_columns()
+    derived = set(load_catalog().get("derived_columns_excluded", []))
+    kept: List[NewColumn] = []
+    taken = set(used)
+    for raw in proposal.get("new_columns", []):
+        n = NewColumn(**raw)
+        n.name, n.parent = n.name.strip(), n.parent.strip()
+        label = f"new column {n.parent + '.' if n.parent else ''}{n.name}"
+        if n.source_field not in known_paths:
+            dropped.append(f"{label}: source field '{n.source_field}' not in the data")
+            continue
+        if top(n.source_field) in taken:
+            continue
+        if n.parent and not struct_fields(n.parent):
+            n.parent = ""  # not a group in DPD: the new column goes at the top level
+        if not NAME.fullmatch(n.name):
+            dropped.append(f"{label}: not a usable column name")
+            continue
+        if n.parent and n.name in struct_fields(n.parent):
+            mappings.append(ColumnMapping(
+                dpd_column=n.parent, source_fields=[n.source_field], transform="struct",
+                sub_fields=[SubFieldMapping(dpd_field=n.name, source_field=n.source_field)],
+                confidence=n.confidence, reason=n.reason or n.description))
+        elif not n.parent and n.name in columns:
+            mappings.append(ColumnMapping(
+                dpd_column=n.name, source_fields=[n.source_field], transform="direct",
+                confidence=n.confidence, reason=n.reason or n.description))
+        elif not n.parent and n.name in derived:
+            dropped.append(f"{label}: the pipeline already derives this column")
+            continue
+        else:
+            kept.append(n)
+        taken.add(top(n.source_field))
+    return kept
 
 
 def mapper_dict(mappings: List[ColumnMapping]) -> str:

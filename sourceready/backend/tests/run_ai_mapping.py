@@ -2,7 +2,11 @@
 from pathlib import Path
 
 from app.ai_mapping.adapter import all_targets, build_request, map_with_ai_or_rules
+from app.ai_mapping.catalog import choosable_columns
+from app.ai_mapping.llm_mapper import output_schema, system_prompt
+from app.mapping.approval import ticket_text
 from app.mapping.profiler import ANALYSIS_ROWS, read_sample, read_table
+from app.schemas import Approval, ApprovedColumn
 from tests.run_tdlr import ANSWER, show
 
 text = (Path(__file__).parents[1] / "app/samples/tdlr_sample.csv").read_text()
@@ -23,10 +27,20 @@ LICENCE = [("name", "LICENSE TYPE"), ("licenseNumber", "LICENSE NUMBER"), ("i18n
 MAPPINGS = [m("fullName", ["NAME"]), m("title", ["LICENSE TYPE"], confidence=0.8), m("location", ["BUSINESS COUNTY"], confidence=0.6),
             m("certification", [s for _, s in LICENCE], "array_of_struct", LICENCE),
             m("currentPositions", ["BUSINESS NAME"], "array_of_struct", [("companyName", "BUSINESS NAME")]),
-            m("summary", ["NOT A COLUMN"])]
+            m("summary", ["NOT A COLUMN"]),
+            m("zip", ["BUSINESS ZIP"], confidence=0.9)]  # our extra column: DPD has no ZIP
 used = {f for x in MAPPINGS for f in x["source_fields"]}
 other = [c.name for c in table.columns if c.name not in used]
-fake = {"mappings": MAPPINGS, "_model": "made-up",
+def new(field, name, parent="", kind="text"):
+    return {"source_field": field, "name": name, "parent": parent, "type": kind, "description": "made up",
+            "reason": "no DPD column holds it", "confidence": 0.8}
+
+
+# A real addition; a "new" name that already exists in DPD (so it is a mapping); a malformed name.
+# These columns are also listed as unmapped: the new-column answer must win.
+NEW = [new("LICENSE SUBTYPE", "subtype", "certification"), new("CONTINUING EDUCATION FLAG", "headline"),
+       new("BUSINESS COUNTY CODE", "county code", kind="number")]
+fake = {"mappings": MAPPINGS, "new_columns": NEW, "_model": "made-up",
         "unmapped_source_fields": [{"source_field": n, "reason": "no place in a profile"} for n in other[1:]]}
 
 request = build_request(table, "Texas")
@@ -42,7 +56,7 @@ rows = {r["source_column"]: r for r in result["columns"]}
 assert result["method"] == "ai"
 assert all(set(rows[c]["targets"]) == t for c, t in ANSWER.items())
 assert len(rows) == len(table.columns), "every column of the file is in the result"
-assert {r["decision"] for r in rows.values()} <= {"mapped", "left_to_decide"}
+assert {r["decision"] for r in rows.values()} <= {"mapped", "column_addition", "left_to_decide"}
 assert all((r["decision"] == "mapped") == bool(r["targets"]) for r in rows.values()), "mapped means it has a target"
 unsure = rows["BUSINESS COUNTY"]
 assert unsure["decision"] == "mapped" and unsure["confidence"] == "none", "an unsure answer is mapped, for a person to check"
@@ -52,6 +66,22 @@ forgot = rows[other[0]]
 assert forgot["decision"] == "left_to_decide" or forgot["confidence"] == "none", "a column the AI forgot is only a guess"
 full = [r for r in rows.values() if r["fill_pct"]]
 print(f"{sum(r['decision'] == 'mapped' for r in full)} of {len(full)} columns with values are mapped")
+
+added = rows["LICENSE SUBTYPE"]
+assert added["decision"] == "column_addition" and not added["targets"], "a proposed column is an addition, not a mapping"
+assert added["new_column"] == {"name": "subtype", "parent": "certification", "type": "text", "description": "made up"}
+assert rows["CONTINUING EDUCATION FLAG"]["targets"] == ["headline"], "a 'new' column that already exists is a mapping to it"
+assert rows["BUSINESS COUNTY CODE"]["decision"] != "column_addition"
+assert any("county code" in d for d in result["dropped"]), "a malformed name is dropped, and said so"
+assert result["summary"]["column_addition"] == 1
+assert rows["BUSINESS ZIP"]["targets"] == ["zip"], "the AI may choose our extra ZIP code column"
+assert "<extra_columns>" in system_prompt() and "zip" in output_schema(list(choosable_columns()))[
+    "properties"]["mappings"]["items"]["properties"]["dpd_column"]["enum"]
+
+ticket = ticket_text(Approval(source_name="Texas", rows_checked=result["rows_checked"], columns=[
+    ApprovedColumn(source_column=r["source_column"], targets=r["targets"], new_column=r["new_column"]) for r in rows.values()]))
+assert "- certification.subtype (text) <- LICENSE SUBTYPE" in ticket, ticket
+assert "1 new DPD columns to add" in ticket
 assert result["rows_checked"] == ANALYSIS_ROWS and result["rows_in_file"] == whole.rows
 assert "summary" not in {t for r in rows.values() for t in r["targets"]}, "a made-up column was accepted"
 ids = [t["id"] for t in all_targets()]

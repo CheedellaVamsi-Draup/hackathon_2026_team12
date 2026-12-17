@@ -1,10 +1,12 @@
 """Map a source's columns to ours, using the column name AND the values inside it.
 
-Every column of the file is in the result, as one of two decisions:
-  mapped         - it has a target. `confidence` says how sure we are; "none" means a person
-                   should check it.
-  left_to_decide - no target yet. A person (or the AI step) decides; a column nobody maps is
-                   not loaded. `needs_ai` lists these.
+Every column of the file is in the result, as one of these decisions:
+  mapped          - it has a target. `confidence` says how sure we are; "none" means a person
+                    should check it.
+  column_addition - only from the AI step: no DPD column holds it, so `new_column` proposes
+                    one to add.
+  left_to_decide  - no target yet. A person (or the AI step) decides; a column nobody maps is
+                    not loaded. `needs_ai` lists these.
 There is no "not needed": a column we think has no place in a profile is left to decide, with
 the reason, so the person can still map it.
 """
@@ -20,6 +22,9 @@ TARGETS_DIR = Path(__file__).parent / "targets"
 NAME_SCORE, VALUES_FIT, VALUES_CLASH = 0.6, 0.35, -0.45
 HIGH, ACCEPT = 0.9, 0.5
 ALMOST_EMPTY = 0.05
+# The decisions a column can end with. Only the AI proposes column additions: the rules can't
+# tell a new kind of information from one they don't recognise.
+DECISIONS = ("mapped", "column_addition", "left_to_decide")
 # A column unique in fewer rows than this says nothing about the whole file, so no key is offered.
 MIN_ROWS_FOR_KEY = 200
 
@@ -104,7 +109,7 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
         out[col.name] = {
             "source_column": col.name, "decision": "left_to_decide", "targets": [], "confidence": "none",
             "reason": "", "how": "", "warnings": [], "fill_pct": round(100 * col.fill, 1),
-            "distinct": col.distinct, "examples": col.examples,
+            "distinct": col.distinct, "examples": col.examples, "new_column": None,
         }
         row = out[col.name]
         scored = sorted(((*_score(col, t), t["id"]) for t in spec["targets"]), key=lambda s: -s[0])
@@ -222,7 +227,7 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
         "source_type": source_type, "rows_checked": table.rows, "rows_in_file": table.rows_in_file or table.rows,
         "columns": rows, "missing_core": missing, "unique_key": key, "warnings": warnings,
         "needs_ai": [r["source_column"] for r in rows if r["decision"] == "left_to_decide"],
-        "summary": {d: sum(r["decision"] == d for r in rows) for d in ("mapped", "left_to_decide")},
+        "summary": {d: sum(r["decision"] == d for r in rows) for d in DECISIONS},
     }
 
 

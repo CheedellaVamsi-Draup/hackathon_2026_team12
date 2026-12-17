@@ -22,10 +22,20 @@ class CompanyList(BaseModel):
     total: int
 
 
+class NewColumn(BaseModel):
+    """A DPD column to add for a source column no existing DPD column holds."""
+
+    name: str = Field(min_length=1, max_length=80, pattern=r"^[A-Za-z][A-Za-z0-9_]*$")
+    parent: str = ""  # the existing DPD group it goes inside (certification, ...), or "" for the top level
+    type: Literal["text", "number", "date", "boolean", "list"]
+    description: str = ""
+
+
 class ColumnMapping(BaseModel):
     source_column: str
-    # mapped: it has a target (confidence "none" means check it). left_to_decide: no target yet.
-    decision: Literal["mapped", "left_to_decide"]
+    # mapped: it has a target (confidence "none" means check it). column_addition: no DPD column
+    # holds it, so new_column proposes one to add. left_to_decide: no target yet.
+    decision: Literal["mapped", "column_addition", "left_to_decide"]
     targets: list[str]
     confidence: Literal["high", "medium", "none"]
     reason: str
@@ -34,6 +44,7 @@ class ColumnMapping(BaseModel):
     fill_pct: float
     distinct: int
     examples: list[str]
+    new_column: NewColumn | None = None
 
 
 class MappingResult(BaseModel):
@@ -62,12 +73,14 @@ class Target(BaseModel):
 
 
 class ApprovedColumn(BaseModel):
-    """What the product manager decided. No targets means the column is not mapped, so not loaded."""
+    """What the product manager decided: targets, or a new DPD column to add, or neither (the
+    column is not mapped, so not loaded)."""
 
     source_column: str
     targets: list[str]
     how: str = ""
     warnings: list[str] = []
+    new_column: NewColumn | None = None
 
 
 class Approval(BaseModel):

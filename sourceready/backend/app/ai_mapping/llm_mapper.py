@@ -22,8 +22,8 @@ import anthropic
 import boto3
 import yaml
 
-from .catalog import load_catalog, target_columns
-from .schemas import MapRequest
+from .catalog import choosable_columns, extra_columns, load_catalog
+from .schemas import NEW_COLUMN_TYPES, MapRequest
 
 MODEL = "claude-sonnet-5-5"
 FALLBACK_MODEL = "claude-sonnet-5"       # used only if Claude declines on policy grounds
@@ -82,15 +82,31 @@ def output_schema(dpd_columns: List[str]) -> dict:
             "reason": {"type": "string"},
         },
     }
+    # A source field no existing DPD column holds: the DPD column to add for it.
+    new_column = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["source_field", "name", "parent", "type", "description", "reason", "confidence"],
+        "properties": {
+            "source_field": {"type": "string"},
+            "name": {"type": "string"},
+            "parent": {"type": "string"},
+            "type": {"type": "string", "enum": NEW_COLUMN_TYPES},
+            "description": {"type": "string"},
+            "reason": {"type": "string"},
+            "confidence": {"type": "number"},
+        },
+    }
     # The summary comes first, so Claude says what the file is before mapping it.
     return {
         "type": "object",
         "additionalProperties": False,
-        "required": ["source_summary", "looks_like_profiles", "mappings", "unmapped_source_fields"],
+        "required": ["source_summary", "looks_like_profiles", "mappings", "new_columns", "unmapped_source_fields"],
         "properties": {
             "source_summary": {"type": "string"},
             "looks_like_profiles": {"type": "boolean"},
             "mappings": {"type": "array", "items": mapping},
+            "new_columns": {"type": "array", "items": new_column},
             "unmapped_source_fields": {"type": "array", "items": unmapped},
         },
     }
@@ -110,10 +126,12 @@ def system_prompt() -> str:
         {"columns": catalog["columns"]}, sort_keys=False, allow_unicode=True
     )
     excluded = ", ".join(catalog.get("derived_columns_excluded", []))
+    extra = yaml.safe_dump(extra_columns(), sort_keys=False, allow_unicode=True) if extra_columns() else ""
     return (
         f"{_prompt('system')}\n"
         f"Derived DPD columns (never propose these): {excluded}\n\n"
         f"<dpd_columns>\n{catalog_text}</dpd_columns>"
+        + (f"\n\n<extra_columns>\n{extra}</extra_columns>" if extra else "")
     )
 
 
@@ -160,7 +178,7 @@ def call_claude(request: MapRequest, client=None) -> dict:
         model=MODEL,
         max_tokens=MAX_TOKENS,
         output_config={
-            "format": {"type": "json_schema", "schema": output_schema(list(target_columns()))},
+            "format": {"type": "json_schema", "schema": output_schema(list(choosable_columns()))},
         },
         system=[{
             "type": "text",

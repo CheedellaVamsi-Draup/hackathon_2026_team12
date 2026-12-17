@@ -14,17 +14,24 @@ APPROVED_DIR = Path(__file__).parents[2] / "data" / "approved"
 def ticket_text(approval: Approval) -> str:
     labels = {t["id"]: t["label"] for t in all_targets()}
     mapped = [c for c in approval.columns if c.targets]
-    unmapped = [c for c in approval.columns if not c.targets]
+    added = [c for c in approval.columns if not c.targets and c.new_column]
+    unmapped = [c for c in approval.columns if not c.targets and not c.new_column]
     unknown = {t for c in mapped for t in c.targets} - labels.keys()
     if unknown:
         raise ValueError(f"Not one of our columns: {', '.join(sorted(unknown))}.")
     lines = [f"Add new {approval.source_type} source: {approval.source_name}", "",
-             f"Checked on {approval.rows_checked:,} sample rows. "
-             f"{len(mapped)} columns to load, {len(unmapped)} not mapped.", "", "Columns to load"]
+             f"Checked on {approval.rows_checked:,} sample rows. {len(mapped)} columns to load, "
+             f"{len(added)} new DPD columns to add, {len(unmapped)} not mapped.", "", "Columns to load"]
     for c in mapped:
         goes_to = " and ".join(f"{labels[t]} ({t})" for t in c.targets)
         lines.append(f"- {c.source_column} -> {goes_to}" + (f". {c.how}" if c.how else ""))
         lines += [f"    Note: {w}" for w in c.warnings]
+    if added:
+        lines += ["", "New DPD columns to add (then load these columns into them)"]
+        for c in added:
+            n = c.new_column
+            full = f"{n.parent}.{n.name}" if n.parent else n.name
+            lines.append(f"- {full} ({n.type}) <- {c.source_column}" + (f". {n.description}" if n.description else ""))
     missing = [t["label"] for t in all_targets()
                if t["core"] and not any(t["id"] in c.targets for c in mapped)]
     if missing:

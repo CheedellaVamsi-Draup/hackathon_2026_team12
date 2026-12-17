@@ -5,26 +5,14 @@ import re
 from functools import cache
 from importlib.util import find_spec
 
-from ..mapping.engine import load_targets, map_table
+from ..mapping.engine import DECISIONS, load_targets, map_table
 from ..mapping.profiler import ANALYSIS_ROWS, Table, pick_rows, value_kind
-from .catalog import target_columns
+from .catalog import OUR_ID, target_columns
 from .mapper import map_source
 from .schemas import ColumnMapping, MapRequest, MapResponse
 
 log = logging.getLogger(__name__)
 HIDDEN = {"email": "person@example.com", "phone": "555-0100"}
-# The same column under the name our rules already use.
-OUR_ID = {
-    "publicLink": "linkedin_url",
-    "mvp_company_name": "currentPositions.companyName",
-    "primary_specialties": "specialty",
-    "education.schoolName": "education.university",
-    "education.degree_name": "education.degree",
-    "education.endDateYear": "education.endDate",
-    "education.i18nEndDate": "education.endDate",
-    "certification.i18nStartDate": "certification.startDate",
-    "certification.i18nEndDate": "certification.endDate",
-}
 HOW = {
     "direct": "Copy as it is.",
     "nested_path": "Read the value inside this column.",
@@ -121,6 +109,7 @@ def to_result(table: Table, answer: MapResponse) -> dict:
     # (the first it gave, on a tie).
     for source, options in picks.items():
         picks[source] = [max(options, key=lambda option: option[1].confidence)]
+    additions = {n.source_field: n for n in answer.new_columns if n.source_field in names}
 
     for row in rules["columns"]:
         by_rules, rule_warnings, rule_reason = set(row["targets"]), row["warnings"], row["reason"]
@@ -128,7 +117,8 @@ def to_result(table: Table, answer: MapResponse) -> dict:
         ai_reason = reasons.get(row["source_column"], "")
         if ai_reason == "not used by any mapping":
             ai_reason = ""
-        row.update(targets=[t for t, _ in picked], how="", warnings=[])
+        row.update(targets=[t for t, _ in picked], how="", warnings=[], new_column=None)
+        addition = additions.get(row["source_column"])
         if not row["fill_pct"]:
             # Nothing in it to map, whatever the AI said: left to decide, shown as empty.
             row.update(targets=[], decision="left_to_decide", confidence="none",
@@ -144,7 +134,14 @@ def to_result(table: Table, answer: MapResponse) -> dict:
             # Our checks of the values still hold when the AI picked the same place.
             if by_rules and by_rules <= set(row["targets"]):
                 row["warnings"] = rule_warnings
-        elif by_rules:
+        elif addition:
+            # No existing DPD column holds it: propose the column to add.
+            row.update(decision="column_addition", confidence="high" if addition.confidence >= 0.85 else
+                       "medium" if addition.confidence >= 0.5 else "none",
+                       reason=addition.reason or "No existing DPD column holds this.",
+                       new_column={"name": addition.name, "parent": addition.parent,
+                                   "type": addition.type, "description": addition.description})
+        elif by_rules and not ai_reason:
             # The AI gave it no column, but it has values: our rules' best guess, for a person to check.
             row.update(targets=sorted(by_rules)[:1], decision="mapped", confidence="none", warnings=rule_warnings,
                        reason=" ".join(r for r in (ai_reason or "The AI gave it no column.", rule_reason) if r))
@@ -155,7 +152,7 @@ def to_result(table: Table, answer: MapResponse) -> dict:
     used = {t for row in rules["columns"] for t in row["targets"]}
     rules["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in used]
     rules["needs_ai"] = []
-    rules["summary"] = {d: sum(r["decision"] == d for r in rules["columns"]) for d in ("mapped", "left_to_decide")}
+    rules["summary"] = {d: sum(r["decision"] == d for r in rules["columns"]) for d in DECISIONS}
     return rules | {"method": "ai", "method_note": f"Mapped by AI ({answer.model}) from {plural(min(ANALYSIS_ROWS, table.rows), 'row')}.",
                     "draft_code": answer.mapper_dict, "source_summary": answer.source_summary,
                     "looks_like_profiles": answer.looks_like_profiles, "dropped": dropped}

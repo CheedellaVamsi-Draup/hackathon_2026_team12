@@ -13,10 +13,20 @@ export interface CompanyList {
   total: number
 }
 
+/** A DPD column to add for a source column no existing DPD column holds. */
+export interface NewColumn {
+  name: string
+  /** The existing DPD group it goes inside (certification, ...), or '' for the top level. */
+  parent: string
+  type: 'text' | 'number' | 'date' | 'boolean' | 'list'
+  description: string
+}
+
 export interface ColumnMapping {
   source_column: string
-  /** mapped: it has a target (confidence "none" means check it). left_to_decide: no target yet. */
-  decision: 'mapped' | 'left_to_decide'
+  /** mapped: it has a target (confidence "none" means check it). column_addition: no DPD column
+   * holds it, so new_column proposes one to add. left_to_decide: no target yet. */
+  decision: 'mapped' | 'column_addition' | 'left_to_decide'
   targets: string[]
   confidence: 'high' | 'medium' | 'none'
   reason: string
@@ -25,6 +35,7 @@ export interface ColumnMapping {
   fill_pct: number
   distinct: number
   examples: string[]
+  new_column?: NewColumn | null
 }
 
 export interface MappingResult {
@@ -38,7 +49,7 @@ export interface MappingResult {
   unique_key: string[]
   warnings: string[]
   needs_ai: string[]
-  summary: Record<'mapped' | 'left_to_decide', number>
+  summary: Record<'mapped' | 'column_addition' | 'left_to_decide', number>
   method: 'ai' | 'rules'
   method_note: string
   draft_code: string
@@ -60,6 +71,8 @@ export interface ApprovedColumn {
   targets: string[]
   how: string
   warnings: string[]
+  /** A new DPD column to add for it, when it has no targets. */
+  new_column?: NewColumn | null
 }
 
 export interface Approval {

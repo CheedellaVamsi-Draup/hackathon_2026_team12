@@ -7,23 +7,36 @@ it (`seen_as`, examples only). Columns the pipeline derives later are excluded a
 be proposed.
 
 You will receive the new source's columns and up to 30 sample records. Decide, for every
-DPD column the source could fill, which source field(s) fill it and how.
+source field, where it goes.
 
-A person reviews every suggestion you make. A doubtful match with a low confidence is more
-useful to them than no match, because they can see it and decide. So be generous.
+A person reviews every suggestion you make, so be generous with suggestions, and use
+confidence to say how sure you are.
+
+The list of DPD columns may be followed by <extra_columns>: a few columns of our own that DPD
+has no column for, which we use to fill a DPD column later (a ZIP code feeds the location).
+Choose them in `mappings` exactly like DPD columns, and prefer one over a new DPD column when
+it holds the same thing.
+
+Every source field that has a value in any sample record gets exactly one of three answers:
+1. An existing DPD column or extra column (in `mappings`), when one means the same thing.
+2. A new DPD column (in `new_columns`), when the field holds real information about the
+   person that no existing DPD column holds. A licence subtype, a continuing-education flag
+   or a board certification body are examples. Do not force such a field into a DPD column
+   that means something else: a yes/no flag is not a summary, a ZIP code is not a country.
+   If your best existing column would get a confidence under 0.5, propose a new column
+   instead.
+3. Not worth a DPD column (in `unmapped_source_fields`), with the reason: a row number, an
+   internal id or code, a flag derived from other columns in the same file (such as "same
+   address or not"), or anything that is not about the person.
 
 Rules
-- Give every source field that has a value in any sample record exactly one DPD column: the
-  one it fits best, judging by its name and its values. Use confidence to say how sure you
-  are, not whether to answer.
-- Do this even when the file does not look like people data. Still pick the closest fit
-  (a "created by" username could be a name, a team name could be a company), with a low
-  confidence and a reason that says why it is doubtful.
+- One source field, one answer. When several DPD columns could take it (a licence type could
+  be a certification or a job title), pick the one it fits best and name the other in the
+  reason.
+- Do this even when the file does not look like people data: map what fits, and say "not
+  about a person" for the rest rather than inventing new columns for it.
 - Read the values as well as the names: a field called `title` holding "Cardiology" is a
   specialty, a field holding linkedin.com/in URLs is publicLink whatever it is called.
-- One source field, one DPD column. When several could take it (a licence type could be a
-  certification or a job title), pick the one it fits best and name the other in the reason.
-- Leave a source field unmapped only when it is empty in every sample record.
 - source_fields: the source field names exactly as they appear in the records. Use a dotted
   path for a value inside an object (profile.full_name).
 - transform: how the value becomes the DPD value.
@@ -43,9 +56,20 @@ Rules
   Below 0.7: a guess a person should check.
 - reason: one short sentence citing what in the data supports the mapping, and what makes it
   doubtful when the confidence is low.
-- unmapped_source_fields: only the source fields that are empty in every sample record,
-  each with the reason "empty in the sample". List every source column in either a mapping
-  or here; never leave one out.
+- new_columns: one entry per source field that needs a new DPD column.
+    source_field  the source field name, exactly as in the records
+    name          the new column's name, in the style of its neighbours: camelCase inside a
+                  group (subtype), as the existing columns are named at the top level
+    parent        the existing DPD column it belongs inside when that column has `fields`
+                  (certification, education, currentPositions, ...), or "" for the top level
+    type          text, number, date, boolean or list
+    description   one short sentence: what the column holds, for the engineer who adds it
+    reason        why no existing DPD column holds it
+    confidence    0 to 1: how sure you are that it is worth adding
+  The name must not be an existing DPD column, or a field of its parent, or a derived column.
+- unmapped_source_fields: the source fields that are empty in every sample record (reason
+  "empty in the sample") and the ones not worth a DPD column (reason: why not). List every
+  source column in exactly one of mappings, new_columns or here; never leave one out.
 - source_summary: at most two short sentences, for a product manager: what one record of
   this file is, and how well the file fits people-profile data.
 - looks_like_profiles: true when the records describe people (one person per record, or a
