@@ -1,9 +1,7 @@
-# Gapzilla (Team 12)
-
-**It eats talent gaps for breakfast.**
+# SourceReady (Team 12)
 
 **Idea:** find where Draup has too few profiles, find a source that can fill the gap, and decide if it is worth
-adding, before anyone builds it. We first submitted the idea as SourceReady.
+adding, before anyone builds it.
 
 **Team:** Harshita R Vastrad, Cheedella Vamsi Kishore, Vinod Kumar, Chetan L
 
@@ -15,7 +13,7 @@ the harvesting team to say if it can be collected, and then mapping its columns 
 
 ## What it does
 
-A product manager chooses the gap and approves. Gapzilla does the steps in between, and nobody uploads the same data twice:
+A product manager chooses the gap and approves. SourceReady does the steps in between, and nobody uploads the same data twice:
 
 1. **Find a source**: pick one of 70 countries and see which job families miss the most people. A team of AI agents
    then searches for sources: four scouts search, an analyst opens each source, a team lead decides, and a harvester
@@ -25,11 +23,11 @@ A product manager chooses the gap and approves. Gapzilla does the steps in betwe
 4. **Decision**: add it, maybe or skip it, with the reasons, who we would add and what each profile would have. One
    button then creates the Jira ticket, or opens it filled in.
 
-Gapzilla stops at the ticket. Engineers still load the data, and a person still reads the source's terms of use.
+SourceReady stops at the ticket. Engineers still load the data, and a person still reads the source's terms of use.
 
 ## The impact
 
-| Today | With Gapzilla |
+| Today | With SourceReady |
 |---|---|
 | People look for gaps one search at a time | Gaps are ranked by how many people are missing |
 | People search the web for sources by hand | Agents search and check sources. One saved run made 43 searches and shortlisted 1 of 54 sources in just over 5 minutes |
@@ -97,7 +95,7 @@ The `extension/` folder is a Chrome extension. On any website, click its icon an
 1. Keep `make backend` and `make frontend` running.
 2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
 3. Press **Load unpacked** and choose the `extension` folder.
-4. Pin Gapzilla from the puzzle icon, so it is always one click away.
+4. Pin SourceReady from the puzzle icon, so it is always one click away.
 
 It sends only the link of the page, and only when you press the button. It sees what our harvester would see, not what you see when signed in.
 

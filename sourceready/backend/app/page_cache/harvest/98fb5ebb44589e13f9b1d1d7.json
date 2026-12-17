@@ -1,0 +1,105 @@
+{
+ "about": "https://www.cbre.com/people",
+ "saved_at": "2026-12-17 22:17",
+ "value": {
+  "url": "https://www.cbre.com/people",
+  "kind": "page",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The page loads its people from a data address. We can read that directly, which is faster and steadier than harvesting pages.",
+  "who": "CBRE employees and brokers worldwide, searchable by region, market and specialty",
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": "Bob Sulentic"
+   },
+   {
+    "label": "Current job title",
+    "example": "Vice President"
+   },
+   {
+    "label": "Current company",
+    "example": "Foundry Commercial's Investment Advisory Group"
+   },
+   {
+    "label": "Location",
+    "example": "Charlotte"
+   },
+   {
+    "label": "Past jobs",
+    "example": "Prior to joining Foundry, Alex spent nearly 10 years with Stream Realty Partners"
+   },
+   {
+    "label": "Education",
+    "example": "Alex earned a bachelor's degree in economics from the University of North Carolina at Chapel Hill"
+   },
+   {
+    "label": "Specialty",
+    "example": "Tenant Representation"
+   }
+  ],
+  "route": {
+   "title": "Read the data behind the page",
+   "owner": "Harvester team",
+   "steps": [
+    "Ask the site, or read its terms, to confirm we may use this data address.",
+    "Call it page by page. Each call gives 9 people or more.",
+    "Continue to column mapping to see where each column goes."
+   ],
+   "link": "https://www.cbre.com/coveo/rest/search/v2?sitecoreItemUri=sitecore%3A%2F%2Fweb%2F%7B98CF8952-9734-4309-BE34-7462A6487332%7D%3Flang%3Den%26amp%3Bver%3D4&siteName=GlobalLIVEWeb"
+  },
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [
+   {
+    "label": "People",
+    "value": "About 19,996"
+   },
+   {
+    "label": "Time per request",
+    "value": "2.0 sec"
+   },
+   {
+    "label": "Effort",
+    "value": "About 1 hours"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "pass",
+    "detail": "The page loads its people from https://www.cbre.com/coveo/rest/search/v2"
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "3 of 3 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "pass",
+    "detail": "Found: Name, Current job title, Current company, Location."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T16:47:48.720357Z",
+  "saved_at": null
+ }
+}

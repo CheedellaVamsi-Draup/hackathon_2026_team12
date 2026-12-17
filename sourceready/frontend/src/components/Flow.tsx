@@ -27,10 +27,10 @@ function useFlow() {
 
 function Brand({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5" aria-label="Gapzilla, start">
-      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-heading text-tiny font-bold tracking-tight text-surface" aria-hidden>GZ</span>
+    <Link to="/" className="flex items-center gap-2.5" aria-label="SourceReady, start">
+      <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-heading text-tiny font-bold tracking-tight text-surface" aria-hidden>SR</span>
       <span className="min-w-0">
-        <span className="block text-h3 font-semibold tracking-tight text-heading">Gapzilla</span>
+        <span className="block text-h3 font-semibold tracking-tight text-heading">SourceReady</span>
         {!compact && <span className="block text-small text-muted">Is this source worth adding?</span>}
       </span>
     </Link>

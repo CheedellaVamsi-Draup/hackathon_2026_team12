@@ -1,0 +1,71 @@
+{
+ "about": "https://www.linkedin.com/in/",
+ "saved_at": "2026-12-17 22:17",
+ "value": {
+  "url": "https://www.linkedin.com/in/",
+  "kind": "page",
+  "result": "blocked",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The site asks bots not to open this page, so we stopped.",
+  "who": "Professionals across all industries worldwide, with public work profiles",
+  "people": [],
+  "fields": [],
+  "route": {
+   "title": "Don't harvest it. Use another way in.",
+   "owner": "Product manager",
+   "steps": [
+    "Look at the other ways to get this data below.",
+    "If none fits, ask the site for written permission or a data licence."
+   ],
+   "link": null
+  },
+  "alternatives": [
+   {
+    "name": "LinkedIn Developer Platform",
+    "url": "https://developer.linkedin.com/",
+    "kind": "official_api",
+    "why": "Official route to LinkedIn data, with approval and limited access",
+    "opens": true,
+    "already_collected": false
+   }
+  ],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "not_checked",
+    "detail": "Not checked, because bots are not allowed."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "fail",
+    "detail": "The rule \"Disallow: /\" covers this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "not_checked",
+    "detail": "Not checked, because bots are not allowed."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "not_checked",
+    "detail": "Not checked, because bots are not allowed."
+   },
+   {
+    "name": "Our key fields",
+    "status": "not_checked",
+    "detail": "Not checked, because bots are not allowed."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Not checked, because bots are not allowed."
+   }
+  ],
+  "checked_at": "2026-12-17T16:47:23.782068Z",
+  "saved_at": null
+ }
+}

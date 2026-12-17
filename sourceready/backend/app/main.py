@@ -67,7 +67,7 @@ MOCK_DIR = Path(__file__).parent / "mock_data"
 SAMPLE_DIR = Path(__file__).parent / "samples"
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
-app = FastAPI(title="Gapzilla API")
+app = FastAPI(title="SourceReady API")
 # Lets a page running on any local port call the API directly.
 app.add_middleware(
     CORSMiddleware,

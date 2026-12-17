@@ -77,7 +77,7 @@ async function check(url, fresh = false) {
     // Kept until Chrome closes, so closing the panel doesn't lose it.
     chrome.storage.session.set({ [url]: body }).catch(() => {})
   } catch (e) {
-    answers.set(url, { error: e instanceof TypeError ? 'Gapzilla is not running. Start it with "make backend", then try again.' : e.message })
+    answers.set(url, { error: e instanceof TypeError ? 'SourceReady is not running. Start it with "make backend", then try again.' : e.message })
   } finally {
     clearInterval(clock)
   }

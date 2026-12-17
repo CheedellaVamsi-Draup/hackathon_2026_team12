@@ -1,0 +1,101 @@
+{
+ "about": "https://www.cushmanwakefield.com/en/people",
+ "saved_at": "2026-12-17 22:17",
+ "value": {
+  "url": "https://www.cushmanwakefield.com/en/people",
+  "kind": "page",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The pages are open, and names and other key fields are in them.",
+  "who": "Cushman & Wakefield real estate staff worldwide",
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": "Amanda Gerhardt"
+   },
+   {
+    "label": "Current job title",
+    "example": "Sr. Brokerage Specialist"
+   },
+   {
+    "label": "Current company",
+    "example": "Cushman & Wakefield"
+   },
+   {
+    "label": "Location",
+    "example": "new york, united states"
+   },
+   {
+    "label": "Specialty",
+    "example": "Valuation & Advisory"
+   }
+  ],
+  "route": {
+   "title": "Harvest the pages",
+   "owner": "Harvester team",
+   "steps": [
+    "Start from https://www.cushmanwakefield.com/en/people/search",
+    "Open each person's page.",
+    "Take name, current job title, location, current company, specialty."
+   ],
+   "link": null
+  },
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [
+   {
+    "label": "List found at",
+    "value": "https://www.cushmanwakefield.com/en/people/search"
+   },
+   {
+    "label": "People",
+    "value": "About 6,379"
+   },
+   {
+    "label": "Time per page",
+    "value": "2.7 sec"
+   },
+   {
+    "label": "Effort",
+    "value": "About 5 hours"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "warn",
+    "detail": "The page links to an API. Ask about it before harvesting."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "warn",
+    "detail": "The site refused to show its robots.txt."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "3 of 3 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "pass",
+    "detail": "Found: Name, Current job title, Current company, Location."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T16:47:12.761637Z",
+  "saved_at": null
+ }
+}

@@ -25,7 +25,7 @@ def _short(text: str, most: int) -> str:
     """Cut at a whole line, so a half column is never shown."""
     if len(text) <= most:
         return text
-    return text[:most].rsplit("\n", 1)[0] + "\n\n(The rest of the mapping is saved in Gapzilla.)"
+    return text[:most].rsplit("\n", 1)[0] + "\n\n(The rest of the mapping is saved in SourceReady.)"
 
 
 def _form(site: str, conf: dict, title: str, text: str) -> str:

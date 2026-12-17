@@ -1,0 +1,100 @@
+{
+ "about": "https://www.data.gov.au/data/dataset/asic-financial-adviser",
+ "saved_at": "2026-12-17 22:15",
+ "value": {
+  "url": "https://www.data.gov.au/data/dataset/asic-financial-adviser",
+  "kind": "page",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The site offers the people as a file, so no harvesting is needed.",
+  "who": "Licensed financial advisers on Australia's ASIC Financial Advisers Register",
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": "Adviser name"
+   },
+   {
+    "label": "Current job title",
+    "example": "Adviser role"
+   },
+   {
+    "label": "Current company",
+    "example": "Licence name"
+   },
+   {
+    "label": "Location",
+    "example": "Adviser principal business address suburb"
+   },
+   {
+    "label": "Past jobs",
+    "example": "Adviser start date"
+   },
+   {
+    "label": "Education",
+    "example": "Qualifications and Training"
+   },
+   {
+    "label": "Specialty",
+    "example": "Product authorisations"
+   },
+   {
+    "label": "Licence or certificate",
+    "example": "Licence number"
+   }
+  ],
+  "route": {
+   "title": "Download the file",
+   "owner": "Big data team",
+   "steps": [
+    "Download the file on a schedule. No harvesting is needed.",
+    "Continue to column mapping to see where each column goes."
+   ],
+   "link": "https://data.gov.au/data/dataset/f2b7c2c1-f4ef-4ae9-aba5-45c19e4d3038/resource/91d80440-5787-46fc-99de-0c1d93e6cc9f/download/financial_advisers_202612.csv"
+  },
+  "alternatives": [],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [
+   {
+    "label": "Effort",
+    "value": "One download"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "pass",
+    "detail": "The page links to a file: https://data.gov.au/data/dataset/f2b7c2c1-f4ef-4ae9-aba5-45c19e4d3038/resource/91d80440-5787-46fc-99de-0c1d93e6cc9f/download/financial_advisers_202612.csv"
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "1 of 1 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "pass",
+    "detail": "Found: Name, Current job title, Current company, Location."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T16:45:34.534816Z",
+  "saved_at": null
+ }
+}

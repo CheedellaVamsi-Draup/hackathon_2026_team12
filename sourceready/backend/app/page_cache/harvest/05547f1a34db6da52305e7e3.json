@@ -1,0 +1,101 @@
+{
+ "about": "https://profiles.stanford.edu",
+ "saved_at": "2026-12-17 22:15",
+ "value": {
+  "url": "https://profiles.stanford.edu",
+  "kind": "page",
+  "result": "easy",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "The pages are open, and names and other key fields are in them.",
+  "who": "Stanford researchers, faculty, staff and students under the Vice Provost and Dean of Research",
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": "Oliver O. Aalami, MD"
+   },
+   {
+    "label": "Current job title",
+    "example": "Adjunct Professor, Bioengineering"
+   },
+   {
+    "label": "Current company",
+    "example": "Stanford Federal Credit Union Professor of Economics"
+   },
+   {
+    "label": "Education",
+    "example": "He received his PhD in economics from Northwestern University"
+   },
+   {
+    "label": "Specialty",
+    "example": "Autism spectrum disorders (ASD)"
+   }
+  ],
+  "route": {
+   "title": "Harvest the pages",
+   "owner": "Harvester team",
+   "steps": [
+    "Start from https://profiles.stanford.edu/browse/vice-provost-and-dean-of-research",
+    "Read the people from the list itself.",
+    "Take name, current job title, current company, education, specialty."
+   ],
+   "link": null
+  },
+  "alternatives": [],
+  "similar_to": "Google Scholar",
+  "read_by": "ai",
+  "facts": [
+   {
+    "label": "List found at",
+    "value": "https://profiles.stanford.edu/browse/vice-provost-and-dean-of-research"
+   },
+   {
+    "label": "People",
+    "value": "About 2,506"
+   },
+   {
+    "label": "Time per page",
+    "value": "8.3 sec"
+   },
+   {
+    "label": "Effort",
+    "value": "About 6 hours"
+   }
+  ],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "warn",
+    "detail": "None found on this page."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "1 of 1 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "pass",
+    "detail": "No, the text is in the page."
+   },
+   {
+    "name": "Our key fields",
+    "status": "warn",
+    "detail": "Found: Name, Current job title, Current company. Not seen: Location."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T16:45:35.906683Z",
+  "saved_at": null
+ }
+}

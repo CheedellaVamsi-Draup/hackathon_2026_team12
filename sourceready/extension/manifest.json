@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Gapzilla",
+  "name": "SourceReady",
   "version": "1.0",
   "description": "Can we harvest this website? Check the page you are on.",
   "minimum_chrome_version": "116",
