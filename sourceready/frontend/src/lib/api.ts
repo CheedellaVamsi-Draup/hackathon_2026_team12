@@ -4,6 +4,7 @@ import type {
   AgentRun,
   Approval,
   ApprovalResult,
+  CatalogueSource,
   Company,
   CompanyList,
   GapAnalysis,
@@ -60,6 +61,7 @@ export const api = {
   gapAnalyse: (country: string, frontline: boolean) => post<GapAnalysis>('/gaps/analyse', { country, frontline }),
   gapFamily: (country: string, family: string) =>
     get<GapFamilyDetail>(`/gaps/family?country=${encodeURIComponent(country)}&family=${encodeURIComponent(family)}`),
+  catalogue: () => get<CatalogueSource[]>('/catalogue'),
   recommendExamples: () => get<Recommendation[]>('/recommend/examples'),
   sample: (from: { url?: string; example?: string }) => post<Sample>('/harvestability/sample', from),
   approveMapping: (approval: Approval) =>

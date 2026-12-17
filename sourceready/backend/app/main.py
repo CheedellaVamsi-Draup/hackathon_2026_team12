@@ -14,6 +14,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .ai_mapping.adapter import all_targets, map_with_ai_or_rules
 from .discover import gaps
+from .discover.catalogue import catalogue
 from .discover.agents import runs as agent_runs
 from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
@@ -33,6 +34,7 @@ from .schemas import (
     AgentResult,
     AgentRun,
     AgentRunRequest,
+    CatalogueSource,
     GapAnalysis,
     GapAnalysisRequest,
     GapCountries,
@@ -232,6 +234,12 @@ def agent_example(key: str) -> AgentResult:
     if result is None:
         raise HTTPException(status_code=404, detail="No such saved run.")
     return AgentResult(**result)
+
+
+@app.get("/api/catalogue", response_model=list[CatalogueSource])
+def source_catalogue() -> list[CatalogueSource]:
+    """The team's researched sources, grouped by section, for choosing one in step 1."""
+    return catalogue()
 
 
 @app.get("/api/recommend/examples", response_model=list[Recommendation])
