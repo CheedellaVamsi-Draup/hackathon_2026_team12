@@ -87,6 +87,24 @@ ticket = ticket_text(Approval(source_name="Texas", rows_checked=result["rows_che
     ApprovedColumn(source_column=r["source_column"], targets=r["targets"], new_column=r["new_column"]) for r in rows.values()]))
 assert "- certification.subtype (text) <- LICENSE SUBTYPE" in ticket, ticket
 assert "1 new DPD columns to add" in ticket
+
+# The ticket goes to Jira once, or opens Jira's own page with everything filled in when there is no token.
+import httpx  # noqa: E402
+from app.mapping import jira  # noqa: E402
+
+conf = {"JIRA_SITE": "https://jira.test", "JIRA_PROJECT_ID": "1", "JIRA_ISSUE_TYPE_ID": "2"}
+form = jira.create("Profiles | Texas", "x -> y\n" * 3000, conf)
+assert form["key"] is None and form["url"].startswith("https://jira.test/secure/") and len(form["url"]) <= jira.LONGEST_LINK
+sent = []
+answer = lambda code: httpx.Client(transport=httpx.MockTransport(lambda r: sent.append(r) or httpx.Response(code, json={"key": "AB-1"})))
+conf |= {"JIRA_EMAIL": "a@jira.test", "JIRA_API_TOKEN": "made-up"}
+assert jira.create("Profiles | Texas", ticket, conf, answer(201)) == {"key": "AB-1", "url": "https://jira.test/browse/AB-1"} and len(sent) == 1
+for client, settings in [(answer(401), conf), (answer(400), conf), (None, {})]:
+    try:
+        jira.create("t", "x", settings, client)
+        raise AssertionError("should have refused")
+    except jira.TicketProblem as exc:
+        assert "made-up" not in str(exc)
 assert result["rows_checked"] == ANALYSIS_ROWS and result["rows_in_file"] == whole.rows
 assert "summary" not in {t for r in rows.values() for t in r["targets"]}, "a made-up column was accepted"
 ids = [t["id"] for t in all_targets()]

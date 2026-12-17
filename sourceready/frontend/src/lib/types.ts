@@ -95,7 +95,36 @@ export interface Approval {
 }
 
 export interface ApprovalResult {
-  ticket_text: string
+  saved: boolean
+}
+
+export interface TicketResult {
+  /** null: `url` is Jira's form, filled in, and the person presses Create. */
+  key: string | null
+  url: string
+}
+
+export interface PeopleShares {
+  items: { label: string; people: number; pct: number }[]
+  /** More values that are not listed. */
+  others: number
+}
+
+/** Who a source would add. */
+export interface PeopleResult {
+  people: number | null
+  about: boolean
+  at_least: boolean
+  note: string
+  /** People the shares are worked out from. */
+  read: number
+  whole: boolean
+  /** Kinds and places are counted over the whole source. */
+  counted: boolean
+  kinds: PeopleShares
+  places: PeopleShares
+  fields: { label: string; pct: number }[]
+  left_out: { label: string; count: number }[]
 }
 
 export interface HarvestResult {
@@ -340,5 +369,8 @@ export interface Sample {
   rows: number
   note: string
   invented: boolean
+  /** Rows in the whole source, when only the first ones are in csv. */
+  total: number | null
+  total_estimated: boolean
 }
 

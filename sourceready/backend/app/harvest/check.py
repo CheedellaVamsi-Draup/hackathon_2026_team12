@@ -23,6 +23,7 @@ import httpx
 from ..mapping.engine import load_targets
 from . import open_data, known, reader, robots
 from .browser import Browser
+from .packed import is_packed
 from .sample import keep
 
 USER_AGENT = "SourceReadyBot/0.1"
@@ -72,6 +73,7 @@ class Site:
         self.hidden: set[str] = set()  # sites that refused to show their robots.txt
         self.last = 0.0
         self.max_bytes = MAX_BYTES
+        self.max_seconds = 120  # some sites send a big file very slowly
 
     def _request(self, method: str, url: str) -> Page:
         parts = urlsplit(url)
@@ -88,11 +90,32 @@ class Site:
                     body += chunk
                     if len(body) >= self.max_bytes:
                         break
+                    if time.monotonic() - start > self.max_seconds:
+                        raise Unreachable(f"{parts.hostname} sends this too slowly.")
                 return Page(url, res.status_code, res.headers, bytes(body[:self.max_bytes]), time.monotonic() - start)
         except httpx.HTTPError as exc:
             raise Unreachable(f"{parts.hostname} did not answer ({type(exc).__name__}).") from exc
         finally:
             self.last = time.monotonic()
+
+    def part(self, url: str, start: int, end: int) -> tuple[bytes, int]:
+        """Only these bytes of a file, and the file's full size. The address must be the final one, already allowed."""
+        parts = urlsplit(url)
+        if parts.scheme not in ("http", "https") or not self.is_public(parts.hostname or ""):
+            raise ValueError("This link points to a private address. Only public sites can be checked.")
+        try:
+            with self.client.stream("GET", url, headers={"Range": f"bytes={start}-{end}", "Accept-Encoding": "identity"}) as res:
+                size = re.search(r"/(\d+)$", res.headers.get("content-range", ""))
+                if res.status_code != 206 or not size:
+                    raise Unreachable("This server can't give a part of the file.")
+                body = bytearray()
+                for chunk in res.iter_bytes():
+                    body += chunk
+                    if len(body) > end - start:
+                        break
+                return bytes(body[: end - start + 1]), int(size[1])
+        except httpx.HTTPError as exc:
+            raise Unreachable(f"{parts.hostname} did not answer ({type(exc).__name__}).") from exc
 
     def robots_text(self, url: str) -> str:
         parts = urlsplit(url)
@@ -312,7 +335,7 @@ def _check_file(site: Site, report: Report, url: str, rule: str | None, head: Pa
     else:
         report.set("Kept up to date", "not_checked", "The site gives no date.")
     if rule:
-        report.set("Our key fields", "not_checked", "Not read, because bots may not fetch this file. Upload a copy in column mapping to check them.")
+        report.set("Our key fields", "not_checked", "Not read, because bots may not fetch this file.")
         return report.done("easy", "One file holds the data, so no harvesting is needed. The site asks bots not to fetch it, "
                            "so a person must approve it first.", needs_approval=True, kind="file")
     if extension in ("csv", "tsv"):
@@ -341,6 +364,7 @@ def check_source(url: str, client: httpx.Client | None = None, is_public=_is_pub
         client = httpx.Client(timeout=TIMEOUT, headers={"User-Agent": USER_AGENT})
         read, browser = read or reader.read, browser or Browser(USER_AGENT, is_public)
     report, site = Report(url), Site(client, is_public, pause)
+    keep(url, {})  # checked, even if there is nothing to sample
     try:
         return known.apply(_check(site, report, url, read, browser), url)
     finally:
@@ -617,7 +641,7 @@ def _decide(site: Site, report: Report, seen: dict) -> dict:
         _check_alternatives(site, report)
         return report.done("wrong_page", "This page does not list people, so there is nothing to collect here.")
     # Remember what was opened, so the next steps use the same data.
-    if ai.get("file_url") and (FILE_LINK.search(file_url) or "/datasets/r/" in file_url):
+    if ai.get("file_url") and (FILE_LINK.search(file_url) or is_packed(file_url) or "/datasets/r/" in file_url):
         keep(report.url, {"file": file_url})
     elif data:
         keep(report.url, {"data": data["rows"]})

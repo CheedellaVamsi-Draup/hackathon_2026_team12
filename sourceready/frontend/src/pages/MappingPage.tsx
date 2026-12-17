@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, Copy, FileText, Pencil, Plus, RefreshCw, SearchX, Trash2, TriangleAlert, Upload, X } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, FileText, Pencil, Plus, RefreshCw, SearchX, TriangleAlert, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { INPUT, PRIMARY, SECONDARY, SMALL } from '../components/buttons'
 import { Combobox } from '../components/Combobox'
 import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage } from '../components/ui'
+import { TicketButton } from '../components/TicketButton'
+import { WhatWeGet } from '../components/WhatWeGet'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { ColumnMapping, MappingResult, NewColumn, Target } from '../lib/types'
@@ -21,21 +23,9 @@ const SUMMARY = 'flex cursor-pointer items-center gap-2 font-semibold text-actio
 
 const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
 
-/** Records in a CSV, not lines: a quoted value can span several lines. */
-function countRecords(csv: string): number {
-  let lines = 0
-  let quoted = false
-  for (const ch of csv.trimEnd()) {
-    if (ch === '"') quoted = !quoted
-    else if (ch === '\n' && !quoted) lines++
-  }
-  return lines // the header line is not counted: it ends with the first newline
-}
-
-/** Uses the sample the last step took. Adding a file is only for sources we can't sample. */
+/** Uses the sample taken straight from the source. Nobody uploads a file. */
 export default function MappingPage() {
-  const input = useRef<HTMLInputElement>(null)
-  const { journey, start, update, clear } = useJourney()
+  const { journey, start, update } = useJourney()
   const queryClient = useQueryClient()
   const targets = useQuery({ queryKey: ['mapping-targets'], queryFn: api.mappingTargets })
   const sample = journey?.sample
@@ -52,18 +42,18 @@ export default function MappingPage() {
     if (map.data && sample && !journey?.mapping) update({ mapping: map.data })
   }, [map.data, sample, journey?.mapping, update])
 
-  const addFile = useMutation({
-    mutationFn: async (file: File) => {
-      const csv = await file.text()
-      const rows = countRecords(csv)
-      return { name: file.name.replace(/\.[^.]+$/, ''), sample: { csv, rows, columns: [], note: `${plural(rows, 'row')} from ${file.name}`, invented: false } }
-    },
-    onSuccess: ({ name, sample: added }) => {
-      // A file for the source being looked at stays with it. Otherwise it starts a new one.
-      if (journey && !journey.sample) start({ ...journey, sample: added, sampleProblem: undefined })
-      else start({ name, sample: added })
-    },
+  // Came here without a sample: take it from the source now.
+  const take = useQuery({
+    queryKey: ['take', journey?.url, journey?.example],
+    queryFn: () => api.sample(journey!.example ? { example: journey!.example } : { url: journey!.url! }),
+    enabled: !!(journey?.url || journey?.example) && !sample,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
   })
+  useEffect(() => {
+    if (take.data && !sample) update({ sample: take.data, sampleProblem: undefined })
+  }, [take.data, sample, update])
   const example = useMutation({
     mutationFn: async () => {
       const [taken, saved] = await Promise.all([api.sample({ example: 'Texas licences' }), api.harvestabilityExamples()])
@@ -71,18 +61,7 @@ export default function MappingPage() {
     },
     onSuccess: ({ taken, harvest }) => start({ name: 'Texas licences', example: 'Texas licences', place: 'Texas', url: harvest?.url, harvest, sample: taken }),
   })
-  const error = map.error ?? addFile.error ?? example.error
-
-  // Drops the file and everything worked out from it, so the next file replaces it.
-  const removeSample = () => {
-    addFile.reset()
-    // Forget the answer too: adding the same file again asks the mapper afresh.
-    queryClient.removeQueries({ queryKey: ['mapping'] })
-    const found = journey && (journey.harvest || journey.url || journey.example || journey.need)
-    // A source that only came from a file was named after it, so it goes too.
-    if (found) update({ sample: undefined, sampleProblem: undefined, mapping: undefined, columns: undefined, missing: undefined })
-    else clear()
-  }
+  const error = map.error ?? example.error
 
   // Maps the same file again, with today's mapper: a saved result doesn't change by itself.
   const mapAgain = () => {
@@ -101,23 +80,6 @@ export default function MappingPage() {
               <FileText size={15} aria-hidden /> Try the Texas example
             </button>
           )}
-          {!sample && (
-            <button type="button" className={SECONDARY} disabled={addFile.isPending} onClick={() => input.current?.click()}>
-              <Upload size={16} /> Add a CSV file
-            </button>
-          )}
-          <input
-            ref={input}
-            type="file"
-            accept=".csv,.tsv,.txt"
-            aria-label="Source file"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              if (file) addFile.mutate(file)
-              e.target.value = ''
-            }}
-          />
         </>}
       >
         We read a sample of the source and suggest a Draup column for each of its columns. Check each suggestion, then approve or change it.
@@ -129,8 +91,8 @@ export default function MappingPage() {
             <FileText size={17} aria-hidden />
           </span>
           <div className="min-w-0 flex-1 basis-56">
-            <div className="text-tiny font-semibold tracking-wider text-muted uppercase">File being mapped</div>
-            <div className="font-semibold break-all text-heading">{sample.note}</div>
+            <div className="text-tiny font-semibold tracking-wider text-muted uppercase">Rows being mapped</div>
+            <div className="font-semibold break-words text-heading">{sample.note}</div>
             {journey?.mapping?.method_note && !map.isFetching && (
               // Who decided: "Claude proposed, JEV (jev-1.14.0) decided, from 30 rows."
               <div className="mt-0.5 text-small text-muted">{journey.mapping.method_note}</div>
@@ -141,26 +103,27 @@ export default function MappingPage() {
             className={`${SMALL} disabled:opacity-50`}
             disabled={map.isFetching || !journey?.mapping}
             onClick={mapAgain}
-            title="Map this file again with the current mapper. Your changes on this page are lost."
+            title="Map these rows again with the current mapper. Your changes on this page are lost."
           >
             <RefreshCw size={12} aria-hidden /> Map again
-          </button>
-          <button type="button" className={`${SMALL} hover:border-error-100 hover:bg-error-50 hover:text-error-600`} onClick={removeSample}>
-            <Trash2 size={12} aria-hidden /> Remove file
           </button>
         </Panel>
       )}
 
+      {sample && journey?.harvest && <WhatWeGet result={journey.harvest} columns={sample.columns} invented={sample.invented} />}
+
+      {take.isFetching && <LoadingState title="Reading the first rows from the source" detail={journey?.url} expected="5 seconds for a file, up to a minute for a website" slowAfter={90} />}
       {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="20 to 60 seconds with AI" slowAfter={90} />}
       {error && !map.isFetching && <StateMessage tone="error">Could not read this source: {error.message}</StateMessage>}
       {targets.error && <StateMessage tone="error">Could not load our column list: {targets.error.message}</StateMessage>}
-      {!sample && (
+      {!sample && !take.isFetching && !take.data && (
         <StateMessage>
-          {journey?.sampleProblem
-            ? `${journey.sampleProblem} Add its file once as a CSV, and the next steps will use it too.`
-            : journey
-              ? `Add a CSV file for ${journey.name}, and the next steps will use it too.`
-              : 'Check a source in step 2 first, and its sample comes here by itself. Or add a CSV file.'}
+          {take.error || journey?.sampleProblem
+            ? `We could not read rows from this source. ${take.error?.message ?? journey?.sampleProblem}`
+            : 'Choose a source and check it first. Its columns come here by themselves.'}{' '}
+          <Link to={journey?.url ? '/harvest' : '/?view=catalogue'} className="font-semibold text-action hover:underline">
+            {journey?.url ? 'Back to the check' : 'Choose a source'}
+          </Link>
         </StateMessage>
       )}
       {journey?.mapping && targets.data && (
@@ -210,11 +173,14 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
   // doesn't vanish the moment it is approved or changed.
   const [view, setView] = useState<{ kind: View; columns: string[] }>({ kind: 'all', columns: [] })
   const table = useRef<HTMLElement>(null)
-  const [copied, setCopied] = useState('')
   const approve = useMutation({
     mutationFn: api.approveMapping,
-    onSuccess: () =>
+    onSuccess: (_, approval) =>
       updateJourney({
+        name: approval.source_name,
+        approval,
+        ticket: undefined,
+        people: undefined,
         columns: Object.fromEntries(result.columns.filter((c) => choices[c.source_column].targets.length).map((c) => [c.source_column, choices[c.source_column].targets])),
         missing: missing.map((t) => t.label),
       }),
@@ -222,7 +188,6 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
 
   const update = (column: string, change: Partial<Choice>) => {
     approve.reset()
-    setCopied('')
     setChoices((all) => ({ ...all, [column]: { ...all[column], ...change } }))
   }
 
@@ -263,15 +228,6 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
         }
       }),
     })
-
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      setCopied('Copied')
-    } catch {
-      setCopied('Could not copy. Select the text instead.')
-    }
-  }
 
   const rows = (columns: ColumnMapping[]) =>
     columns.map((c) => (
@@ -399,17 +355,15 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       {approve.error && <StateMessage tone="error">Could not save: {approve.error.message}</StateMessage>}
       {approve.data && (
         <section aria-live="polite" className="animate-rise">
-          <SectionTitle>Mapping saved. Ticket text</SectionTitle>
           <Panel className="overflow-hidden">
             <div className="flex items-center gap-3 border-b border-success-100 bg-success-50 px-5 py-3 font-semibold text-success-600">
               <span className="flex size-7 items-center justify-center rounded-full bg-surface"><Check size={15} strokeWidth={3} aria-hidden /></span>
-              Saved. Share this with the engineers who will load it.
+              Mapping saved
             </div>
-            <pre className="px-5 py-4 font-sans text-general whitespace-pre-wrap text-body">{approve.data.ticket_text}</pre>
-            <div className="flex flex-wrap items-center gap-3 border-t border-divider bg-neutral-50 px-5 py-4">
-              <button type="button" className={SECONDARY} onClick={() => copy(approve.data.ticket_text)}><Copy size={14} aria-hidden /> Copy ticket text</button>
-              <span className="text-muted" role="status">{copied}</span>
-              <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/decision')}>Continue to the decision <ArrowRight size={16} aria-hidden /></button>
+            <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+              <p className="flex-1 basis-60 text-body">Create a ticket for the engineers who will load it. It holds the link, the mapping and what to check.</p>
+              <TicketButton />
+              <button type="button" className={SECONDARY} onClick={() => navigate('/decision')}>Continue to the decision <ArrowRight size={16} aria-hidden /></button>
             </div>
           </Panel>
         </section>

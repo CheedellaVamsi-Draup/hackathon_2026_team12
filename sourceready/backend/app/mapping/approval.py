@@ -1,4 +1,4 @@
-"""Save a mapping the product manager approved, and write the ticket text for it."""
+"""Save a mapping the product manager approved, and write the Jira ticket for it."""
 
 import json
 import re
@@ -11,7 +11,11 @@ from ..ai_mapping.adapter import all_targets
 APPROVED_DIR = Path(__file__).parents[2] / "data" / "approved"
 
 
-def ticket_text(approval: Approval) -> str:
+def ticket_title(approval: Approval) -> str:
+    return f"{approval.source_type.capitalize()}s | {approval.source_name} | Load this new source"
+
+
+def ticket_text(approval: Approval, about: list[str] = ()) -> str:
     labels = {t["id"]: t["label"] for t in all_targets()}
     mapped = [c for c in approval.columns if c.targets]
     added = [c for c in approval.columns if not c.targets and c.new_column]
@@ -19,7 +23,7 @@ def ticket_text(approval: Approval) -> str:
     unknown = {t for c in mapped for t in c.targets} - labels.keys()
     if unknown:
         raise ValueError(f"Not one of our columns: {', '.join(sorted(unknown))}.")
-    lines = [f"Add new {approval.source_type} source: {approval.source_name}", "",
+    lines = [*about, *([""] if about else []),
              f"Checked on {approval.rows_checked:,} sample rows. {len(mapped)} columns to load, "
              f"{len(added)} new DPD columns to add, {len(unmapped)} not mapped.", "", "Columns to load"]
     for c in mapped:

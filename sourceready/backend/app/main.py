@@ -19,12 +19,13 @@ from .discover.catalogue import catalogue
 from .discover.agents import runs as agent_runs
 from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
-from .harvest.sample import NoSample, sample_columns, take, whole_file
-from .mapping import approval
+from .harvest.sample import NoSample, counted, sample_columns, take, was_checked, whole_file
+from .mapping import approval, jira
 from .mapping.profiler import Table, read_sample, read_table
 from .value.compare import PLACES, compare
 from .value.draup import NotConnected
 from .value.impact import NEEDED, impact
+from .value.people import describe
 from .value.summary import load
 from .schemas import (
     Approval,
@@ -46,11 +47,15 @@ from .schemas import (
     ImpactRequest,
     ImpactResult,
     MappingResult,
+    PeopleRequest,
+    PeopleResult,
     Recommendation,
     RecommendRequest,
     Sample,
     SampleRequest,
     Target,
+    TicketRequest,
+    TicketResult,
     ValueRequest,
     ValueResult,
 )
@@ -131,11 +136,43 @@ def list_targets() -> list[Target]:
 @app.post("/api/mapping/approve", response_model=ApprovalResult)
 def approve_mapping(body: Approval) -> ApprovalResult:
     try:
-        text = approval.ticket_text(body)
+        approval.ticket_text(body)  # refuses a column that is not ours
     except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     approval.save(body)
-    return ApprovalResult(ticket_text=text)
+    return ApprovalResult()
+
+
+@app.post("/api/ticket", response_model=TicketResult)
+def create_ticket(body: TicketRequest) -> TicketResult:
+    """Creates the Jira ticket for the engineers who will load the source."""
+    try:
+        return TicketResult(**jira.create(approval.ticket_title(body.approval), approval.ticket_text(body.approval, body.about)))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except jira.TicketProblem as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.post("/api/people", response_model=PeopleResult)
+def people_in_source(body: PeopleRequest) -> PeopleResult:
+    """How many people would we add, and who are they? Counts the whole source when it can be read."""
+    try:
+        if body.example == "Texas licences":
+            # The sample is invented, but the full file was counted before.
+            full, seen = value_example(), describe(read_table(body.csv), body.columns, False)
+            groups, total = sorted(full.groups, key=lambda g: (g.label == "Other", -g.in_source)), sum(g.in_source for g in full.groups)
+            items = [{"label": g.label, "people": g.in_source, "pct": round(100 * g.in_source / total)} for g in groups]
+            return PeopleResult(**seen | {"people": total, "read": total, "whole": True, "counted": True, "note": "Counted in the whole file.", "kinds": {"items": items, "others": 0},
+                                          "places": {"items": [], "others": 0}, "left_out": []})
+        if body.url and body.total and not body.total_estimated:
+            # The source told us how many rows it has, so there is no need to download them all.
+            found = describe(read_table(body.csv), body.columns, False, body.total, count_by=lambda column: counted(body.url, column))
+            return PeopleResult(**found)
+        table, basis = _people_file(body.url, body.csv, body.columns)
+        return PeopleResult(**describe(table, body.columns, basis == "full", body.total, body.total_estimated, body.stated))
+    except (ValueError, csv.Error) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/harvestability", response_model=HarvestResult)
@@ -160,6 +197,8 @@ def harvestability_sample(body: SampleRequest) -> Sample:
         text = (SAMPLE_DIR / SAMPLES[body.example]).read_text()
         return Sample(csv=text, columns=sample_columns(text), rows=len(text.splitlines()) - 1, note="Invented people in the source's own layout.", invented=True)
     try:
+        if not was_checked(body.url):  # the server forgets its checks when it restarts
+            check_source(body.url)
         taken = take(body.url)
         return Sample(**taken, columns=sample_columns(taken["csv"]), invented=False)
     except NoSample as exc:

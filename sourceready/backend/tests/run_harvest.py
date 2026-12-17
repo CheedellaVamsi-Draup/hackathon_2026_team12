@@ -133,6 +133,29 @@ check("http://open.test/", {"people": [person("P0"), person("P1")]})
 given = []
 sample.take("http://open.test/", client=client, is_public=lambda h: True, pause=0, read_pages=lambda pages: given.append(pages) or "full_name,school\nA,B\nC,D\n")
 assert len(given) == 1 and len(given[0]) == 6 and all("/people/" in u for u, _ in given[0]), given
+# A big zip is read in parts: the biggest table inside, without empty and repeated columns, phones or the rest of the file.
+import io, random, zipfile  # noqa: E401, E402
+from app.harvest import packed  # noqa: E402
+
+wide = ["id", "last name", "phone"] + [f"code_{i}" for i in range(1, 80)] + ["empty"]
+table = ",".join(wide) + "\n" + "".join(",".join([str(i), f"Roy{i}", "555"] + [str(random.random())] * 79 + [""]) + "\n" for i in range(9000))
+xml = "<all><people>" + "".join(f'<p><info last="Roy{i}"/><job at="Acme"/><job at="Beta"/></p>' for i in range(50)) + "</people></all>"
+for name, inside, want in [("a.csv", table, ["id", "last name", "code_1"]), ("a.xml", xml, ["info_last", "job_at"])]:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("readme.txt", "hello"), z.writestr(name, inside)
+    raw = out.getvalue()
+    def parts(request, raw=raw):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        if "range" not in request.headers:
+            return httpx.Response(200)
+        a, b = map(int, request.headers["range"][6:].split("-"))
+        return httpx.Response(206, content=raw[a:b + 1], headers={"content-range": f"bytes {a}-{b}/{len(raw)}"})
+    sample.keep("http://zip.test/a.zip", {"file": "http://zip.test/a.zip"})
+    got = sample.take("http://zip.test/a.zip", client=httpx.Client(transport=httpx.MockTransport(parts)), is_public=lambda h: True, pause=0)
+    assert [c["name"] for c in sample.sample_columns(got["csv"])] == want, got["csv"][:300]
+assert got["rows"] == 50 and "Acme; Beta" in got["csv"], got
 # A PDF is not a file we can load.
 r = check("http://open.test/", {"people": [person("A")], "file_url": "http://open.test/roster.pdf"})
 assert r["route"]["title"] != "Download the file", r["route"]

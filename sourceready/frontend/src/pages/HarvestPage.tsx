@@ -166,7 +166,7 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
     queryKey: ['sample', example ?? result.url, result.checked_at],
     queryFn: (): Promise<{ sample: Sample } | { sampleProblem: string }> =>
       api.sample(example ? { example } : { url: result.url }).then((sample) => ({ sample }), (e: Error) => ({ sampleProblem: e.message })),
-    enabled: canContinue && !result.needs_approval && (!saved || !!example),
+    enabled: canContinue && (!saved || !!example),
     staleTime: Infinity,
   })
   const fields = sample.data && 'sample' in sample.data ? sample.data.sample : null
@@ -278,39 +278,7 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
         </section>
       )}
       {sample.data && 'sampleProblem' in sample.data && !sample.isFetching && (
-        <p className="text-body">We could not read its fields. {sample.data.sampleProblem} You can add a file in the next step.</p>
-      )}
-
-      {(result.fields.length > 0 || result.people.length > 0) && (
-        <section>
-          <SectionTitle>What we would get</SectionTitle>
-          <Panel>
-            {result.people.length > 0 && (
-              <div className="overflow-x-auto border-b border-divider">
-                <table className="w-full text-left text-general">
-                  <thead className="bg-table-head text-muted">
-                    <tr>{['Name', 'Job title', 'Company', 'Location'].map((h) => <th key={h} className="h-11 px-5 text-small font-semibold tracking-wide uppercase">{h}</th>)}</tr>
-                  </thead>
-                  <tbody>
-                    {result.people.map((p, i) => (
-                      <tr key={i} className="border-t border-divider align-top text-body transition hover:bg-surface-hover">
-                        {[p.name, p.title, p.company, p.location].map((v, j) => <td key={j} className={`px-5 py-3 ${j === 0 ? 'font-medium text-ink' : ''}`}>{v || <span className="text-muted">Not shown</span>}</td>)}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <ul className="flex flex-wrap gap-2 px-5 py-4">
-              {result.fields.map((f) => (
-                <li key={f.label} title={f.example ?? undefined} className="inline-flex items-center gap-1.5 rounded-sm border border-success-100 bg-success-50 px-1.5 py-0.5 text-small font-medium text-ink">
-                  <CircleCheck size={14} className="text-success-600" /> {f.label}
-                </li>
-              ))}
-            </ul>
-          </Panel>
-          {result.read_by === 'ai' && !invented && <p className="mt-2 text-small text-muted">Read by AI. Every value shown was found on the pages we opened.</p>}
-        </section>
+        <p className="text-body">We could not read its fields. {sample.data.sampleProblem}</p>
       )}
 
       {result.facts.length > 0 && (

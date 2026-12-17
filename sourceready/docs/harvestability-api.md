@@ -61,7 +61,7 @@ This example is shortened. There are always six checks, in the same order.
 | | `unknown` | We could not open it. Offer "Try again", and don't call it blocked |
 | `already_collected` | `true` or `false` | When `true`, Draup already has this source. The result is always `easy`. Show "Can harvest" and "Already in Draup" |
 | `needs_approval` | `true` or `false` | When `true`, show "Needs approval" next to the result and stop until a person approves |
-| `kind` | `file` or `page` | For a file, the next step is uploading a sample in column mapping |
+| `kind` | `file` or `page` | For a file, column mapping reads its first rows by itself |
 | `reason` | text | Show it under the result |
 | `who` | text or `null` | Who the source covers |
 | `route` | `title`, `owner`, `steps`, `link`, or `null` | The best way to get the data, and which team does it |

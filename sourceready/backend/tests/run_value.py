@@ -105,3 +105,22 @@ listed = catalogue()
 assert len({s.id for s in listed}) == len(listed) and all(s.section and s.name and s.gives for s in listed)
 assert all(s.url for s in listed if s.section == "Professional profiles")
 print("catalogue: all right,", len(listed), "sources")
+
+# Who we would add: people only, the total scaled from the rows we read, and health codes in words.
+from app.value.people import describe  # noqa: E402
+from app.mapping.profiler import read_table as _read  # noqa: E402
+
+text = "Entity Type Code,last_name,first_name,code,city\n" + "".join(f"1,Roy{chr(97 + i // 26)}{chr(97 + i % 26)},Ana,207X00000X,Austin\n" for i in range(75)) + "2,Acme,,,Austin\n" * 25
+got = describe(_read(text), {"last_name": ["fullName"], "first_name": ["fullName"], "code": ["specialty"], "city": ["location"]}, False, 1_000_000, True)
+assert (got["people"], got["about"], got["read"]) == (750_000, True, 75), got
+assert got["kinds"]["items"] == [{"label": "Doctors", "people": 75, "pct": 100}], got["kinds"]
+assert "Specialty or licence" in [f["label"] for f in got["fields"]]
+print("people in a source ok")
+# The portal counts the whole file for us. A file that lists people every year counts once.
+rows_by = {"job": {"Nurse": 600, "15 - Other": 400}, "fiscal_year": {"2023": 500, "2024": 490, "2025": 10}, "city": {"Austin": 1000}}
+text = "last_name,first_name,job,city,fiscal_year\n" + "".join(f"Roy{chr(97 + i)},Ana,Nurse,Austin,2024\n" for i in range(20))
+got = describe(_read(text), {"last_name": ["fullName"], "first_name": ["fullName"], "job": ["title"], "city": ["location"]}, False, 1000, count_by=rows_by.get)
+assert (got["people"], got["counted"], "2024" in got["note"]) == (490, True, True), got
+assert [(k["label"], k["pct"]) for k in got["kinds"]["items"]] == [("Nurses", 60), ("Other", 40)], got["kinds"]
+got = describe(_read(text), {"last_name": ["fullName"], "first_name": ["fullName"], "job": ["title"]}, False, 1000, count_by=lambda c: None)
+assert got["people"] is None and "every year" in got["note"], got

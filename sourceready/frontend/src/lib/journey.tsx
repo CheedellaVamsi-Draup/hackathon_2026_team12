@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, type ReactNode } from 'react'
-import type { HarvestResult, MappingResult, Sample } from './types'
+import type { Approval, HarvestResult, MappingResult, PeopleResult, Sample, TicketResult } from './types'
 
 /** The one source being looked at. Every step reads it and adds its own result, so nothing is asked twice. */
 export type Journey = {
@@ -11,12 +11,16 @@ export type Journey = {
   example?: string
   harvest?: HarvestResult
   sample?: Sample
-  /** Why no sample could be taken. The person then adds a file once. */
+  /** Why no sample could be taken from the source. */
   sampleProblem?: string
   mapping?: MappingResult
   /** The approved mapping: source column to our columns. */
   columns?: Record<string, string[]>
   missing?: string[]
+  /** What was approved, for the Jira ticket. */
+  approval?: Approval
+  ticket?: TicketResult
+  people?: PeopleResult
 }
 
 type Store = {

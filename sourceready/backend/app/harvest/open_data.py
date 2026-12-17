@@ -21,6 +21,12 @@ def french_file(url: str) -> str | None:
     return f"https://www.data.gouv.fr/api/1/datasets/r/{resource}" if (parts.hostname or "").endswith("data.gouv.fr") and re.fullmatch(r"[0-9a-f-]{36}", resource) else None
 
 
+def french_rows(address: str) -> str | None:
+    """The portal closes its file links to bots, and offers this API for programs instead."""
+    found = re.search(r"data\.gouv\.fr/api/1/datasets/r/([0-9a-f-]{36})$", address)
+    return f"https://tabular-api.data.gouv.fr/api/resources/{found[1]}/data/?page_size=50" if found else None
+
+
 def socrata_file(site, url: str):
     """(address of the whole file, page with its first row, number of rows), or None when this isn't such a portal."""
     from .check import Unreachable
@@ -43,6 +49,12 @@ def socrata_file(site, url: str):
         return f"{base}.csv?$limit={ALL}", first, rows
     except (Unreachable, PermissionError):
         return None
+
+
+def count_by(url: str, column: str) -> str:
+    """Asks the portal for the number of rows per value of a column, the most common first."""
+    base = url.split(".csv", 1)[0]
+    return f"{base}.json?$select={quote(column)},count(*) as n&$group={quote(column)}&$order=n DESC&$limit=5000".replace(" ", "%20")
 
 
 def only(url: str, columns: list[str]) -> str:

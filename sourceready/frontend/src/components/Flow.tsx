@@ -98,7 +98,7 @@ function SourceCard({ name, note, onStartOver }: { name: string; note?: string; 
   return (
     <div className="rounded-lg border border-line bg-surface p-3.5">
       <div className="text-tiny font-medium tracking-wide text-muted uppercase">Source in hand</div>
-      <div className="mt-0.5 font-medium break-all text-heading">{name}</div>
+      <div className="mt-0.5 font-medium break-words text-heading">{name}</div>
       {note && <div className="mt-0.5 text-small text-muted">{note}</div>}
       <button
         type="button"

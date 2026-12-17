@@ -101,7 +101,7 @@ class Approval(BaseModel):
 
 
 class ApprovalResult(BaseModel):
-    ticket_text: str
+    saved: bool = True
 
 
 class HarvestRequest(BaseModel):
@@ -558,6 +558,60 @@ class Sample(BaseModel):
     rows: int
     note: str
     invented: bool
+    total: int | None = None  # rows in the whole source, when only the first ones are in csv
+    total_estimated: bool = False
+
+
+class PeopleRequest(BaseModel):
+    """The sample and the approved mapping, as in ImpactRequest."""
+
+    csv: str
+    columns: dict[str, list[str]]
+    url: str = ""
+    example: str | None = None
+    total: int | None = None
+    total_estimated: bool = False
+    stated: str = ""  # the "People" fact from the harvestability check
+
+
+class PeopleShare(BaseModel):
+    label: str
+    people: int
+    pct: int
+
+
+class PeopleShares(BaseModel):
+    items: list[PeopleShare]
+    others: int  # more values that are not listed
+
+
+class FieldShare(BaseModel):
+    label: str
+    pct: int  # of the source's people who have it
+
+
+class PeopleResult(BaseModel):
+    people: int | None
+    about: bool
+    at_least: bool
+    note: str  # where the number comes from
+    read: int  # people the shares are worked out from
+    whole: bool  # every row was read
+    counted: bool  # kinds and places are counted over the whole source
+    kinds: PeopleShares
+    places: PeopleShares
+    fields: list[FieldShare]
+    left_out: list[dict[str, str | int]]
+
+
+class TicketRequest(BaseModel):
+    approval: Approval
+    about: list[str] = []  # lines that go above the mapping: link, who, how many, how to collect
+
+
+class TicketResult(BaseModel):
+    key: str | None  # None: `url` is Jira's form, filled in, and the person presses Create
+    url: str
 
 
 class CatalogueSource(BaseModel):

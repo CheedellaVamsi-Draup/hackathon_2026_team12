@@ -10,7 +10,7 @@ setup:
 
 # API on http://localhost:8000 (interactive docs at /docs)
 backend:
-	cd backend && .venv/bin/uvicorn app.main:app --reload --port 8000
+	cd backend && .venv/bin/uvicorn app.main:app --reload --timeout-graceful-shutdown 3 --port 8000
 
 # UI on http://localhost:5173, proxies /api to the backend
 frontend:

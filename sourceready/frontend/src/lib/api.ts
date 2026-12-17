@@ -13,8 +13,10 @@ import type {
   HarvestExample,
   HarvestResult,
   MappingResult,
+  PeopleResult,
   Sample,
   Target,
+  TicketResult,
 } from './types'
 
 export class ApiError extends Error {
@@ -67,6 +69,9 @@ export const api = {
       body: JSON.stringify(approval),
       headers: { 'Content-Type': 'application/json' },
     }),
+  createTicket: (body: { approval: Approval; about: string[] }) => post<TicketResult>('/ticket', body),
+  people: (body: { csv: string; columns: Record<string, string[]>; url?: string; example?: string; total?: number | null; total_estimated?: boolean; stated?: string }) =>
+    post<PeopleResult>('/people', body),
   checkHarvestability: (url: string) =>
     request<HarvestResult>('/harvestability', {
       method: 'POST',
