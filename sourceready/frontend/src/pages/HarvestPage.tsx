@@ -11,9 +11,10 @@ const PRIMARY = 'rounded-sm bg-action px-4 py-2 text-general font-medium text-su
 const SECONDARY = 'rounded-sm border border-line bg-surface px-4 py-2 text-general font-medium text-body hover:bg-surface-hover disabled:text-disabled'
 
 const RESULTS = {
-  easy: { label: 'Easy', className: 'bg-success-50' },
-  medium: { label: 'Medium', className: 'bg-warning-100' },
-  blocked: { label: 'Blocked', className: 'bg-error-100' },
+  easy: { label: 'Can harvest', className: 'bg-success-50' },
+  medium: { label: 'Can harvest, needs more work', className: 'bg-warning-100' },
+  blocked: { label: 'Needs permission', className: 'bg-error-100' },
+  wrong_page: { label: 'Not a list of people', className: 'bg-neutral-100' },
   unknown: { label: 'Could not check', className: 'bg-neutral-100' },
 }
 const STATUSES = {
@@ -22,10 +23,12 @@ const STATUSES = {
   fail: { label: 'Fail', icon: CircleX, className: 'text-error-600' },
   not_checked: { label: 'Not checked', icon: Minus, className: 'text-muted' },
 }
+const KINDS = { official_file: 'Official file', official_api: 'Official API', similar_source: 'Similar source' }
 const FACTS: Record<string, Pick<Metric, 'icon' | 'tone'>> = {
   Size: { icon: HardDrive, tone: 'indigo' },
   People: { icon: Users, tone: 'indigo' },
   'Time per page': { icon: Timer, tone: 'yellow' },
+  'Time per request': { icon: Timer, tone: 'yellow' },
   Effort: { icon: Clock, tone: 'green' },
   Updated: { icon: CalendarDays, tone: 'orange' },
   'How we collect it': { icon: Bot, tone: 'green' },
@@ -58,7 +61,7 @@ export default function HarvestPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-h1 font-medium text-heading">Can we collect this source?</h1>
-        <p className="text-muted">Paste a link to a file or a page that lists people.</p>
+        <p className="text-muted">Paste a website, a page that lists people, or a file. We find the best way to get the data.</p>
       </div>
 
       <Steps />
@@ -84,7 +87,7 @@ export default function HarvestPage() {
 
       <div aria-live="polite" className="space-y-6">
         {live.isFetching ? (
-          <StateMessage>Checking the site. This can take up to a minute…</StateMessage>
+          <StateMessage>Opening the site, reading its pages and looking for better ways in. This can take up to a minute…</StateMessage>
         ) : url && live.error ? (
           <StateMessage tone="error">{live.error.message}</StateMessage>
         ) : shown ? (
@@ -94,6 +97,7 @@ export default function HarvestPage() {
             saved={!url}
             invented={!url && !!example?.invented}
             onRecheck={() => check(shown.url)}
+            onCheck={check}
           />
         ) : (
           <StateMessage>Paste a link above, or open a saved example.</StateMessage>
@@ -101,6 +105,12 @@ export default function HarvestPage() {
       </div>
     </div>
   )
+}
+
+/** Only web addresses become links, because these come from other sites and from the AI. */
+function SafeLink({ url }: { url: string }) {
+  if (!/^https?:\/\//i.test(url)) return null
+  return <a href={url} target="_blank" rel="noreferrer noopener" className="block break-all text-small text-action hover:underline">{url}</a>
 }
 
 function LinkForm({ initial, busy, onCheck }: { initial: string; busy: boolean; onCheck: (link: string) => void }) {
@@ -130,11 +140,12 @@ function LinkForm({ initial, busy, onCheck }: { initial: string; busy: boolean; 
   )
 }
 
-function Result({ result, saved, invented, onRecheck }: {
+function Result({ result, saved, invented, onRecheck, onCheck }: {
   result: HarvestResult
   saved: boolean
   invented: boolean
   onRecheck: () => void
+  onCheck: (link: string) => void
 }) {
   const [approved, setApproved] = useState(false)
   const verdict = RESULTS[result.result]
@@ -144,17 +155,95 @@ function Result({ result, saved, invented, onRecheck }: {
   return (
     <>
       <Panel className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
-        <span className={`rounded-sm px-3 py-1 text-h3 font-medium text-neutral-800 ${verdict.className}`}>{result.already_collected ? 'Can harvest' : verdict.label}</span>
+        <span className={`rounded-sm px-3 py-1 text-h3 font-medium text-neutral-800 ${verdict.className}`}>{result.kind === 'file' && result.result === 'easy' ? 'Can download' : verdict.label}</span>
         {result.already_collected && <Tag>Already in Draup</Tag>}
         {result.needs_approval && <span className="rounded-sm bg-warning-100 px-3 py-1 text-h3 font-medium text-neutral-800">Needs approval</span>}
-        <p className="min-w-60 flex-1 text-body">{result.reason}</p>
+        <div className="min-w-60 flex-1">
+          {result.who && <p className="font-medium text-ink">{result.who}</p>}
+          <p className="text-body">{result.reason}</p>
+          {result.similar_to && <p className="text-muted">Similar to {result.similar_to}, which Draup already collects.</p>}
+        </div>
         {invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : 'Checked '}{date}</Tag>}
       </Panel>
+
+      {result.route && (
+        <section>
+          <SectionTitle>Best way to get it</SectionTitle>
+          <Panel className="space-y-2 px-4 py-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-h3 font-medium text-ink-strong">{result.route.title}</span>
+              <Tag>{result.route.owner}</Tag>
+            </div>
+            <ol className="list-decimal space-y-1 pl-5 text-body">
+              {result.route.steps.map((step) => <li key={step} className="break-words">{step}</li>)}
+            </ol>
+            {result.route.link && <SafeLink url={result.route.link} />}
+          </Panel>
+        </section>
+      )}
+
+      {result.alternatives.length > 0 && (
+        <section>
+          <SectionTitle>Other ways to get this data</SectionTitle>
+          <Panel>
+            <ul>
+              {result.alternatives.map((a) => (
+                <li key={a.url} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-4 py-3 first:border-t-0">
+                  <div className="min-w-60 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium text-ink">{a.name}</span>
+                      <Tag>{KINDS[a.kind]}</Tag>
+                      {a.already_collected && <Tag>Already in Draup</Tag>}
+                    </div>
+                    <p className="text-body">{a.why}</p>
+                    <SafeLink url={a.url} />
+                    <p className="text-small text-muted">{a.opens ? 'We opened this link. ' : 'We could not confirm this link. '}Check its terms before using it.</p>
+                  </div>
+                  <button type="button" className={SECONDARY} onClick={() => onCheck(a.url)}>Check this</button>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <p className="mt-1 text-small text-muted">Suggested by AI. A person should confirm before we rely on it.</p>
+        </section>
+      )}
+
+      {(result.fields.length > 0 || result.people.length > 0) && (
+        <section>
+          <SectionTitle>What we would get</SectionTitle>
+          <Panel>
+            {result.people.length > 0 && (
+              <div className="overflow-x-auto border-b border-divider">
+                <table className="w-full text-left text-general">
+                  <thead className="text-muted">
+                    <tr>{['Name', 'Job title', 'Company', 'Location'].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {result.people.map((p, i) => (
+                      <tr key={i} className="border-t border-divider align-top text-body">
+                        {[p.name, p.title, p.company, p.location].map((v, j) => <td key={j} className="px-4 py-2">{v || <span className="text-muted">Not shown</span>}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <ul className="flex flex-wrap gap-2 px-4 py-3">
+              {result.fields.map((f) => (
+                <li key={f.label} title={f.example ?? undefined} className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-1 text-small text-body">
+                  <CircleCheck size={14} className="text-success-600" /> {f.label}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          {result.read_by === 'ai' && !invented && <p className="mt-1 text-small text-muted">Read by AI. Every value shown was found on the pages we opened.</p>}
+        </section>
+      )}
 
       {result.facts.length > 0 && (
         <KeyMetrics
           title={result.already_collected ? 'How Draup gets it today' : 'Size and effort'}
-          metrics={result.facts.map((f) => ({ ...f, ...(FACTS[f.label] ?? { icon: Hash, tone: 'indigo' }) }))}
+          metrics={result.facts.filter((f) => f.label !== 'List found at').map((f) => ({ ...f, ...(FACTS[f.label] ?? { icon: Hash, tone: 'indigo' }) }))}
         />
       )}
 
@@ -189,8 +278,10 @@ function Result({ result, saved, invented, onRecheck }: {
               : canContinue
               ? 'Next, upload a sample to see where each column goes.'
               : result.result === 'blocked'
-                ? "Don't collect this source unless the site gives written permission."
-                : 'This does not mean the source is blocked.'}
+                ? 'Try one of the other ways above, or ask the site for written permission.'
+                : result.result === 'wrong_page'
+                  ? 'Find the page that lists people and check that link.'
+                  : 'This does not mean the source is blocked.'}
           </p>
         )}
         {!invented && (

@@ -8,6 +8,7 @@ what to watch out for.
 
 - Python 3.12 (`python3.12 --version`)
 - Node 22.12 or newer (`node --version`)
+- Google Chrome, so the harvestability check can open pages built by scripts (optional)
 - macOS or Linux, with `make`. On Windows, use WSL.
 
 You don't need an API key, a database or Draup's VPN. Without them, column mapping uses our rules

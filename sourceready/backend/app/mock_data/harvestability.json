@@ -8,6 +8,20 @@
       "result": "easy",
       "needs_approval": true,
       "reason": "One file holds the data, so no harvesting is needed. The site asks bots not to fetch it, so a person must approve it first.",
+      "who": null,
+      "people": [],
+      "fields": [],
+      "route": {
+        "title": "Download the file",
+        "owner": "Big data team",
+        "steps": [
+          "Download the file on a schedule. No harvesting is needed.",
+          "Upload a sample in column mapping to see where each column goes."
+        ]
+      },
+      "alternatives": [],
+      "similar_to": null,
+      "read_by": "rules",
       "facts": [
         {
           "label": "Size",
@@ -54,62 +68,8 @@
           "detail": "Last updated 16 Dec 2026."
         }
       ],
-      "checked_at": "2026-12-17T05:34:48.336093+00:00"
-    }
-  },
-  {
-    "name": "Google Scholar",
-    "invented": false,
-    "result": {
-      "url": "https://scholar.google.com/citations?view_op=search_authors&mauthors=princeton",
-      "kind": "page",
-      "result": "easy",
-      "needs_approval": false,
-      "already_collected": true,
-      "reason": "Yes. Draup already harvests Google Scholar, so this is not a new source.",
-      "facts": [
-        {
-          "label": "How we collect it",
-          "value": "Our harvester"
-        },
-        {
-          "label": "Loaded",
-          "value": "Weekly"
-        }
-      ],
-      "checks": [
-        {
-          "name": "File or API",
-          "status": "not_checked",
-          "detail": "Not checked here. Our quick check follows robots.txt."
-        },
-        {
-          "name": "Allowed by robots.txt",
-          "status": "warn",
-          "detail": "The rule \"Disallow: /citations?\" covers this link. Ask the harvester team how this was approved."
-        },
-        {
-          "name": "Opens without login",
-          "status": "not_checked",
-          "detail": "Not checked here. Our quick check follows robots.txt."
-        },
-        {
-          "name": "Needs a browser",
-          "status": "not_checked",
-          "detail": "Not checked here. Our quick check follows robots.txt."
-        },
-        {
-          "name": "Our key fields",
-          "status": "not_checked",
-          "detail": "Not checked here. Our quick check follows robots.txt."
-        },
-        {
-          "name": "Kept up to date",
-          "status": "not_checked",
-          "detail": "Not checked here. Our quick check follows robots.txt."
-        }
-      ],
-      "checked_at": "2026-12-17T06:39:40.859439Z"
+      "checked_at": "2026-12-17T07:05:09.458614+00:00",
+      "already_collected": false
     }
   },
   {
@@ -167,7 +127,210 @@
           "detail": "Pages do not give a reliable date."
         }
       ],
-      "checked_at": "2026-12-17T05:34:48.336093+00:00"
+      "checked_at": "2026-12-17T05:34:48.336093+00:00",
+      "already_collected": false,
+      "who": "Licensed engineers in an invented state",
+      "similar_to": null,
+      "read_by": "ai",
+      "alternatives": [],
+      "people": [
+        {
+          "name": "Maya Torrel",
+          "title": "Structural Engineer",
+          "company": "Northfield Works",
+          "location": "Austin, TX"
+        },
+        {
+          "name": "Oren Pallister",
+          "title": "Project Manager",
+          "company": "Bluegate Design",
+          "location": "Dallas, TX"
+        },
+        {
+          "name": "Lina Okarro",
+          "title": "Civil Engineer",
+          "company": "",
+          "location": "Houston, TX"
+        }
+      ],
+      "fields": [
+        {
+          "label": "Name",
+          "example": "Maya Torrel"
+        },
+        {
+          "label": "Current job title",
+          "example": "Structural Engineer"
+        },
+        {
+          "label": "Current company",
+          "example": "Northfield Works"
+        },
+        {
+          "label": "Location",
+          "example": "Austin, TX"
+        },
+        {
+          "label": "Licence or certificate",
+          "example": "PE 104233"
+        }
+      ],
+      "route": {
+        "title": "Harvest the pages",
+        "owner": "Harvester team",
+        "link": null,
+        "steps": [
+          "Start from https://directory.example.com/people",
+          "Open each person's page.",
+          "Take name, current job title, current company, location, licence or certificate."
+        ]
+      }
+    }
+  },
+  {
+    "name": "ORCID",
+    "invented": false,
+    "result": {
+      "url": "https://orcid.org/orcid-search/search?searchQuery=cardiology",
+      "kind": "page",
+      "result": "blocked",
+      "needs_approval": false,
+      "reason": "The site asks bots not to open this page, so we stopped.",
+      "who": "Researchers with ORCID iDs across all fields",
+      "people": [],
+      "fields": [],
+      "route": {
+        "title": "Don't harvest it. Use another way in.",
+        "owner": "Product manager",
+        "steps": [
+          "Look at the other ways to get this data below.",
+          "If none fits, ask the site for written permission or a data licence."
+        ]
+      },
+      "alternatives": [
+        {
+          "name": "ORCID Public Data File",
+          "url": "https://info.orcid.org/documentation/integration-guide/working-with-bulk-data/",
+          "kind": "official_file",
+          "why": "Yearly official bulk download of all public ORCID records.",
+          "opens": true,
+          "already_collected": false
+        },
+        {
+          "name": "ORCID Public API",
+          "url": "https://info.orcid.org/documentation/features/public-api/",
+          "kind": "official_api",
+          "why": "Official free access to public researcher records and searches.",
+          "opens": true,
+          "already_collected": false
+        }
+      ],
+      "similar_to": "Google Scholar",
+      "read_by": "ai",
+      "facts": [],
+      "checks": [
+        {
+          "name": "File or API",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Allowed by robots.txt",
+          "status": "fail",
+          "detail": "The rule \"Disallow: /orcid-search/\" covers this link."
+        },
+        {
+          "name": "Opens without login",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Needs a browser",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Our key fields",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Kept up to date",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        }
+      ],
+      "checked_at": "2026-12-17T07:05:17.647825+00:00",
+      "already_collected": false
+    }
+  },
+  {
+    "name": "Google Scholar",
+    "invented": false,
+    "result": {
+      "url": "https://scholar.google.com/citations?view_op=search_authors&mauthors=princeton",
+      "kind": "page",
+      "result": "easy",
+      "needs_approval": false,
+      "reason": "Yes. Draup already harvests Google Scholar, so this is not a new source.",
+      "who": null,
+      "people": [],
+      "fields": [],
+      "route": {
+        "title": "Use what we already have",
+        "owner": "Big data team",
+        "steps": [
+          "Check the Google Scholar profiles already in Draup.",
+          "If a field is missing, ask the big data team to add it. No new source is needed."
+        ]
+      },
+      "alternatives": [],
+      "similar_to": null,
+      "read_by": "rules",
+      "facts": [
+        {
+          "label": "How we collect it",
+          "value": "Our harvester"
+        },
+        {
+          "label": "Loaded",
+          "value": "Weekly"
+        }
+      ],
+      "checks": [
+        {
+          "name": "File or API",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Allowed by robots.txt",
+          "status": "warn",
+          "detail": "The rule \"Disallow: /citations?\" covers this link. Ask the harvester team how this was approved."
+        },
+        {
+          "name": "Opens without login",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Needs a browser",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Our key fields",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        },
+        {
+          "name": "Kept up to date",
+          "status": "not_checked",
+          "detail": "Not checked here. Our quick check follows robots.txt."
+        }
+      ],
+      "checked_at": "2026-12-17T07:05:17.812962+00:00",
+      "already_collected": true
     }
   },
   {
@@ -178,7 +341,22 @@
       "kind": "page",
       "result": "blocked",
       "needs_approval": false,
-      "reason": "The site does not allow bots here, so we stopped. Only a written permission changes this.",
+      "reason": "The site asks bots not to open this page, so we stopped.",
+      "who": "Professionals from all industries who post career profiles on LinkedIn",
+      "people": [],
+      "fields": [],
+      "route": {
+        "title": "Don't harvest it. Ask for access.",
+        "owner": "Product manager",
+        "link": null,
+        "steps": [
+          "Ask the site for written permission or a data licence.",
+          "Or look for a vendor that sells this data."
+        ]
+      },
+      "alternatives": [],
+      "similar_to": null,
+      "read_by": "ai",
       "facts": [],
       "checks": [
         {
@@ -212,7 +390,8 @@
           "detail": "Not checked, because bots are not allowed."
         }
       ],
-      "checked_at": "2026-12-17T05:34:48.681177+00:00"
+      "checked_at": "2026-12-17T07:05:20.001418+00:00",
+      "already_collected": false
     }
   }
 ]

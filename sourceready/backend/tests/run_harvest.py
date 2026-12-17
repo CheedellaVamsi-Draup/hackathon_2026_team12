@@ -1,6 +1,7 @@
 """python -m tests.run_harvest : made-up sites, so no real site is contacted."""
 import httpx
 from app.harvest.check import check_source
+from app.harvest.reader import _only_real
 from app.harvest.robots import blocking_rule
 
 assert blocking_rule("User-agent: *\nDisallow: /*.csv", "/a/b.csv") == "/*.csv"
@@ -73,5 +74,40 @@ for url, have in {"https://scholar.google.com/citations?user=x": True, "https://
     bad += not ok
     print("ok " if ok else "BAD", url, r["result"], "| already collected" if have else "")
 assert ("known", "GET", "/citations") not in asked, "opened a page robots.txt forbids"
+
+# The AI's answer: what is not on the page is dropped.
+def answer(**extra):
+    return {"page_type": "people_list", "who": "Made-up people", "total": None, "people": [], "fields": {}, "data_is_people": False,
+            "list_url": None, "file_url": None, "alternatives": [], "similar_to": "none"} | extra
+
+person = lambda name, title="": {"name": name, "title": title, "company": "", "location": ""}
+got = _only_real(answer(people=[person("Ana Roy", "Chef"), person("Not There")], total=1200, list_url="http://x.test/no",
+                        fields=[{"field": "name", "example": "Ana Roy"}, {"field": "skills", "example": "Juggling"}]),
+                 [("u", "Ana Roy, Baker. 1,200 people")], [("a", "http://x.test/yes")], [])
+assert got["people"] == [person("Ana Roy")] and got["fields"] == {"name": "Ana Roy"} and got["total"] == 1200 and got["list_url"] is None, got
+got = _only_real(answer(people=[person("Ana Roy")], total=99), [], [], [{"first_name": "Roy", "last_name": "Ana"}])
+assert got["people"] and got["total"] is None, got
+
+# A fake AI and a fake browser, to check what the rules do with their answers.
+class FakeBrowser:
+    def __init__(self, rows): self.rows = rows
+    def open(self, url):
+        return {"url": url, "status": 200, "html": "<p>" + "People. " * 300, "seconds": 1, "calls": [("http://app.test/api/list?page=1", {"total": 900, "items": self.rows})]}
+
+def check(url, ai, rows=None):
+    return check_source(url, client, is_public=lambda h: h != "private.test", pause=0, read=lambda *a: answer(**ai), browser=FakeBrowser(rows) if rows else None)
+
+rows = [{"full_name": "A B", "job_title": "C", "city": "D"}] * 30
+alt = lambda url: {"name": "Official", "url": url, "kind": "official_file", "why": "w"}
+for label, r, want in [
+    ("data behind the page", check("http://app.test/", {"data_is_people": True}, rows), ("easy", "Read the data behind the page")),
+    ("data that is not people", check("http://app.test/", {"page_type": "people_search"}, rows), ("medium", "Harvest by searching")),
+    ("not a people page", check("http://search.test/", {"page_type": "not_about_people"}), ("wrong_page", "Find the right page first")),
+    ("blocked, with another way", check("http://norobots.test/", {"alternatives": [alt("http://open.test/"), alt("http://open.test/gone"), alt("http://private.test/")]}), ("blocked", "Don't harvest it. Use another way in.")),
+]:
+    ok = (r["result"], r["route"]["title"]) == want
+    bad += not ok
+    print("ok " if ok else "BAD", label, r["result"], "|", r["route"]["title"])
+assert [(a["url"], a["opens"]) for a in r["alternatives"]] == [("http://open.test/", True), ("http://private.test/", False)], r["alternatives"]
 print("all right" if not bad else f"{bad} wrong")
 raise SystemExit(bool(bad))

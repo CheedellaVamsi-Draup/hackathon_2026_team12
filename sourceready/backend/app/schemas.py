@@ -91,15 +91,54 @@ class HarvestFact(BaseModel):
     value: str
 
 
+class HarvestPerson(BaseModel):
+    name: str
+    title: str
+    company: str
+    location: str
+
+
+class HarvestField(BaseModel):
+    label: str
+    example: str | None  # copied from the page, so it proves the field is there
+
+
+class HarvestRoute(BaseModel):
+    """The best way to collect this source, and who does it."""
+
+    title: str
+    owner: str
+    steps: list[str]
+    link: str | None = None
+
+
+class Alternative(BaseModel):
+    """Suggested by the AI. `opens` says if we could open the link ourselves."""
+
+    name: str
+    url: str
+    kind: Literal["official_file", "official_api", "similar_source"]
+    why: str
+    opens: bool
+    already_collected: bool  # Draup has it today
+
+
 class HarvestResult(BaseModel):
-    """Can we collect this source? "unknown" means we could not reach it, not that it is blocked."""
+    """Can we collect this source, and how? "unknown" means we could not reach it, not that it is blocked."""
 
     url: str
     kind: Literal["file", "page"]
-    result: Literal["easy", "medium", "blocked", "unknown"]
+    result: Literal["easy", "medium", "blocked", "wrong_page", "unknown"]
     needs_approval: bool
     already_collected: bool = False  # Draup has this source today, so it is not new
     reason: str
+    who: str | None = None
+    people: list[HarvestPerson] = []
+    fields: list[HarvestField] = []
+    route: HarvestRoute | None = None
+    alternatives: list[Alternative] = []
+    similar_to: str | None = None
+    read_by: Literal["ai", "rules"] = "rules"
     facts: list[HarvestFact]
     checks: list[HarvestCheck]
     checked_at: datetime

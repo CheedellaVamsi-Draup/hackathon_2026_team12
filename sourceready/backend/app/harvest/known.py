@@ -15,6 +15,10 @@ SOURCES = [
 ]
 
 
+def names() -> list[str]:
+    return [s[2] for s in SOURCES]
+
+
 def find(url: str) -> dict | None:
     try:
         parts = urlsplit(url.strip())
@@ -45,4 +49,12 @@ def apply(result: dict, url: str) -> dict:
         "reason": f"Yes. Draup already {verb} {source['name']}, so this is not a new source.",
         "facts": [{"label": "How we collect it", "value": source["how"]}, {"label": "Loaded", "value": source["often"]}],
         "checks": checks,
+        "alternatives": [],
+        "similar_to": None,
+        "route": {
+            "title": "Use what we already have",
+            "owner": "Big data team",
+            "steps": [f"Check the {source['name']} profiles already in Draup.",
+                      "If a field is missing, ask the big data team to add it. No new source is needed."],
+        },
     }

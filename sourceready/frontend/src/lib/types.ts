@@ -68,10 +68,17 @@ export interface ApprovalResult {
 export interface HarvestResult {
   url: string
   kind: 'file' | 'page'
-  result: 'easy' | 'medium' | 'blocked' | 'unknown'
+  result: 'easy' | 'medium' | 'blocked' | 'wrong_page' | 'unknown'
   needs_approval: boolean
   already_collected: boolean
   reason: string
+  who: string | null
+  people: { name: string; title: string; company: string; location: string }[]
+  fields: { label: string; example: string | null }[]
+  route: { title: string; owner: string; steps: string[]; link: string | null } | null
+  alternatives: { name: string; url: string; kind: 'official_file' | 'official_api' | 'similar_source'; why: string; opens: boolean; already_collected: boolean }[]
+  similar_to: string | null
+  read_by: 'ai' | 'rules'
   facts: { label: string; value: string }[]
   checks: { name: string; status: 'pass' | 'warn' | 'fail' | 'not_checked'; detail: string }[]
   checked_at: string
