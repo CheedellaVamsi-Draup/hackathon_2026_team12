@@ -1,27 +1,26 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { Bot, CalendarDays, CircleCheck, CircleX, Clock, HardDrive, Hash, Minus, Timer, TriangleAlert, Users } from 'lucide-react'
+import { ArrowRight, Bookmark, Bot, CalendarDays, CircleCheck, CircleX, Clock, ExternalLink, HardDrive, Hash, Link2, Minus, RefreshCw, Route, ShieldCheck, Timer, TriangleAlert, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { PRIMARY, SECONDARY } from '../components/buttons'
-import Steps from '../components/Steps'
-import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
+import { chip, INPUT, PRIMARY, SECONDARY } from '../components/buttons'
+import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { HarvestResult } from '../lib/types'
 
 
 const RESULTS = {
-  easy: { label: 'Can harvest', className: 'bg-success-50' },
-  medium: { label: 'Can harvest, needs more work', className: 'bg-warning-100' },
-  blocked: { label: 'Needs permission', className: 'bg-error-100' },
-  wrong_page: { label: 'Not a list of people', className: 'bg-neutral-100' },
-  unknown: { label: 'Could not check', className: 'bg-neutral-100' },
+  easy: { label: 'Can harvest', className: 'border-success-100 bg-success-50 text-success-600', glow: 'from-success-50' },
+  medium: { label: 'Can harvest, needs more work', className: 'border-warning-100 bg-warning-50 text-warning-600', glow: 'from-warning-50' },
+  blocked: { label: 'Needs permission', className: 'border-error-100 bg-error-50 text-error-600', glow: 'from-error-50' },
+  wrong_page: { label: 'Not a list of people', className: 'border-line bg-neutral-50 text-neutral-600', glow: 'from-neutral-50' },
+  unknown: { label: 'Could not check', className: 'border-line bg-neutral-50 text-neutral-600', glow: 'from-neutral-50' },
 }
 const STATUSES = {
-  pass: { label: 'Pass', icon: CircleCheck, className: 'text-success-600' },
-  warn: { label: 'Warning', icon: TriangleAlert, className: 'text-warning-600' },
-  fail: { label: 'Fail', icon: CircleX, className: 'text-error-600' },
-  not_checked: { label: 'Not checked', icon: Minus, className: 'text-muted' },
+  pass: { label: 'Pass', icon: CircleCheck, className: 'bg-success-50 text-success-600' },
+  warn: { label: 'Warning', icon: TriangleAlert, className: 'bg-warning-50 text-warning-600' },
+  fail: { label: 'Fail', icon: CircleX, className: 'bg-error-50 text-error-600' },
+  not_checked: { label: 'Not checked', icon: Minus, className: 'bg-neutral-50 text-muted' },
 }
 const KINDS = { official_file: 'Official file', official_api: 'Official API', similar_source: 'Similar source' }
 const FACTS: Record<string, Pick<Metric, 'icon' | 'tone'>> = {
@@ -58,30 +57,27 @@ export default function HarvestPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-h1 font-medium text-heading">Can we collect this source?</h1>
-        <p className="text-muted">Paste a website, a page that lists people, or a file. We find the best way to get the data.</p>
-      </div>
+    <div className="space-y-8">
+      <PageHeader step={2} title="Can we collect this source?">
+        Paste a website, a page that lists people, or a file. We find the best way to get the data.
+      </PageHeader>
 
-      <Steps />
-
-      <Panel className="space-y-3 px-4 py-4">
+      <Panel className="space-y-4 p-5 sm:p-6">
         <LinkForm key={url || example?.result.url || ''} initial={url || example?.result.url || ''} busy={live.isFetching} onCheck={check} />
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-muted">Saved examples</span>
+        <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-4">
+          <span className="mr-1 inline-flex items-center gap-1.5 text-small font-semibold text-muted"><Bookmark size={14} aria-hidden /> Saved examples</span>
           {examples.data?.map((e) => (
             <button
               key={e.name}
               type="button"
               aria-pressed={!url && e.name === exampleName}
-              className={`rounded-sm border px-2 py-1 text-small hover:bg-surface-hover ${!url && e.name === exampleName ? 'border-action text-action' : 'border-line text-body'}`}
+              className={chip(!url && e.name === exampleName)}
               onClick={() => setParams({ example: e.name })}
             >
               {e.name}
             </button>
           ))}
-          {examples.error && <span className="text-error-600">Could not load them: {examples.error.message}</span>}
+          {examples.error && <span className="text-small text-error-600">Could not load them: {examples.error.message}</span>}
         </div>
       </Panel>
 
@@ -107,7 +103,7 @@ export default function HarvestPage() {
             example={url ? undefined : exampleName}
           />
         ) : (
-          <StateMessage>Paste a link above, or open a saved example.</StateMessage>
+          <StateMessage>Paste a link above, or open a saved example to see a finished check.</StateMessage>
         )}
       </div>
     </div>
@@ -117,31 +113,37 @@ export default function HarvestPage() {
 /** Only web addresses become links, because these come from other sites and from the AI. */
 function SafeLink({ url }: { url: string }) {
   if (!/^https?:\/\//i.test(url)) return null
-  return <a href={url} target="_blank" rel="noreferrer noopener" className="block break-all text-small text-action hover:underline">{url}</a>
+  return (
+    <a href={url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-small break-all text-action hover:underline">
+      <ExternalLink size={12} className="shrink-0" aria-hidden /> {url}
+    </a>
+  )
 }
 
 function LinkForm({ initial, busy, onCheck }: { initial: string; busy: boolean; onCheck: (link: string) => void }) {
   const [link, setLink] = useState(initial)
   return (
     <form
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault()
         const typed = link.trim()
         if (typed) onCheck(/^[a-z][a-z0-9+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`)
       }}
     >
-      <input
-        value={link}
-        maxLength={2000}
-        inputMode="url"
-        aria-label="Link to the source"
-        placeholder="https://example.com/people"
-        onChange={(e) => setLink(e.target.value)}
-        className="min-w-0 flex-1 basis-60 rounded-sm border border-line bg-surface px-3 py-2 text-body outline-none focus:border-focus"
-      />
-      <button type="submit" className={PRIMARY} disabled={busy || !link.trim()}>
-        {busy ? 'Checking…' : 'Check source'}
+      <label className="min-w-0 flex-1 basis-60 text-small font-semibold text-ink">
+        <span className="inline-flex items-center gap-1.5"><Link2 size={14} className="text-action" aria-hidden /> Link to the source</span>
+        <input
+          value={link}
+          maxLength={2000}
+          inputMode="url"
+          placeholder="https://example.com/people"
+          onChange={(e) => setLink(e.target.value)}
+          className={INPUT}
+        />
+      </label>
+      <button type="submit" className={`${PRIMARY} h-[2.875rem]`} disabled={busy || !link.trim()}>
+        <ShieldCheck size={16} aria-hidden /> {busy ? 'Checking…' : 'Check source'}
       </button>
     </form>
   )
@@ -184,28 +186,36 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
 
   return (
     <>
-      <Panel className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-4">
-        <span className={`rounded-sm px-3 py-1 text-h3 font-medium text-neutral-800 ${verdict.className}`}>{result.kind === 'file' && result.result === 'easy' ? 'Can download' : verdict.label}</span>
-        {result.already_collected && <Tag>Already in Draup</Tag>}
-        {result.needs_approval && <span className="rounded-sm bg-warning-100 px-3 py-1 text-h3 font-medium text-neutral-800">Needs approval</span>}
-        <div className="min-w-60 flex-1">
-          {result.who && <p className="font-medium text-ink">{result.who}</p>}
+      <Panel className={`animate-rise space-y-3 bg-linear-to-br ${verdict.glow} via-surface to-surface p-5 sm:p-6`}>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`inline-flex items-center rounded-full border px-4 py-1.5 font-display text-h3 font-bold ${verdict.className}`}>{result.kind === 'file' && result.result === 'easy' ? 'Can download' : verdict.label}</span>
+          {result.already_collected && <Tag>Already in Draup</Tag>}
+          {result.needs_approval && <span className="inline-flex items-center rounded-full border border-warning-100 bg-warning-50 px-4 py-1.5 font-display text-h3 font-bold text-warning-600">Needs approval</span>}
+          <span className="ml-auto">{invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : 'Checked '}{date}</Tag>}</span>
+        </div>
+        <div className="max-w-3xl space-y-1">
+          {result.who && <p className="text-h3 font-semibold text-ink-strong">{result.who}</p>}
           <p className="text-body">{result.reason}</p>
           {result.similar_to && <p className="text-muted">Similar to {result.similar_to}, which Draup already collects.</p>}
         </div>
-        {invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : 'Checked '}{date}</Tag>}
       </Panel>
 
       {result.route && (
         <section>
           <SectionTitle>Best way to get it</SectionTitle>
-          <Panel className="space-y-2 px-4 py-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-h3 font-medium text-ink-strong">{result.route.title}</span>
+          <Panel className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="flex size-9 items-center justify-center rounded-md bg-primary-50 text-action"><Route size={18} aria-hidden /></span>
+              <span className="text-h3 font-bold text-ink-strong">{result.route.title}</span>
               <Tag>{result.route.owner}</Tag>
             </div>
-            <ol className="list-decimal space-y-1 pl-5 text-body">
-              {result.route.steps.map((step) => <li key={step} className="break-words">{step}</li>)}
+            <ol className="space-y-2">
+              {result.route.steps.map((step, i) => (
+                <li key={step} className="flex gap-3 break-words text-body">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-small font-bold text-action">{i + 1}</span>
+                  <span className="pt-0.5">{step}</span>
+                </li>
+              ))}
             </ol>
             {result.route.link && <SafeLink url={result.route.link} />}
           </Panel>
@@ -218,10 +228,10 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
           <Panel>
             <ul>
               {result.alternatives.map((a) => (
-                <li key={a.url} className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-divider px-4 py-3 first:border-t-0">
+                <li key={a.url} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-divider px-5 py-4 transition first:border-t-0 hover:bg-surface-hover">
                   <div className="min-w-60 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium text-ink">{a.name}</span>
+                      <span className="font-semibold text-ink">{a.name}</span>
                       <Tag>{KINDS[a.kind]}</Tag>
                       {a.already_collected && <Tag>Already in Draup</Tag>}
                     </div>
@@ -229,12 +239,12 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
                     <SafeLink url={a.url} />
                     <p className="text-small text-muted">{a.opens ? 'We opened this link. ' : 'We could not confirm this link. '}Check its terms before using it.</p>
                   </div>
-                  <button type="button" className={SECONDARY} onClick={() => onCheck(a.url)}>Check this</button>
+                  <button type="button" className={SECONDARY} onClick={() => onCheck(a.url)}>Check this <ArrowRight size={14} aria-hidden /></button>
                 </li>
               ))}
             </ul>
           </Panel>
-          <p className="mt-1 text-small text-muted">Suggested by AI. A person should confirm before we rely on it.</p>
+          <p className="mt-2 text-small text-muted">Suggested by AI. A person should confirm before we rely on it.</p>
         </section>
       )}
 
@@ -245,28 +255,28 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
             {result.people.length > 0 && (
               <div className="overflow-x-auto border-b border-divider">
                 <table className="w-full text-left text-general">
-                  <thead className="text-muted">
-                    <tr>{['Name', 'Job title', 'Company', 'Location'].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr>
+                  <thead className="bg-table-head text-muted">
+                    <tr>{['Name', 'Job title', 'Company', 'Location'].map((h) => <th key={h} className="h-11 px-5 text-small font-semibold tracking-wide uppercase">{h}</th>)}</tr>
                   </thead>
                   <tbody>
                     {result.people.map((p, i) => (
-                      <tr key={i} className="border-t border-divider align-top text-body">
-                        {[p.name, p.title, p.company, p.location].map((v, j) => <td key={j} className="px-4 py-2">{v || <span className="text-muted">Not shown</span>}</td>)}
+                      <tr key={i} className="border-t border-divider align-top text-body transition hover:bg-surface-hover">
+                        {[p.name, p.title, p.company, p.location].map((v, j) => <td key={j} className={`px-5 py-3 ${j === 0 ? 'font-medium text-ink' : ''}`}>{v || <span className="text-muted">Not shown</span>}</td>)}
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
             )}
-            <ul className="flex flex-wrap gap-2 px-4 py-3">
+            <ul className="flex flex-wrap gap-2 px-5 py-4">
               {result.fields.map((f) => (
-                <li key={f.label} title={f.example ?? undefined} className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-1 text-small text-body">
+                <li key={f.label} title={f.example ?? undefined} className="inline-flex items-center gap-1.5 rounded-full border border-success-100 bg-success-50/60 px-3 py-1 text-small font-medium text-ink">
                   <CircleCheck size={14} className="text-success-600" /> {f.label}
                 </li>
               ))}
             </ul>
           </Panel>
-          {result.read_by === 'ai' && !invented && <p className="mt-1 text-small text-muted">Read by AI. Every value shown was found on the pages we opened.</p>}
+          {result.read_by === 'ai' && !invented && <p className="mt-2 text-small text-muted">Read by AI. Every value shown was found on the pages we opened.</p>}
         </section>
       )}
 
@@ -284,10 +294,10 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
             {result.checks.map((c) => {
               const { label, icon: Icon, className } = STATUSES[c.status]
               return (
-                <li key={c.name} className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 border-t border-divider px-4 py-3 first:border-t-0 sm:grid-cols-[20px_220px_minmax(0,1fr)]">
-                  <Icon size={18} role="img" aria-label={label} className={`mt-0.5 ${className}`} />
-                  <span className="font-medium text-ink">{c.name}</span>
-                  <span className="col-start-2 break-words text-body sm:col-start-3">{c.detail}</span>
+                <li key={c.name} className="grid grid-cols-[28px_minmax(0,1fr)] items-start gap-x-3 gap-y-1 border-t border-divider px-5 py-3.5 first:border-t-0 sm:grid-cols-[28px_220px_minmax(0,1fr)]">
+                  <span className={`flex size-7 items-center justify-center rounded-full ${className}`}><Icon size={15} role="img" aria-label={label} /></span>
+                  <span className="pt-0.5 font-semibold text-ink">{c.name}</span>
+                  <span className="col-start-2 break-words pt-0.5 text-body sm:col-start-3">{c.detail}</span>
                 </li>
               )
             })}
@@ -295,14 +305,14 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
         </Panel>
       </section>
 
-      <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
+      <NextBar>
         {canContinue && result.needs_approval ? (
-          <label className="flex flex-1 basis-60 items-center gap-2 text-body">
-            <input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
+          <label className="flex flex-1 basis-60 cursor-pointer items-center gap-3 font-medium text-ink">
+            <input type="checkbox" className="size-4 accent-primary-500" checked={approved} onChange={(e) => setApproved(e.target.checked)} />
             Someone has approved collecting this file
           </label>
         ) : (
-          <p className="flex-1 basis-60 text-muted">
+          <p className="flex-1 basis-60 text-body">
             {result.already_collected
               ? 'Draup already has this source. Continue only if you want to check its columns.'
               : canContinue
@@ -316,18 +326,18 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
         )}
         {!invented && (
           <button type="button" className={result.result === 'unknown' ? PRIMARY : SECONDARY} onClick={onRecheck}>
-            {saved ? 'Check it live' : result.result === 'unknown' ? 'Try again' : 'Check again'}
+            <RefreshCw size={14} aria-hidden /> {saved ? 'Check it live' : result.result === 'unknown' ? 'Try again' : 'Check again'}
           </button>
         )}
         {canContinue &&
           (result.needs_approval && !approved ? (
-            <button type="button" className={PRIMARY} disabled>Continue to column mapping</button>
+            <button type="button" className={PRIMARY} disabled>Continue to column mapping <ArrowRight size={16} aria-hidden /></button>
           ) : (
             <button type="button" className={PRIMARY} disabled={next.isPending} onClick={() => next.mutate()}>
-              {next.isPending ? 'Getting a sample…' : 'Continue to column mapping'}
+              {next.isPending ? 'Getting a sample…' : 'Continue to column mapping'} <ArrowRight size={16} aria-hidden />
             </button>
           ))}
-      </Panel>
+      </NextBar>
     </>
   )
 }

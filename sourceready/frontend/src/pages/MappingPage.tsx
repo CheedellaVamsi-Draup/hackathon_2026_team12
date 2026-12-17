@@ -1,20 +1,19 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRightLeft, CircleHelp, KeyRound, MinusCircle, TriangleAlert, Upload } from 'lucide-react'
+import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, Code2, Copy, KeyRound, MinusCircle, Pencil, Sparkles, TriangleAlert, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { PRIMARY, SECONDARY } from '../components/buttons'
-import Steps from '../components/Steps'
-import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
+import { INPUT, PRIMARY, SECONDARY, SMALL } from '../components/buttons'
+import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { ColumnMapping, MappingResult, Target } from '../lib/types'
 
-const SMALL = 'rounded-sm border border-line bg-surface px-2 py-1 text-small text-body hover:bg-surface-hover'
-const CELL = 'px-4 py-3 align-top'
+const CELL = 'px-5 py-4 align-top'
+const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-small font-semibold whitespace-nowrap'
 const CONFIDENCE = {
-  high: { label: 'High', className: 'bg-success-50 text-neutral-800' },
-  medium: { label: 'Medium', className: 'bg-warning-100 text-neutral-800' },
-  none: { label: 'Not sure', className: 'bg-error-50 text-neutral-800' },
+  high: { label: 'High', className: 'border-success-100 bg-success-50 text-success-600', dot: 'bg-success-500' },
+  medium: { label: 'Medium', className: 'border-warning-100 bg-warning-50 text-warning-600', dot: 'bg-warning-500' },
+  none: { label: 'Not sure', className: 'border-error-100 bg-error-50 text-error-600', dot: 'bg-error-500' },
 }
 
 /** Uses the sample the last step took. Adding a file is only for sources we can't sample. */
@@ -58,19 +57,17 @@ export default function MappingPage() {
   const error = map.error ?? addFile.error ?? example.error
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-h1 font-medium text-heading">Where does each column go?</h1>
-          <p className="text-muted">We use the sample from your source. Check the suggestions and approve them.</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
+    <div className="space-y-8">
+      <PageHeader
+        step={3}
+        title="Where does each column go?"
+        actions={<>
           {!journey && (
             <button type="button" className={SECONDARY} disabled={example.isPending} onClick={() => example.mutate()}>
-              Try the Texas example
+              <Sparkles size={15} aria-hidden /> Try the Texas example
             </button>
           )}
-          <button type="button" className={`${SECONDARY} inline-flex items-center gap-2`} disabled={map.isFetching} onClick={() => input.current?.click()}>
+          <button type="button" className={SECONDARY} disabled={map.isFetching} onClick={() => input.current?.click()}>
             <Upload size={16} /> {sample ? 'Use another file' : 'Add a CSV file'}
           </button>
           <input
@@ -85,10 +82,10 @@ export default function MappingPage() {
               e.target.value = ''
             }}
           />
-        </div>
-      </div>
-
-      <Steps />
+        </>}
+      >
+        We use the sample from your source. Check the suggestions and approve them.
+      </PageHeader>
 
       {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="15 to 60 seconds with AI" slowAfter={90} />}
       {error && !map.isFetching && <StateMessage tone="error">Could not read this source: {error.message}</StateMessage>}
@@ -191,8 +188,10 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
 
   return (
     <>
-      <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <Tag>{result.method === 'ai' ? 'AI' : 'Rules'}</Tag>
+      <Panel className="flex flex-wrap items-center gap-3 bg-linear-to-r from-information-50 to-surface px-5 py-3.5">
+        <span className={`${PILL} ${result.method === 'ai' ? 'border-secondary-100 bg-secondary-50 text-secondary-600' : 'border-information-100 bg-surface text-information-600'}`}>
+          {result.method === 'ai' ? <Sparkles size={12} aria-hidden /> : <Code2 size={12} aria-hidden />} {result.method === 'ai' ? 'AI' : 'Rules'}
+        </span>
         <p className="flex-1 basis-60 text-body">{result.method_note}</p>
       </Panel>
 
@@ -209,7 +208,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       {(result.warnings.length > 0 || missing.length > 0) && (
         <section>
           <SectionTitle>Check before loading</SectionTitle>
-          <Panel className="space-y-2 bg-warning-50 px-4 py-3">
+          <Panel className="space-y-2 border-warning-100 bg-warning-50 px-5 py-4">
             {[...(missing.length ? [`This source has no ${missing.map((t) => t.label.toLowerCase()).join(' or ')}.`] : []), ...result.warnings].map((w) => (
               <p key={w} className="flex gap-2 text-body">
                 <TriangleAlert size={16} className="mt-1 shrink-0 text-warning-600" /> {w}
@@ -222,11 +221,11 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       <section>
         <SectionTitle>Columns to decide</SectionTitle>
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left">
+          <table className="w-full min-w-[900px] text-left">
             <thead className="bg-table-head">
               <tr>
                 {['Source column', 'Goes to', 'Confidence', 'What to know', 'Decision'].map((h) => (
-                  <th key={h} className="h-11 px-4 text-general font-medium whitespace-nowrap text-muted">{h}</th>
+                  <th key={h} className="h-11 px-5 text-small font-semibold tracking-wide whitespace-nowrap text-muted uppercase">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -234,8 +233,9 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
               {rows(toDecide)}
               {skipped.length > 0 && (
                 <tr className="border-t border-divider">
-                  <td colSpan={5} className="px-4 py-3">
-                    <button type="button" aria-expanded={showSkipped} className="text-action hover:text-action-hover" onClick={() => setShowSkipped((s) => !s)}>
+                  <td colSpan={5} className="px-5 py-3">
+                    <button type="button" aria-expanded={showSkipped} className="inline-flex items-center gap-1.5 font-semibold text-action hover:text-action-hover" onClick={() => setShowSkipped((s) => !s)}>
+                      <ChevronDown size={16} className={`transition ${showSkipped ? 'rotate-180' : ''}`} aria-hidden />
                       {showSkipped ? 'Hide' : 'Show'} {skipped.length} columns we don't need
                     </button>
                   </td>
@@ -248,15 +248,18 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       </section>
 
       {result.draft_code && (
-        <details className="rounded-sm border border-divider bg-surface px-4 py-3">
-          <summary className="cursor-pointer text-action">Draft code for engineers</summary>
-          <p className="mt-2 text-muted">This is the AI's first suggestion. It doesn't include your changes.</p>
-          <pre className="mt-2 overflow-x-auto text-small text-body">{result.draft_code}</pre>
+        <details className="group rounded-lg border border-line/80 bg-surface px-5 py-4 shadow-low">
+          <summary className="flex cursor-pointer items-center gap-2 font-semibold text-action">
+            <Code2 size={16} aria-hidden /> Draft code for engineers
+            <ChevronDown size={16} className="ml-auto transition group-open:rotate-180" aria-hidden />
+          </summary>
+          <p className="mt-3 text-muted">This is the AI's first suggestion. It doesn't include your changes.</p>
+          <pre className="mt-2 overflow-x-auto rounded-md bg-neutral-50 p-4 text-small text-body">{result.draft_code}</pre>
         </details>
       )}
 
-      <Panel className="flex flex-wrap items-center gap-3 px-4 py-3">
-        <label className="flex min-w-0 flex-1 basis-72 items-center gap-2 text-muted">
+      <NextBar>
+        <label className="flex min-w-0 flex-1 basis-72 items-center gap-3 text-small font-semibold text-ink">
           <span className="shrink-0">Source name</span>
           <input
             value={name}
@@ -265,7 +268,7 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
               approve.reset()
               setName(e.target.value)
             }}
-            className="w-full min-w-40 max-w-md rounded-sm border border-line bg-surface px-3 py-2 text-body outline-none focus:border-focus"
+            className={`${INPUT} mt-0 max-w-md min-w-40 font-normal`}
           />
         </label>
         <button
@@ -278,23 +281,27 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
             )
           }
         >
-          Approve all suggestions
+          <CheckCheck size={16} aria-hidden /> Approve all suggestions
         </button>
         <button type="button" className={PRIMARY} disabled={left > 0 || !name.trim() || approve.isPending} onClick={submit}>
-          {left > 0 ? `${left} left to decide` : approve.isPending ? 'Saving…' : 'Approve mapping'}
+          {left > 0 ? `${left} left to decide` : approve.isPending ? 'Saving…' : <><Check size={16} aria-hidden /> Approve mapping</>}
         </button>
-      </Panel>
+      </NextBar>
 
       {approve.error && <StateMessage tone="error">Could not save: {approve.error.message}</StateMessage>}
       {approve.data && (
-        <section aria-live="polite">
+        <section aria-live="polite" className="animate-rise">
           <SectionTitle>Mapping saved. Ticket text</SectionTitle>
-          <Panel className="p-4">
-            <pre className="font-sans text-general whitespace-pre-wrap text-body">{approve.data.ticket_text}</pre>
-            <div className="mt-4 flex items-center gap-3">
-              <button type="button" className={SECONDARY} onClick={() => copy(approve.data.ticket_text)}>Copy ticket text</button>
+          <Panel className="overflow-hidden">
+            <div className="flex items-center gap-3 border-b border-success-100 bg-success-50 px-5 py-3 font-semibold text-success-600">
+              <span className="flex size-7 items-center justify-center rounded-full bg-surface"><Check size={15} strokeWidth={3} aria-hidden /></span>
+              Saved. Share this with the engineers who will load it.
+            </div>
+            <pre className="px-5 py-4 font-sans text-general whitespace-pre-wrap text-body">{approve.data.ticket_text}</pre>
+            <div className="flex flex-wrap items-center gap-3 border-t border-divider bg-linear-to-r from-primary-50 to-secondary-50 px-5 py-4">
+              <button type="button" className={SECONDARY} onClick={() => copy(approve.data.ticket_text)}><Copy size={14} aria-hidden /> Copy ticket text</button>
               <span className="text-muted" role="status">{copied}</span>
-              <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/value')}>Continue to value addition</button>
+              <button type="button" className={`${PRIMARY} ml-auto`} onClick={() => navigate('/value')}>Continue to value addition <ArrowRight size={16} aria-hidden /></button>
             </div>
           </Panel>
         </section>
@@ -318,9 +325,9 @@ function Row({ column, choice, targets, onChange }: {
   const notes = changed || column.targets.length === 0 ? [column.reason] : [...column.warnings, column.how]
 
   return (
-    <tr className="border-t border-divider hover:bg-surface-hover">
+    <tr className={`border-t border-divider transition hover:bg-surface-hover ${choice.decided ? '' : 'bg-primary-50/30'}`}>
       <td className={CELL}>
-        <div className="font-medium text-ink">{column.source_column}</div>
+        <div className="font-semibold text-ink">{column.source_column}</div>
         <div className="max-w-56 truncate text-small text-muted">
           {column.examples[0] ?? 'Empty'} · {column.fill_pct}% filled
         </div>
@@ -330,7 +337,7 @@ function Row({ column, choice, targets, onChange }: {
           <select
             aria-label={`Where ${column.source_column} goes`}
             value={choice.targets.join()}
-            className="h-8 w-44 rounded-sm border border-line bg-surface px-2 text-general text-body focus:border-focus"
+            className="h-9 w-48 rounded-md border border-line bg-surface px-2.5 text-general text-body shadow-low outline-none focus:border-focus focus:ring-4 focus:ring-primary-100"
             onChange={(e) => onChange({ targets: e.target.value ? e.target.value.split(',') : [], decided: false })}
           >
             <option value="">Choose a column</option>
@@ -342,35 +349,37 @@ function Row({ column, choice, targets, onChange }: {
         ) : notNeeded ? (
           <span className="text-muted">Not needed</span>
         ) : (
-          choice.targets.map(label).join(' and ')
+          <span className="flex flex-col items-start gap-1.5">
+            {choice.targets.map((t) => <span key={t} className="rounded-md bg-primary-50 px-2 py-0.5 font-medium whitespace-nowrap text-primary-700">{label(t)}</span>)}
+          </span>
         )}
       </td>
       <td className={CELL}>
         {changed ? (
-          <span className="rounded-sm bg-primary-50 px-2 py-0.5 text-small text-neutral-800">Your choice</span>
+          <span className={`${PILL} border-primary-100 bg-primary-50 text-action`}><Pencil size={11} aria-hidden /> Your choice</span>
         ) : (
-          <span className={`rounded-sm px-2 py-0.5 text-small whitespace-nowrap ${confidence.className}`}>{confidence.label}</span>
+          <span className={`${PILL} ${confidence.className}`}><span className={`size-1.5 rounded-full ${confidence.dot}`} aria-hidden /> {confidence.label}</span>
         )}
       </td>
-      <td className={`${CELL} max-w-md text-general text-body`}>
-        {notes.filter(Boolean).map((n) => <p key={n}>{n}</p>)}
+      <td className={`${CELL} min-w-56 text-general text-body`}>
+        <div className="space-y-1">{notes.filter(Boolean).map((n) => <p key={n}>{n}</p>)}</div>
       </td>
-      <td className={`${CELL} whitespace-nowrap`}>
+      <td className={`${CELL} w-52`}>
         {choice.decided ? (
-          <span className="flex items-center gap-2">
-            {!notNeeded && <span className="text-small font-medium text-success-600">Approved</span>}
+          <span className="flex flex-wrap items-center gap-2">
+            {!notNeeded && <span className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Check size={12} strokeWidth={3} aria-hidden /> Approved</span>}
             <button type="button" className={SMALL} onClick={() => onChange({ decided: false, editing: true })}>
               {notNeeded ? 'Use it' : 'Change'}
             </button>
           </span>
         ) : (
-          <span className="flex gap-1">
+          <span className="flex flex-wrap gap-1.5">
             {choice.targets.length > 0 && (
-              <button type="button" className={SMALL} onClick={() => onChange({ decided: true, editing: false })}>Approve</button>
+              <button type="button" className={`${SMALL} border-success-100 bg-success-50 text-success-600 hover:border-success-500 hover:bg-success-50 hover:text-success-600`} onClick={() => onChange({ decided: true, editing: false })}><Check size={12} strokeWidth={3} aria-hidden /> Approve</button>
             )}
-            <button type="button" className={SMALL} onClick={() => onChange({ targets: [], decided: true, editing: false })}>Not needed</button>
+            <button type="button" className={SMALL} onClick={() => onChange({ targets: [], decided: true, editing: false })}><X size={12} aria-hidden /> Not needed</button>
             {!choice.editing && (
-              <button type="button" className={SMALL} onClick={() => onChange({ editing: true })}>Change</button>
+              <button type="button" className={SMALL} onClick={() => onChange({ editing: true })}><Pencil size={11} aria-hidden /> Change</button>
             )}
           </span>
         )}
