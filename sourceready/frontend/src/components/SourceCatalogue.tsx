@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { CatalogueSource } from '../lib/types'
-import { chip, INPUT, PRIMARY } from './buttons'
+import { chip, INPUT, PRIMARY, SECONDARY } from './buttons'
 import { LoadingState, NextBar, Panel, SectionTitle, StateMessage, Tag } from './ui'
 
 const ICONS: Record<string, LucideIcon> = {
@@ -62,12 +62,11 @@ export default function SourceCatalogue({ picked, onPick }: { picked: string; on
   return (
     <div className="space-y-6">
       <Panel className="relative overflow-hidden p-5 sm:p-6">
-        <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-linear-to-br from-primary-100 to-secondary-100 opacity-60 blur-3xl" />
         <div className="relative space-y-4">
           <div>
             <SectionTitle>Source catalogue</SectionTitle>
             <p className="-mt-1 text-body text-muted">
-              {all.length} sources the team has researched. Choose one, and the next step checks if we can collect it.
+              {all.length} sources the team has researched. Choose one to check whether we can collect it.
             </p>
           </div>
           <label className="block text-small font-semibold text-ink">
@@ -103,8 +102,8 @@ export default function SourceCatalogue({ picked, onPick }: { picked: string; on
               if (!items.length) return null
               return (
                 <section key={s} className="animate-rise space-y-3">
-                  <h3 className="flex items-center gap-2.5 text-h3 font-bold text-ink-strong">
-                    <span className="flex size-8 items-center justify-center rounded-full bg-linear-to-br from-primary-50 to-secondary-100 text-action"><SectionIcon section={s} /></span>
+                  <h3 className="flex items-center gap-2.5 text-h3 font-semibold text-ink-strong">
+                    <span className="text-neutral-400"><SectionIcon section={s} /></span>
                     {s} <span className="text-general font-medium text-muted">{items.length}</span>
                   </h3>
                   <ul className="space-y-3">
@@ -128,13 +127,13 @@ function GroupButton({ icon: Icon, label, count, active, onClick }: { icon: Luci
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full border lg:whitespace-normal px-3 py-1.5 text-left text-small font-medium transition lg:rounded-md lg:px-3 lg:py-2.5 lg:text-general ${
-        active ? 'border-primary-300 bg-primary-50 text-action shadow-low' : 'border-line bg-surface text-body hover:border-primary-200 hover:bg-primary-50 hover:text-action'
+      className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md border px-3 py-1.5 text-left text-small font-medium transition-colors lg:whitespace-normal lg:border-transparent lg:px-2.5 lg:py-2 lg:text-general ${
+        active ? 'border-neutral-300 bg-surface text-heading lg:bg-neutral-200/60' : 'border-line bg-surface text-body hover:text-heading lg:bg-transparent lg:hover:bg-neutral-100'
       } ${count === 0 && !active ? 'opacity-50' : ''}`}
     >
       <Icon size={16} className="shrink-0" aria-hidden />
       <span className="min-w-0 flex-1">{label}</span>
-      <span className={`rounded-full px-2 text-tiny font-semibold ${active ? 'bg-surface text-action' : 'bg-neutral-50 text-muted'}`}>{count}</span>
+      <span className="text-small text-muted tabular-nums">{count}</span>
     </button>
   )
 }
@@ -142,14 +141,14 @@ function GroupButton({ icon: Icon, label, count, active, onClick }: { icon: Luci
 function SourceRow({ source, picked, onPick }: { source: CatalogueSource; picked: boolean; onPick: () => void }) {
   return (
     <li>
-      <Panel className={`p-4 transition sm:p-5 ${picked ? 'border-primary-300 ring-4 ring-primary-100' : 'hover:border-primary-200 hover:shadow-mid'}`}>
+      <Panel className={`p-4 transition-colors sm:p-5 ${picked ? 'border-primary-400 bg-primary-50/40' : 'hover:border-neutral-300'}`}>
         <div className="flex flex-wrap items-start gap-x-4 gap-y-3">
-          <span className="flex h-7 min-w-10 shrink-0 items-center justify-center rounded-full bg-primary-50 px-2 text-small font-bold text-action">{source.id}</span>
+          <span className="flex h-7 min-w-10 shrink-0 items-center justify-center rounded-sm bg-neutral-100 px-1.5 text-small font-medium text-muted">{source.id}</span>
           <div className="min-w-56 flex-1 space-y-2">
-            <h4 className="text-h4 font-bold text-ink-strong">{source.name}</h4>
+            <h4 className="text-h4 font-semibold text-ink-strong">{source.name}</h4>
             <div className="flex flex-wrap gap-1.5">
               {source.priority === 'Add first' ? (
-                <span className="inline-flex min-h-6 items-center gap-1 rounded-full border border-primary-200 bg-primary-50 px-2.5 text-small font-semibold text-action"><Star size={12} aria-hidden /> Add first</span>
+                <span className="inline-flex min-h-6 items-center gap-1 rounded-sm border border-primary-200 bg-primary-50 px-1.5 text-small font-semibold text-action"><Star size={12} aria-hidden /> Add first</span>
               ) : (
                 <Tag>{source.priority}</Tag>
               )}
@@ -163,7 +162,7 @@ function SourceRow({ source, picked, onPick }: { source: CatalogueSource; picked
             type="button"
             aria-pressed={picked}
             onClick={onPick}
-            className={picked ? `${PRIMARY} px-4 py-2` : 'inline-flex items-center gap-1.5 rounded-full border border-primary-200 bg-surface px-4 py-2 text-general font-semibold text-action transition hover:bg-primary-50'}
+            className={picked ? PRIMARY : SECONDARY}
           >
             {picked ? <><Check size={16} strokeWidth={3} aria-hidden /> Chosen</> : 'Choose'}
           </button>
@@ -209,7 +208,7 @@ function ChosenBar({ source }: { source: CatalogueSource }) {
   const navigate = useNavigate()
   return (
     <NextBar className="sticky bottom-4 z-10 animate-rise">
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-500 to-secondary-500 text-surface"><SectionIcon section={source.section} /></span>
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-neutral-100 text-neutral-600"><SectionIcon section={source.section} /></span>
       <div className="min-w-48 flex-1">
         <p className="text-small text-muted">Chosen from {source.section}</p>
         <p className="truncate font-semibold text-ink-strong">{source.id} · {source.name}</p>

@@ -1,16 +1,17 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, ChevronDown, CircleAlert, Database, ExternalLink, Globe, Search, TriangleAlert, UserX, Users } from 'lucide-react'
+import { ArrowRight, ChevronDown, CircleAlert, Database, ExternalLink, Search, TriangleAlert, UserX, Users } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../lib/api'
 import type { GapAnalysis, KnownSource } from '../lib/types'
-import { INPUT, PRIMARY, SMALL } from './buttons'
+import { PRIMARY, SMALL } from './buttons'
+import { Combobox } from './Combobox'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from './ui'
 
 // The first two tabs of Find a source: Country (Trino measures where our profiles are thin) and Job
 // family (pick one of the families that measurement gave; it becomes the search on the Source tab).
 // Used only on the Find a source page.
 
-const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-small font-semibold whitespace-nowrap'
+const PILL = 'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-small font-semibold whitespace-nowrap'
 const KIND = {
   lead: 'border-warning-100 bg-warning-50 text-warning-600',
   loaded: 'border-success-100 bg-success-50 text-success-600',
@@ -53,8 +54,8 @@ export function CountryStep({ country, frontline, onFrontline, onMeasure, onNext
   return (
     <Panel className="space-y-5 p-5 sm:p-6">
       <div>
-        <SectionTitle>Where is our people data thin?</SectionTitle>
-        <p className="-mt-1 text-body text-muted">Choose a country. We ask Draup's data how many of its workers we have profiles for, family by family.</p>
+        <SectionTitle>Choose a country</SectionTitle>
+        <p className="-mt-1 text-body text-muted">We compare each job family's estimated workforce with the profiles Draup already holds, and rank the families by how many people are missing.</p>
       </div>
       <CountryForm key={country} country={country} names={list.data?.countries.map((c) => c.country) ?? []} busy={analysis.isFetching} onPick={onMeasure} />
       <label className="inline-flex items-center gap-2 text-small font-semibold text-ink">
@@ -63,7 +64,7 @@ export function CountryStep({ country, frontline, onFrontline, onMeasure, onNext
       </label>
 
       {country && analysis.isFetching ? (
-        <LoadingState title={`Measuring the gaps in ${country}`} detail="Asking Draup's Trino for the workforce and our profiles, family by family" expected="1 to 3 minutes" slowAfter={150} />
+        <LoadingState title={`Measuring the gaps in ${country}`} detail="Comparing each job family's estimated workforce with the profiles Draup holds" expected="1 to 3 minutes" slowAfter={150} />
       ) : country && analysis.error ? (
         <StateMessage tone="error">{analysis.error.message}</StateMessage>
       ) : analysis.data ? (
@@ -76,12 +77,12 @@ export function CountryStep({ country, frontline, onFrontline, onMeasure, onNext
 }
 
 /** Tab 2: choose one of the families the country's measurement gave, to search for its sources. */
-export function FamilyStep({ country, family, frontline, onFamily, onSearch, onBack }: {
+export function FamilyStep({ country, family, frontline, onFamily, onNext, onBack }: {
   country: string
   family: string
   frontline: boolean
   onFamily: (family: string) => void
-  onSearch: (need: string, place: string) => void
+  onNext: () => void
   onBack: () => void
 }) {
   const analysis = useQuery(analysisQuery(country, frontline))
@@ -92,30 +93,36 @@ export function FamilyStep({ country, family, frontline, onFamily, onSearch, onB
   return (
     <Panel className="space-y-5 p-5 sm:p-6">
       <div>
-        <SectionTitle>Which job family?</SectionTitle>
-        <p className="-mt-1 text-body text-muted">Choose from the families measured for {country || 'the country'}, largest gap first.</p>
+        <SectionTitle>Choose a job family</SectionTitle>
+        <p className="-mt-1 text-body text-muted">Families measured for {country || 'the country'}, biggest gap first.</p>
       </div>
       {country === '' ? (
         <StateMessage>Choose a country first. {back}</StateMessage>
       ) : analysis.isFetching ? (
-        <LoadingState title={`Measuring the gaps in ${country}`} detail="Asking Draup's Trino for the workforce and our profiles, family by family" expected="1 to 3 minutes" slowAfter={150} />
+        <LoadingState title={`Measuring the gaps in ${country}`} detail="Comparing each job family's estimated workforce with the profiles Draup holds" expected="1 to 3 minutes" slowAfter={150} />
       ) : analysis.error ? (
         <StateMessage tone="error">{analysis.error.message} {back}</StateMessage>
       ) : data && data.families.length === 0 ? (
         <StateMessage>No family was measured for {data.country}. {back}</StateMessage>
       ) : data ? (
         <>
-          <label className="block max-w-xl text-small font-semibold text-ink">
-            Job family
-            <select value={picked} onChange={(e) => onFamily(e.target.value)} className={`${INPUT} cursor-pointer`}>
-              <option value="">Choose one of the {data.families.length} families measured for {data.country}</option>
-              {data.families.map((f, k) => (
-                <option key={f.name} value={f.name}>{data.source !== 'saved' ? `${k + 1}. ${f.name} · ${fmt(f.missing)} missing` : f.name}</option>
-              ))}
-            </select>
-          </label>
+          <div className="max-w-xl space-y-1.5">
+            <span className="block text-small font-medium text-ink">Job family</span>
+            <Combobox
+              label="Job family"
+              value={picked}
+              onChange={onFamily}
+              placeholder={`Choose one of the ${data.families.length} families measured for ${data.country}`}
+              searchPlaceholder="Search job families…"
+              options={data.families.map((f, k) => ({
+                value: f.name,
+                label: data.source !== 'saved' ? `${k + 1}. ${f.name}` : f.name,
+                hint: data.source !== 'saved' ? `${fmt(f.missing)} missing` : undefined,
+              }))}
+            />
+          </div>
           {picked ? (
-            <FamilyPanel key={`${data.country}|${picked}|${data.as_of}`} country={data.country} family={picked} onSearch={onSearch} />
+            <FamilyPanel key={`${data.country}|${picked}|${data.as_of}`} country={data.country} family={picked} onNext={onNext} />
           ) : (
             <p className="text-small text-muted">The full ranking is on the Country tab.</p>
           )}
@@ -136,14 +143,19 @@ function CountryForm({ country, names, busy, onPick }: { country: string; names:
         if (chosen) onPick(chosen)
       }}
     >
-      <label className="min-w-60 flex-1 text-small font-semibold text-ink">
-        <span className="inline-flex items-center gap-1.5"><Globe size={14} className="text-action" aria-hidden /> Country</span>
-        <select value={chosen} disabled={!sorted.length} onChange={(e) => setChosen(e.target.value)} className={`${INPUT} cursor-pointer`}>
-          <option value="">{sorted.length ? `Choose one of ${sorted.length} countries` : 'Loading the countries…'}</option>
-          {sorted.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </label>
-      <button type="submit" className={`${PRIMARY} h-[2.875rem]`} disabled={busy || !chosen}>
+      <div className="min-w-60 flex-1 space-y-1.5">
+        <span className="block text-small font-medium text-ink">Country</span>
+        <Combobox
+          label="Country"
+          value={chosen}
+          onChange={setChosen}
+          disabled={!sorted.length}
+          placeholder={sorted.length ? `Choose one of ${sorted.length} countries` : 'Loading the countries…'}
+          searchPlaceholder="Search countries…"
+          options={sorted.map((n) => ({ value: n, label: n }))}
+        />
+      </div>
+      <button type="submit" className={PRIMARY} disabled={busy || !chosen}>
         <Database size={16} aria-hidden /> {busy ? 'Measuring…' : 'Measure the gaps'}
       </button>
     </form>
@@ -161,7 +173,7 @@ function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }
   return (
     <div className="space-y-5">
       {data.source === 'trino' ? (
-        <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> Live from Trino · {data.as_of}</p>
+        <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> Live from Draup's data · {data.as_of}</p>
       ) : data.source === 'stored' ? (
         <p className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Database size={12} aria-hidden /> {data.note}</p>
       ) : (
@@ -183,7 +195,7 @@ function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }
       <section>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-general font-semibold text-ink">
-            {data.families.length} families{live ? ' ranked by people missing' : <span className="font-normal text-muted"> · in name order, the numbers need Trino</span>}
+            {data.families.length} families{live ? ' ranked by people missing' : <span className="font-normal text-muted"> · in name order, because the numbers need a live connection to Draup's data</span>}
           </h3>
           {data.families.length > 0 && (
             <button type="button" className={PRIMARY} onClick={onNext}>Choose a job family <ArrowRight size={16} aria-hidden /></button>
@@ -234,37 +246,37 @@ function Measurement({ data, onNext }: { data: GapAnalysis; onNext: () => void }
   )
 }
 
-function FamilyPanel({ country, family, onSearch }: { country: string; family: string; onSearch: (need: string, place: string) => void }) {
+function FamilyPanel({ country, family, onNext }: { country: string; family: string; onNext: () => void }) {
   const detail = useQuery({ queryKey: ['gap-family', country, family], queryFn: () => api.gapFamily(country, family), staleTime: Infinity, retry: false })
   if (detail.isPending) return <p className="text-muted">Loading {family}…</p>
   if (detail.error) return <StateMessage tone="error">{detail.error.message}</StateMessage>
   const d = detail.data
   return (
-    <Panel className="animate-rise space-y-4 border-primary-100 bg-linear-to-r from-primary-50 via-surface to-secondary-50 p-5">
+    <Panel className="animate-rise space-y-4 border-primary-200 bg-primary-50/40 p-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-60 flex-1 space-y-1">
-          <h3 className="text-h3 font-bold text-ink-strong">{d.family} in {d.country}</h3>
+          <h3 className="text-h3 font-semibold text-ink-strong">{d.family} in {d.country}</h3>
           <p className="text-body">
             {d.source !== 'saved'
               ? <>{cov(d.coverage_pct)} covered, about <b>{fmt(d.missing)}</b> people missing · rank {d.rank || '–'} of {d.of} by people missing</>
-              : <>0% covered, <b>0</b> people missing <span className="text-muted">· the numbers need Trino</span></>}
+              : <>0% covered, <b>0</b> people missing <span className="text-muted">· the numbers need a live connection to Draup's data</span></>}
           </p>
           {d.over_estimate && <p className="flex gap-1.5 text-small text-warning-600"><CircleAlert size={14} className="mt-0.5 shrink-0" aria-hidden /> More profiles than the estimate: the estimate may be low or profiles over-tagged.</p>}
           <p className="text-small text-muted">{d.definition}</p>
         </div>
-        <button type="button" className={PRIMARY} onClick={() => onSearch(d.need, d.place)}>
-          Choose a source for this <ArrowRight size={16} aria-hidden />
+        <button type="button" className={PRIMARY} onClick={onNext}>
+          Find sources for this family <ArrowRight size={16} aria-hidden />
         </button>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
-          <h4 className="text-small font-semibold text-muted">We will search for</h4>
-          <div className="flex flex-wrap gap-1.5">{d.roles.map((r) => <span key={r} className="rounded-full bg-surface px-2.5 py-0.5 text-small text-primary-700 shadow-low">{r}</span>)}</div>
+          <h4 className="text-small font-semibold text-muted">Job titles we search for</h4>
+          <div className="flex flex-wrap gap-1.5">{d.roles.map((r) => <span key={r} className="rounded-sm border border-line bg-surface px-1.5 py-0.5 text-small text-neutral-700">{r}</span>)}</div>
           <h4 className="pt-1 text-small font-semibold text-muted">Where to look first</h4>
           <ul className="list-disc space-y-0.5 pl-5 text-small text-body">{d.look_first.map((l) => <li key={l}>{l}</li>)}</ul>
         </div>
         <div className="space-y-2">
-          <h4 className="text-small font-semibold text-muted">Sources we already know ({d.known.length})</h4>
+          <h4 className="text-small font-semibold text-muted">Already in the catalogue ({d.known.length})</h4>
           {d.known.length === 0 ? (
             <p className="text-small text-muted">None yet: a blank sheet for the search.</p>
           ) : (

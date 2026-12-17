@@ -13,7 +13,6 @@ import type {
   HarvestExample,
   HarvestResult,
   MappingResult,
-  Recommendation,
   Sample,
   Target,
 } from './types'
@@ -52,7 +51,6 @@ export const api = {
       body: csv,
       headers: { 'Content-Type': 'text/csv' },
     }),
-  recommend: (need: string, place: string) => post<Recommendation>('/recommend', { need, place }),
   agentStart: (country: string, family: string) => post<AgentRun>('/agents/runs', { country, family }),
   agentRun: (id: string) => get<AgentRun>(`/agents/runs/${encodeURIComponent(id)}`),
   agentExamples: () => get<AgentExample[]>('/agents/examples'),
@@ -62,7 +60,6 @@ export const api = {
   gapFamily: (country: string, family: string) =>
     get<GapFamilyDetail>(`/gaps/family?country=${encodeURIComponent(country)}&family=${encodeURIComponent(family)}`),
   catalogue: () => get<CatalogueSource[]>('/catalogue'),
-  recommendExamples: () => get<Recommendation[]>('/recommend/examples'),
   sample: (from: { url?: string; example?: string }) => post<Sample>('/harvestability/sample', from),
   approveMapping: (approval: Approval) =>
     request<ApprovalResult>('/mapping/approve', {

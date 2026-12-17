@@ -60,7 +60,7 @@
         {
           "name": "Our key fields",
           "status": "not_checked",
-          "detail": "Not read, because bots may not fetch this file. Add it once in column mapping."
+          "detail": "Not read, because bots may not fetch this file. Upload a copy in column mapping to check them."
         },
         {
           "name": "Kept up to date",

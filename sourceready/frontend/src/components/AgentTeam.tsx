@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileSearch, Handshake, LoaderCircle, Search, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileSearch, Handshake, LoaderCircle, Search, ShieldCheck, Bookmark } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
@@ -12,7 +12,7 @@ import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from
 // family. Scouts search, the analyst opens each source, the team lead decides, the harvester checks it
 // can be collected. Used only on the Find a source page.
 
-const PILL = 'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-small font-semibold whitespace-nowrap'
+const PILL = 'inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-small font-semibold whitespace-nowrap'
 const DECISION: Record<string, { label: string; className: string }> = {
   shortlist: { label: 'Shortlisted', className: 'border-success-100 bg-success-50 text-success-600' },
   hold: { label: 'On hold', className: 'border-warning-100 bg-warning-50 text-warning-600' },
@@ -70,19 +70,19 @@ export default function AgentTeam({ country, family, run, onRun }: {
       <div>
         <SectionTitle>Find sources with the agent team</SectionTitle>
         <p className="-mt-1 max-w-3xl text-body text-muted">
-          For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>: four scouts search the web in the local language, each from its own
-          angle (government registers, industry bodies, local named lists, worker platforms). An analyst opens each source, the team lead decides, and a
-          harvester checks it can be collected. A run takes about 5 to 10 minutes and costs about $10 to $15.
+          For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>. Four AI scouts search the web in the local language, each from a different
+          angle: government registers, industry bodies, local lists and worker platforms. An analyst opens every source, a lead picks the best, and a
+          harvester checks that each can be collected. A run takes about 5 to 10 minutes and costs about $10 to $15.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={PRIMARY} disabled={start.isPending || running} onClick={() => start.mutate()}>
-          <Bot size={16} aria-hidden /> {running ? 'The team is working…' : start.isPending ? 'Starting…' : 'Run the agent team'}
+          <Bot size={16} aria-hidden /> {running ? 'The team is working…' : start.isPending ? 'Starting…' : 'Run Agent'}
         </button>
       </div>
       {saved.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="mr-1 inline-flex items-center gap-1.5 text-small font-semibold text-muted"><Sparkles size={14} aria-hidden /> Saved runs</span>
+          <span className="mr-1 inline-flex items-center gap-1.5 text-small font-semibold text-muted"><Bookmark size={14} aria-hidden /> Saved runs</span>
           {saved.map((e) => (
             <button key={e.key} type="button" disabled={running} aria-pressed={run === `saved:${e.key}`} className={chip(run === `saved:${e.key}`)} onClick={() => onRun(`saved:${e.key}`)}>
               {when(e.finished)} · {e.deep ? 'deep dive' : 'one scout'} · {e.counts.shortlisted ?? 0} shortlisted
@@ -160,7 +160,7 @@ function Result({ result }: { result: AgentResult }) {
         ]}
       />
       {result.recommendation && (
-        <Panel className="border-primary-100 bg-linear-to-r from-primary-50 via-surface to-secondary-50 p-4">
+        <Panel className="border-primary-200 bg-primary-50/40 p-4">
           <h3 className="mb-1 text-small font-semibold text-muted">The team lead recommends</h3>
           <p className="text-body">{result.recommendation}</p>
         </Panel>
@@ -215,7 +215,7 @@ function SourceCard({ source: s, country, family }: { source: AgentSource; count
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-60 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h4 className="font-bold text-ink-strong">{s.name}</h4>
+            <h4 className="font-semibold text-ink-strong">{s.name}</h4>
             <span className={`${PILL} ${d.className}`}>{d.label}{s.score != null && ` · ${s.score}/100`}</span>
             {s.harvest?.verdict && <Tag>{s.harvest.verdict}</Tag>}
           </div>

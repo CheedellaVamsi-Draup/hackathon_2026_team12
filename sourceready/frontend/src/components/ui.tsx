@@ -1,13 +1,13 @@
-import { CircleAlert, LoaderCircle, Sparkles, type LucideIcon } from 'lucide-react'
+import { CircleAlert, Info, LoaderCircle, type LucideIcon } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { STEPS } from '../lib/steps'
 
 // Small building blocks shared by every page.
 
-/** White card with soft corners and a light shadow. A `bg-*` in className replaces the white. */
+/** White card with a thin border. A `bg-*` in className replaces the white. */
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
   const background = /(^|\s)bg-/.test(className) ? '' : 'bg-surface'
-  return <div className={`rounded-lg border border-line/80 shadow-low ${background} ${className}`}>{children}</div>
+  return <div className={`rounded-lg border border-line shadow-low ${background} ${className}`}>{children}</div>
 }
 
 /** The top of each step: where you are in the flow, the question, and what happens here. */
@@ -17,20 +17,15 @@ export function PageHeader({ step, title, children, actions }: {
   children?: ReactNode
   actions?: ReactNode
 }) {
-  const { icon: Icon, label } = STEPS[step - 1]
+  const { label } = STEPS[step - 1]
   return (
-    <header className="flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0 space-y-2">
-        <div className="flex items-center gap-2 text-small font-semibold text-action">
-          <span className="flex size-7 items-center justify-center rounded-full bg-linear-to-br from-primary-100 to-secondary-100 text-action">
-            <Icon size={15} aria-hidden />
-          </span>
-          <span className="uppercase tracking-wider">Step {step} of {STEPS.length}</span>
-          <span className="text-disabled">·</span>
-          <span className="text-muted">{label}</span>
-        </div>
-        <h1 className="text-h1 font-bold text-heading sm:text-display">{title}</h1>
-        {children && <p className="max-w-2xl text-h3 font-normal text-muted">{children}</p>}
+    <header className="flex flex-wrap items-end justify-between gap-4 border-b border-line pb-5">
+      <div className="min-w-0 space-y-1.5">
+        <p className="hidden text-small font-medium text-muted xl:block">
+          Step {step} of {STEPS.length} <span className="text-disabled">/</span> {label}
+        </p>
+        <h1 className="text-h1 font-semibold text-heading sm:text-display">{title}</h1>
+        {children && <p className="max-w-2xl text-general text-muted">{children}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </header>
@@ -40,28 +35,26 @@ export function PageHeader({ step, title, children, actions }: {
 /** Section heading above a card. */
 export function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-3 flex items-center gap-2 text-h3 font-bold text-ink-strong">
-      <span className="h-4 w-1 rounded-full bg-linear-to-b from-primary-400 to-secondary-500" aria-hidden />
-      {children}
-    </h2>
+    <h2 className="mb-3 text-h3 font-semibold text-heading">{children}</h2>
   )
 }
 
-/** A small rounded label. */
+/** A small label. */
 export function Tag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex min-h-6 items-center rounded-full border border-line bg-neutral-50 px-2.5 text-small font-medium text-neutral-700">
+    <span className="inline-flex min-h-5 items-center rounded-sm border border-line bg-neutral-50 px-1.5 text-small font-medium text-neutral-600">
       {children}
     </span>
   )
 }
 
+// Only the small icon beside a metric's label carries its colour.
 const TONES = {
-  green: 'bg-success-50 text-success-600 ring-success-100',
-  red: 'bg-error-50 text-error-600 ring-error-100',
-  orange: 'bg-warning-50 text-warning-600 ring-warning-100',
-  yellow: 'bg-spot-yellow-bg text-spot-yellow ring-warning-100',
-  indigo: 'bg-primary-50 text-action ring-primary-100',
+  green: 'text-success-600',
+  red: 'text-error-600',
+  orange: 'text-warning-600',
+  yellow: 'text-spot-yellow',
+  indigo: 'text-action',
 } as const
 
 export type Metric = {
@@ -75,7 +68,7 @@ export type Metric = {
   active?: boolean
 }
 
-const CARD = 'flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-mid'
+const CARD = 'flex items-start gap-3 p-4 transition-colors'
 
 /** A row of headline numbers, each on its own small card. `hint` says what clicking a card does. */
 export function KeyMetrics({ title, hint, metrics }: { title: string; hint?: string; metrics: Metric[] }) {
@@ -89,15 +82,14 @@ export function KeyMetrics({ title, hint, metrics }: { title: string; hint?: str
         {metrics.map(({ label, value, icon: Icon, tone, onClick, active }) => {
           const body = (
             <>
-              <span className={`flex size-10 shrink-0 items-center justify-center rounded-md ring-4 ${TONES[tone]}`}>
-                <Icon size={20} aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block font-display text-h2 font-bold break-words text-ink-strong sm:text-h1">{value}</span>
-                <span className="block text-general text-muted">{label}</span>
+              <span className="min-w-0 flex-1 space-y-1">
+                <span className="flex items-center gap-1.5 text-small font-medium text-muted">
+                  <Icon size={14} className={`shrink-0 ${TONES[tone]}`} aria-hidden /> {label}
+                </span>
+                <span className="block text-h1 font-semibold break-words text-heading tabular-nums">{value}</span>
               </span>
               {onClick && (
-                <span className={`self-center text-small font-semibold ${active ? 'text-action' : 'text-disabled'}`}>{active ? 'Showing' : 'View'}</span>
+                <span className={`text-small font-medium ${active ? 'text-action' : 'text-muted'}`}>{active ? 'Showing' : 'View'}</span>
               )}
             </>
           )
@@ -107,8 +99,8 @@ export function KeyMetrics({ title, hint, metrics }: { title: string; hint?: str
               type="button"
               aria-pressed={!!active}
               onClick={onClick}
-              className={`${CARD} w-full cursor-pointer rounded-lg border bg-surface text-left shadow-low focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                active ? 'border-primary-300 ring-4 ring-primary-100' : 'border-line/80 hover:border-primary-200'
+              className={`${CARD} w-full cursor-pointer rounded-lg border text-left shadow-low focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                active ? 'border-primary-400 bg-primary-50/50' : 'border-line bg-surface hover:border-neutral-300'
               }`}
             >
               {body}
@@ -151,17 +143,12 @@ export function LoadingState({ title, detail, expected, slowAfter = 60 }: {
   const elapsed = useElapsed()
   return (
     <Panel className="px-4 py-10 sm:px-8">
-      <div role="status" aria-live="polite" className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center">
-        <span className="relative flex size-16 items-center justify-center">
-          <span className="absolute inset-0 rounded-full bg-linear-to-br from-primary-200 to-secondary-200 blur-md animate-glow" aria-hidden />
-          <span className="relative flex size-12 items-center justify-center rounded-full bg-surface shadow-mid">
-            <LoaderCircle size={26} className="animate-spin text-action" aria-hidden />
-          </span>
-        </span>
+      <div role="status" aria-live="polite" className="mx-auto flex max-w-xl flex-col items-center gap-2.5 text-center">
+        <LoaderCircle size={22} className="animate-spin text-muted" aria-hidden />
         <div className="text-h3 font-semibold text-heading">{title}</div>
         {detail && <div className="text-body">{detail}</div>}
-        <div className="h-1.5 w-full max-w-sm overflow-hidden rounded-full bg-primary-50" aria-hidden>
-          <div className="h-full w-2/5 rounded-full bg-linear-to-r from-primary-400 to-secondary-500 animate-indeterminate" />
+        <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-neutral-100" aria-hidden>
+          <div className="h-full w-2/5 rounded-full bg-action animate-indeterminate" />
         </div>
         <div className="text-small text-muted">
           <span className="font-semibold text-body tabular-nums">{formatElapsed(elapsed)}</span>
@@ -178,14 +165,12 @@ export function LoadingState({ title, detail, expected, slowAfter = 60 }: {
 /** Centered message for empty and error states. */
 export function StateMessage({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'error' }) {
   const error = tone === 'error'
-  const Icon = error ? CircleAlert : Sparkles
+  const Icon = error ? CircleAlert : Info
   return (
-    <Panel className={`px-6 py-10 text-center ${error ? 'border-error-100 bg-error-50/60' : 'border-dashed border-primary-200 bg-surface/70'}`}>
-      <div className="mx-auto flex max-w-lg flex-col items-center gap-3">
-        <span className={`flex size-11 items-center justify-center rounded-full ${error ? 'bg-error-100 text-error-600' : 'bg-linear-to-br from-primary-50 to-secondary-100 text-action'}`}>
-          <Icon size={20} aria-hidden />
-        </span>
-        <div className={error ? 'text-error-600' : 'text-body'}>{children}</div>
+    <Panel className={`px-6 py-8 text-center ${error ? 'border-error-100 bg-error-50' : 'border-dashed bg-surface'}`}>
+      <div className="mx-auto flex max-w-lg flex-col items-center gap-2">
+        <Icon size={20} className={error ? 'text-error-600' : 'text-neutral-400'} aria-hidden />
+        <div className={error ? 'text-error-600' : 'text-muted'}>{children}</div>
       </div>
     </Panel>
   )
@@ -194,7 +179,7 @@ export function StateMessage({ children, tone = 'muted' }: { children: ReactNode
 /** The bar at the bottom of a step that moves you on to the next one. */
 export function NextBar({ children, className = '' }: { children: ReactNode; className?: string }) {
   return (
-    <Panel className={`flex flex-wrap items-center gap-3 border-primary-100 bg-linear-to-r from-primary-50 via-surface to-secondary-50 px-5 py-4 shadow-mid ${className}`}>
+    <Panel className={`flex flex-wrap items-center gap-3 px-4 py-3 shadow-mid ${className}`}>
       {children}
     </Panel>
   )

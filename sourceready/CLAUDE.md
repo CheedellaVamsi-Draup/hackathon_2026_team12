@@ -13,14 +13,20 @@ completeness.
 - New endpoints start by returning JSON from `backend/app/mock_data/`, so the frontend can be
   built before the real data source exists.
 - Style with Tailwind classes built from the design tokens in `frontend/src/index.css`
-  (a light iris/violet palette). Prefer the semantic ones: `text-heading`, `text-body`,
-  `text-muted`, `text-action`, `bg-page`, `bg-surface`, `hover:bg-surface-hover`,
-  `border-line`, `focus:border-focus`. Then the scales (`primary-*`, `neutral-*`,
-  `success-*`, `error-*`, `warning-*`, `information-*`, `secondary-*`). Type sizes are
-  `text-display`, `text-h1`..`text-h4`, `text-general` (14px body), `text-small` and
-  `text-tiny`; headings use `font-display`. Radii are `rounded-sm`/`md`/`lg`/`xl` (pills are
-  `rounded-full`); shadows are `shadow-low`/`mid`/`high`. Don't use Tailwind's default colours
-  (`gray-*`, `blue-*`, ...) or hard-coded hex values in components.
+  (a quiet neutral palette with one indigo for actions). Prefer the semantic ones:
+  `text-heading`, `text-body`, `text-muted`, `text-action`, `bg-page`, `bg-surface`,
+  `hover:bg-surface-hover`, `border-line`, `focus:border-focus`. Then the scales (`primary-*`,
+  `neutral-*`, `success-*`, `error-*`, `warning-*`, `information-*`, `secondary-*`). Type sizes
+  are `text-display`, `text-h1`..`text-h4`, `text-general` (14px body), `text-small` and
+  `text-tiny`; one face (Inter), headings `font-semibold`. Radii are `rounded-sm`/`md`/`lg`/`xl`
+  (4 to 12px); shadows are `shadow-low`/`mid`/`high`, and `high` is only for things that float.
+  Don't use Tailwind's default colours (`gray-*`, `blue-*`, ...) or hard-coded hex values in
+  components.
+- Keep it plain: no gradients, blurred blobs, glows or lift-on-hover. Colour carries meaning
+  (success, warning, error, the one action colour), not decoration. Status labels are small
+  `rounded-sm` tags, not pills; `rounded-full` is for dots, markers and progress bars.
+- Every choice from a list uses `components/Combobox.tsx` (searchable, keyboard-friendly), not a
+  native `<select>`. Lists of 8 or more get a search box.
 - There is no top bar. The app is one guided flow: `components/Flow.tsx` shows the four steps
   (from `lib/steps.ts`) as a rail on the left at `xl` and as a strip above the page below that.
   Each step page starts with `PageHeader` (step number, question, actions) and ends with

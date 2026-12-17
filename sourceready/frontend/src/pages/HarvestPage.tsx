@@ -10,11 +10,11 @@ import type { HarvestResult, Sample } from '../lib/types'
 
 
 const RESULTS = {
-  easy: { label: 'Can harvest', className: 'border-success-100 bg-success-50 text-success-600', glow: 'from-success-50' },
-  medium: { label: 'Can harvest, needs more work', className: 'border-warning-100 bg-warning-50 text-warning-600', glow: 'from-warning-50' },
-  blocked: { label: 'Needs permission', className: 'border-error-100 bg-error-50 text-error-600', glow: 'from-error-50' },
-  wrong_page: { label: 'Not a list of people', className: 'border-line bg-neutral-50 text-neutral-600', glow: 'from-neutral-50' },
-  unknown: { label: 'Could not check', className: 'border-line bg-neutral-50 text-neutral-600', glow: 'from-neutral-50' },
+  easy: { label: 'Can harvest', className: 'border-success-100 bg-success-50 text-success-600' },
+  medium: { label: 'Can harvest, needs more work', className: 'border-warning-100 bg-warning-50 text-warning-600' },
+  blocked: { label: 'Needs permission', className: 'border-error-100 bg-error-50 text-error-600' },
+  wrong_page: { label: 'Not a list of people', className: 'border-line bg-neutral-50 text-neutral-600' },
+  unknown: { label: 'Could not check', className: 'border-line bg-neutral-50 text-neutral-600' },
 }
 const STATUSES = {
   pass: { label: 'Pass', icon: CircleCheck, className: 'bg-success-50 text-success-600' },
@@ -59,7 +59,7 @@ export default function HarvestPage() {
   return (
     <div className="space-y-8">
       <PageHeader step={2} title="Can we collect this source?">
-        Paste a website, a page that lists people, or a file. We find the best way to get the data.
+        Paste a link to a website, a page that lists people, or a data file. We check whether we may collect it, and the best way to do it.
       </PageHeader>
 
       <Panel className="space-y-4 p-5 sm:p-6">
@@ -198,11 +198,11 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
 
   return (
     <>
-      <Panel className={`animate-rise space-y-3 bg-linear-to-br ${verdict.glow} via-surface to-surface p-5 sm:p-6`}>
+      <Panel className="animate-rise space-y-3 p-5 sm:p-6">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={`inline-flex items-center rounded-full border px-4 py-1.5 font-display text-h3 font-bold ${verdict.className}`}>{result.kind === 'file' && result.result === 'easy' ? 'Can download' : verdict.label}</span>
+          <span className={`inline-flex items-center rounded-md border px-2.5 py-1 text-general font-semibold ${verdict.className}`}>{result.kind === 'file' && result.result === 'easy' ? 'Can download' : verdict.label}</span>
           {result.already_collected && <Tag>Already in Draup</Tag>}
-          {result.needs_approval && <span className="inline-flex items-center rounded-full border border-warning-100 bg-warning-50 px-4 py-1.5 font-display text-h3 font-bold text-warning-600">Needs approval</span>}
+          {result.needs_approval && <span className="inline-flex items-center rounded-md border border-warning-100 bg-warning-50 px-2.5 py-1 text-general font-semibold text-warning-600">Needs approval</span>}
           <span className="ml-auto">{invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : 'Checked '}{date}</Tag>}</span>
         </div>
         <div className="max-w-3xl space-y-1">
@@ -218,13 +218,13 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
           <Panel className="space-y-4 p-5">
             <div className="flex flex-wrap items-center gap-3">
               <span className="flex size-9 items-center justify-center rounded-md bg-primary-50 text-action"><Route size={18} aria-hidden /></span>
-              <span className="text-h3 font-bold text-ink-strong">{result.route.title}</span>
+              <span className="text-h3 font-semibold text-ink-strong">{result.route.title}</span>
               <Tag>{result.route.owner}</Tag>
             </div>
             <ol className="space-y-2">
               {result.route.steps.map((step, i) => (
                 <li key={step} className="flex gap-3 break-words text-body">
-                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-small font-bold text-action">{i + 1}</span>
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-50 text-small font-semibold text-action">{i + 1}</span>
                   <span className="pt-0.5">{step}</span>
                 </li>
               ))}
@@ -303,7 +303,7 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
             )}
             <ul className="flex flex-wrap gap-2 px-5 py-4">
               {result.fields.map((f) => (
-                <li key={f.label} title={f.example ?? undefined} className="inline-flex items-center gap-1.5 rounded-full border border-success-100 bg-success-50/60 px-3 py-1 text-small font-medium text-ink">
+                <li key={f.label} title={f.example ?? undefined} className="inline-flex items-center gap-1.5 rounded-sm border border-success-100 bg-success-50 px-1.5 py-0.5 text-small font-medium text-ink">
                   <CircleCheck size={14} className="text-success-600" /> {f.label}
                 </li>
               ))}
