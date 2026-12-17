@@ -20,10 +20,14 @@ def _brief_text(brief: dict) -> str:
 
 
 class Run:
-    def __init__(self, brief: dict, client, angles: list[str] | None = None, status: Callable[..., None] | None = None):
+    def __init__(self, brief: dict, client, angles: list[str] | None = None, status: Callable[..., None] | None = None,
+                 progress: Callable[[dict], None] | None = None):
+        """status(stage=, cost=, ...) at each stage; progress(cost) whenever the counters move inside one."""
         self.brief, self.client = brief, client
         self.angles = angles or []
         self.status = status or (lambda **kw: None)
+        if progress:
+            client.usage.on_change = progress
         self.key = brief.get("brief_id") or "brief"
 
     def _stage(self, stage: str, **kw):

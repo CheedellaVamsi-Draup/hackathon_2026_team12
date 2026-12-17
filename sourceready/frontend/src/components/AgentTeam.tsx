@@ -54,7 +54,8 @@ export default function AgentTeam({ country, family, run, onRun }: {
     retry: false,
   })
   const example = useQuery({ queryKey: ['agent-example', savedKey], queryFn: () => api.agentExample(savedKey), enabled: savedKey !== '', staleTime: Infinity })
-  const running = !!live.data && !['done', 'failed'].includes(live.data.stage)
+  // A run the server no longer has (it restarted) isn't running, even though the last answer said so.
+  const running = !!live.data && !live.error && !['done', 'failed'].includes(live.data.stage)
 
   if (!country || !family) {
     return (
@@ -130,7 +131,11 @@ function Progress({ run }: { run: AgentRun }) {
           </ol>
           <p className="text-small text-muted">
             {run.candidates != null && `${run.candidates} candidate${run.candidates === 1 ? '' : 's'} · `}
-            {run.cost.searches} searches, {run.cost.fetches} pages opened · ${run.cost.usd.toFixed(2)} so far
+            {/* Searches and pages count up as the agents start them; cost is added as each agent finishes. */}
+            {run.cost.searches + run.cost.fetches === 0
+              ? 'Starting the first searches…'
+              : `${run.cost.searches} searches, ${run.cost.fetches} pages opened · ${
+                  run.cost.calls ? `$${run.cost.usd.toFixed(2)} so far` : 'cost is added as each agent finishes'}`}
           </p>
         </div>
       }

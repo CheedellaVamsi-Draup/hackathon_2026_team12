@@ -258,7 +258,7 @@ def agent_run_get(run_id: str) -> AgentRun:
     """How a run is going (stage, cost so far), and its result once done."""
     state = agent_runs.get(run_id)
     if state is None:
-        raise HTTPException(status_code=404, detail="No such run. Start a new one.")
+        raise HTTPException(status_code=404, detail="This run is no longer on the server (it restarted, and runs in progress are kept in memory). Start a new one.")
     return AgentRun(**state)
 
 

@@ -118,3 +118,34 @@ assert [e["finished"] for e in runs.examples()] == sorted((e["finished"] for e i
 assert extract_json('Here you go: ```json\n{"a": 1}\n```') == {"a": 1}
 print(f"agents: {len(keys)} saved runs; US HVAC shortlist: {hvac['sources'][0]['name']}")
 print("agents: all right")
+
+# Live counters: searches and pages count up as Claude starts them, before the call ends; the call's
+# exact numbers replace them when it finishes. (A made-up stream, shaped like the SDK's events.)
+from types import SimpleNamespace as NS  # noqa: E402
+
+from app.discover.agents.llm import ClaudeClient  # noqa: E402
+
+
+class LiveStream:
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def __iter__(self):
+        names = ("web_search", "web_search", "web_fetch", "web_search", "web_fetch")
+        return iter([NS(type="content_block_start", content_block=NS(type="server_tool_use", name=n)) for n in names])
+
+    def get_final_message(self):
+        u = NS(input_tokens=1000, output_tokens=200, cache_read_input_tokens=0, cache_creation_input_tokens=0,
+               server_tool_use=NS(web_search_requests=3, web_fetch_requests=2))
+        return NS(usage=u, stop_reason="end_turn", content=[NS(type="text", text='{"candidates": []}')])
+
+
+live, ticks = ClaudeClient(client=NS(messages=NS(stream=lambda **kw: LiveStream()))), []
+live.usage.on_change = lambda s: ticks.append((s["searches"], s["fetches"], s["calls"]))
+live.run("scout", "system", "user", "claude-sonnet-5-5")
+assert ticks[:5] == [(1, 0, 0), (2, 0, 0), (2, 1, 0), (3, 1, 0), (3, 2, 0)], ticks
+assert ticks[-1] == (3, 2, 1) and live.usage.summary()["usd"] > 0
+print("agents: live counters all right")

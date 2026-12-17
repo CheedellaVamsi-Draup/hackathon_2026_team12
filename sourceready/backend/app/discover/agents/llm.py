@@ -29,11 +29,30 @@ def extract_json(text: str):
 
 
 class Usage:
-    """Tokens, searches, fetches and dollars, per agent call."""
+    """Tokens, searches, fetches and dollars, per agent call. A call still running counts its
+    searches and pages as Claude starts them (started()), so the page's counters climb during a
+    stage; its exact numbers and its cost come when it finishes (add()). on_change(summary) is
+    called after every change, to publish progress."""
 
     def __init__(self):
         self.calls: list[dict] = []
         self._lock = threading.Lock()
+        self._live: dict[int, dict] = {}  # running calls, by thread: searches and fetches started so far
+        self.on_change = None
+
+    def started(self, kind: str) -> None:
+        """A search ("searches") or a page ("fetches") the running call has just started."""
+        with self._lock:
+            live = self._live.setdefault(threading.get_ident(), {"searches": 0, "fetches": 0})
+            live[kind] += 1
+        self._changed()
+
+    def _changed(self) -> None:
+        if self.on_change:
+            try:
+                self.on_change(self.summary())
+            except Exception:  # noqa: BLE001 - progress is best effort, never the run's failure
+                pass
 
     def add(self, role: str, model: str, usages: list) -> dict:
         row = {"role": role, "model": model, "input_tokens": 0, "output_tokens": 0, "cache_read": 0, "cache_write": 0, "searches": 0, "fetches": 0}
@@ -51,13 +70,17 @@ class Usage:
                            + row["output_tokens"] / 1e6 * pout + row["searches"] * config.PRICE_PER_SEARCH, 4)
         with self._lock:
             self.calls.append(row)
+            self._live.pop(threading.get_ident(), None)  # its exact numbers are in the row now
+        self._changed()
         return row
 
     def summary(self) -> dict:
         with self._lock:
-            calls = list(self.calls)
+            calls, live = list(self.calls), list(self._live.values())
         total = {k: sum(c[k] for c in calls) for k in ("searches", "fetches", "usd")}
-        return {"usd": round(total["usd"], 2), "calls": len(calls), "searches": total["searches"], "fetches": total["fetches"]}
+        return {"usd": round(total["usd"], 2), "calls": len(calls),
+                "searches": total["searches"] + sum(x["searches"] for x in live),
+                "fetches": total["fetches"] + sum(x["fetches"] for x in live)}
 
 
 class ClaudeClient:
@@ -84,6 +107,10 @@ class ClaudeClient:
         for _ in range(12):  # Claude pauses a long tool turn; send it back to go on
             with self.client.messages.stream(model=model, max_tokens=config.MAX_TOKENS[role], system=system,
                                              messages=messages, tools=self.tools(role)) as stream:
+                for event in stream:  # count each search and page as it starts, for the live counters
+                    block = getattr(event, "content_block", None) if getattr(event, "type", "") == "content_block_start" else None
+                    if getattr(block, "type", "") == "server_tool_use":
+                        self.usage.started("fetches" if getattr(block, "name", "") == "web_fetch" else "searches")
                 msg = stream.get_final_message()
             usages.append(msg.usage)
             if msg.stop_reason != "pause_turn":

@@ -44,7 +44,8 @@ def start(country: str, family: str, client_factory=ClaudeClient, wait: bool = F
         try:
             from .prompts import ANGLES
             run = Run(brief, client_factory(), angles=list(ANGLES),
-                      status=lambda stage, cost, **kw: _set(run_id, stage=stage, cost=cost, candidates=kw.get("candidates")))
+                      status=lambda stage, cost, **kw: _set(run_id, stage=stage, cost=cost, candidates=kw.get("candidates")),
+                      progress=lambda cost: _set(run_id, cost=cost))
             pipeline = run.go()
             result = to_result(pipeline["briefs"][0], pipeline, saved=False)
             _set(run_id, stage="done", finished=time.strftime("%Y-%m-%d %H:%M:%S"), result=result, cost=pipeline["cost"])
