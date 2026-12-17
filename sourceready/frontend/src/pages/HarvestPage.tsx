@@ -38,11 +38,12 @@ const FACTS: Record<string, Pick<Metric, 'icon' | 'tone'>> = {
 export default function HarvestPage() {
   const [params, setParams] = useSearchParams()
   const url = params.get('url') ?? ''
+  const checked = params.get('from') === 'extension' // the Chrome extension just checked it
   const exampleName = params.get('example') ?? ''
   const examples = useQuery({ queryKey: ['harvest-examples'], queryFn: api.harvestabilityExamples })
   const live = useQuery({
-    queryKey: ['harvest', url],
-    queryFn: () => api.checkHarvestability(url),
+    queryKey: ['harvest', url, checked],
+    queryFn: () => api.checkHarvestability(url, checked),
     enabled: url !== '',
     staleTime: Infinity,
     retry: false,
@@ -52,7 +53,7 @@ export default function HarvestPage() {
   const shown = url ? live.data : example?.result
 
   const check = (link: string) => {
-    if (link === url) void live.refetch()
+    if (link === url && !checked) void live.refetch()
     else setParams({ url: link })
   }
 

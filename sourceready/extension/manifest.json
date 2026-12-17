@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "SourceReady",
+  "version": "1.0",
+  "description": "Can we harvest this website? Check the page you are on.",
+  "minimum_chrome_version": "116",
+  "permissions": ["sidePanel", "tabs", "storage"],
+  "host_permissions": ["http://localhost:8000/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Can we harvest this website?" },
+  "side_panel": { "default_path": "panel.html" },
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" }
+}

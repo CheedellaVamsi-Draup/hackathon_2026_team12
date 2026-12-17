@@ -6,6 +6,7 @@ LLM call, ...) is wired in. Swap the body of a route; keep its response model.
 
 import csv
 import json
+import time
 from functools import cache
 from pathlib import Path
 
@@ -175,11 +176,19 @@ def people_in_source(body: PeopleRequest) -> PeopleResult:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+CHECKED: dict[str, tuple[float, HarvestResult]] = {}  # so the dashboard can show what the Chrome extension just checked
+
+
 @app.post("/api/harvestability", response_model=HarvestResult)
 def check_harvestability(body: HarvestRequest) -> HarvestResult:
     """Can we collect this source? Opens the link now, so it can take up to a minute."""
+    url = body.url.strip()
+    if body.reuse and url in CHECKED and time.time() - CHECKED[url][0] < 3600:
+        return CHECKED[url][1]
     try:
-        return HarvestResult(**check_source(body.url))
+        result = HarvestResult(**check_source(url))
+        CHECKED[url] = (time.time(), result)
+        return result
     except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 

@@ -44,3 +44,5 @@ completeness.
 - After a UI change, open http://localhost:5173 in the browser pane and look at it before
   saying it works.
 - `cd frontend && npm run build` type-checks; `npm run lint` lints.
+
+The Chrome extension is plain JavaScript in `extension/` with no build step. It calls the same API; its addresses are in `extension/config.js`.

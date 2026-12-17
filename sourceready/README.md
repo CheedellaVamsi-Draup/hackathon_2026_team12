@@ -58,6 +58,17 @@ instead of AI, and the screen says so.
 Approved mappings are saved in `backend/data/approved/` on your computer. The harvestability API is described in
 [docs/harvestability-api.md](docs/harvestability-api.md).
 
+### Check a website from Chrome (optional)
+
+The `extension/` folder is a Chrome extension. On any website, click its icon and press **Check this page** to see if we can harvest it.
+
+1. Keep `make backend` and `make frontend` running.
+2. Open `chrome://extensions` in Chrome and turn on **Developer mode** (top right).
+3. Press **Load unpacked** and choose the `extension` folder.
+4. Pin SourceReady from the puzzle icon, so it is always one click away.
+
+It sends only the link of the page, and only when you press the button. It sees what our harvester would see, not what you see when signed in.
+
 ### Turn on the AI (optional)
 
 Claude finds sources, reads pages and suggests where each column goes. The AI

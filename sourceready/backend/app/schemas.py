@@ -106,6 +106,7 @@ class ApprovalResult(BaseModel):
 
 class HarvestRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2000, examples=["https://www.tdlr.texas.gov/dbproduction2/ltlicfile.csv"])
+    reuse: bool = False  # give the last answer when it is less than an hour old
 
 
 class HarvestCheck(BaseModel):

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>SourceReady</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/48.png" alt="" width="28" height="28" />
+      <div>
+        <h1>SourceReady</h1>
+        <p class="muted">Can we harvest this website?</p>
+      </div>
+    </header>
+    <main>
+      <section class="card">
+        <p class="label">The page you are on</p>
+        <p id="site" class="site"></p>
+        <p id="address" class="address"></p>
+        <button id="check" class="primary" type="button">Check this page</button>
+        <p class="small muted">Only this link is sent to SourceReady, and only when you press the button.</p>
+      </section>
+      <div id="answer" aria-live="polite"></div>
+    </main>
+    <script type="module" src="panel.js"></script>
+  </body>
+</html>

@@ -72,10 +72,10 @@ export const api = {
   createTicket: (body: { approval: Approval; about: string[] }) => post<TicketResult>('/ticket', body),
   people: (body: { csv: string; columns: Record<string, string[]>; url?: string; example?: string; total?: number | null; total_estimated?: boolean; stated?: string }) =>
     post<PeopleResult>('/people', body),
-  checkHarvestability: (url: string) =>
+  checkHarvestability: (url: string, reuse = false) =>
     request<HarvestResult>('/harvestability', {
       method: 'POST',
-      body: JSON.stringify({ url }),
+      body: JSON.stringify({ url, reuse }),
       headers: { 'Content-Type': 'application/json' },
     }),
   harvestabilityExamples: () => get<HarvestExample[]>('/harvestability/examples'),
