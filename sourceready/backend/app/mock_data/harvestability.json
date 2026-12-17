@@ -1,0 +1,163 @@
+[
+  {
+    "name": "Texas licences",
+    "invented": false,
+    "result": {
+      "url": "https://www.tdlr.texas.gov/dbproduction2/ltlicfile.csv",
+      "kind": "file",
+      "result": "easy",
+      "needs_approval": true,
+      "reason": "One file holds the data, so no harvesting is needed. The site asks bots not to fetch it, so a person must approve it first.",
+      "facts": [
+        {
+          "label": "Size",
+          "value": "191 MB"
+        },
+        {
+          "label": "Effort",
+          "value": "One download"
+        },
+        {
+          "label": "Updated",
+          "value": "16 Dec 2026"
+        }
+      ],
+      "checks": [
+        {
+          "name": "File or API",
+          "status": "pass",
+          "detail": "Direct CSV download."
+        },
+        {
+          "name": "Allowed by robots.txt",
+          "status": "warn",
+          "detail": "The rule \"Disallow: /*.csv\" covers this file."
+        },
+        {
+          "name": "Opens without login",
+          "status": "pass",
+          "detail": "Yes, status 200."
+        },
+        {
+          "name": "Needs a browser",
+          "status": "pass",
+          "detail": "No, it is a file."
+        },
+        {
+          "name": "Our key fields",
+          "status": "not_checked",
+          "detail": "Not read, because bots may not fetch this file. Upload a sample in column mapping."
+        },
+        {
+          "name": "Kept up to date",
+          "status": "pass",
+          "detail": "Last updated 16 Dec 2026."
+        }
+      ],
+      "checked_at": "2026-12-17T05:34:48.336093+00:00"
+    }
+  },
+  {
+    "name": "Public directory",
+    "invented": true,
+    "result": {
+      "url": "https://directory.example.com/people",
+      "kind": "page",
+      "result": "medium",
+      "needs_approval": false,
+      "reason": "The pages are open, but they need a browser to load, which is slower.",
+      "facts": [
+        {
+          "label": "People",
+          "value": "About 12,000"
+        },
+        {
+          "label": "Time per page",
+          "value": "About 5 sec"
+        },
+        {
+          "label": "Effort",
+          "value": "About 17 hours"
+        }
+      ],
+      "checks": [
+        {
+          "name": "File or API",
+          "status": "warn",
+          "detail": "None found on this page."
+        },
+        {
+          "name": "Allowed by robots.txt",
+          "status": "pass",
+          "detail": "No rule blocks this link."
+        },
+        {
+          "name": "Opens without login",
+          "status": "pass",
+          "detail": "3 of 3 pages opened."
+        },
+        {
+          "name": "Needs a browser",
+          "status": "warn",
+          "detail": "Yes, the text loads after the page opens."
+        },
+        {
+          "name": "Our key fields",
+          "status": "pass",
+          "detail": "Found: Name, Current job title, Current company, Location."
+        },
+        {
+          "name": "Kept up to date",
+          "status": "not_checked",
+          "detail": "Pages do not give a reliable date."
+        }
+      ],
+      "checked_at": "2026-12-17T05:34:48.336093+00:00"
+    }
+  },
+  {
+    "name": "LinkedIn",
+    "invented": false,
+    "result": {
+      "url": "https://www.linkedin.com/in/",
+      "kind": "page",
+      "result": "blocked",
+      "needs_approval": false,
+      "reason": "The site does not allow bots here, so we stopped. Only a written permission changes this.",
+      "facts": [],
+      "checks": [
+        {
+          "name": "File or API",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Allowed by robots.txt",
+          "status": "fail",
+          "detail": "The rule \"Disallow: /\" covers this link."
+        },
+        {
+          "name": "Opens without login",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Needs a browser",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Our key fields",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        },
+        {
+          "name": "Kept up to date",
+          "status": "not_checked",
+          "detail": "Not checked, because bots are not allowed."
+        }
+      ],
+      "checked_at": "2026-12-17T05:34:48.681177+00:00"
+    }
+  }
+]

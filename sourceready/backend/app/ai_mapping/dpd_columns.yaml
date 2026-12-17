@@ -1,0 +1,401 @@
+# DPD target columns that a source fills directly.
+#
+# Built from the hand-written source mappings in Draup/draup_etl (etl-framework):
+#   CMS        etl_sources/profiles/cms/schema_correction.py
+#   Healthgrades etl_sources/profiles/healthgrades/schema_correction/schema_correction.py
+#   Doximity   etl_sources/doximity/schema_correction/schema_correction.py
+#   Google Scholar etl_sources/google_scholar/constants.py (google_scholar_dict)
+#   B2B / CoreSignal etl_sources/dpd/dpd_profiles_processing/pre_processing_process/
+#   Crunchbase etl_sources/crunchbase_pce/transformations/crunchbase_pce.py
+#   Researcher-harvested LinkedIn etl_sources/profiles/researchers_harvest_read/
+#
+# Derived columns are left out on purpose: the DPD pipeline computes them after the
+# mapping (location/company/skill/job-role synon, the gender/ethnicity/degree models,
+# executive_category, job_family, profile_id, source_info). They are listed under
+# `derived_columns_excluded` so the mapper never proposes them.
+#
+# Each column:
+#   type         DPD type (string, timestamp, double, array<string>, array<struct>, struct)
+#   group        key | bookkeeping | person | career | credentials | clinician | source_specific
+#   description  what the column holds
+#   seen_as      source field names the existing mappings fill it from (examples, not rules)
+#   fields       for struct / array<struct>: the struct's directly-mapped fields
+
+columns:
+  # ---------------------------------------------------------------- keys
+  publicLink:
+    type: string
+    group: key
+    description: LinkedIn profile URL (https://www.linkedin.com/in/<slug>). DPD's main LinkedIn key; permalink is derived from it.
+    seen_as: [link.linkedin, profile_url, public_link, linkedin_url, person_overview.linkedin_url]
+  cb_url:
+    type: string
+    group: key
+    description: Crunchbase person URL. Crunchbase's key.
+    seen_as: [cb_url, cb_link]
+  doximity_url:
+    type: string
+    group: key
+    description: Doximity profile URL. Doximity's key.
+    seen_as: [doximity_url]
+  google_scholar_link:
+    type: string
+    group: key
+    description: Google Scholar author profile URL. Google Scholar's key.
+    seen_as: [google_scholar_link]
+  healthgrades_url:
+    type: string
+    group: key
+    description: Healthgrades provider profile URL. Healthgrades' key.
+    seen_as: [healthgrades_url]
+  npi:
+    type: string
+    group: key
+    description: US National Provider Identifier, a 10-digit number. Key for CMS and Healthgrades clinicians.
+    seen_as: [npi]
+  public_profile_id:
+    type: string
+    group: key
+    description: LinkedIn member id / URN supplied by a LinkedIn data vendor.
+    seen_as: [object_urn, public_profile_id]
+
+  # ---------------------------------------------------------------- bookkeeping
+  profile_created_at:
+    type: timestamp
+    group: bookkeeping
+    description: When the source first created the record.
+    seen_as: [created_at, created_on]
+  profile_last_refreshed_date:
+    type: timestamp
+    group: bookkeeping
+    description: When the source last updated or refreshed the record.
+    seen_as: [updated_at, last_updated, person_overview.updated_at]
+
+  # ---------------------------------------------------------------- person
+  fullName:
+    type: string
+    group: person
+    description: Person's full display name.
+    seen_as: [fullName, full_name, fullname, google_author_name, profile.full_name, person_overview.name, name]
+  gender:
+    type: string
+    group: person
+    description: Gender as declared by the source (male / female). Only map a source field that states gender; inferred gender comes from a model later.
+    seen_as: [gender, person_overview.gender]
+  logo_url:
+    type: string
+    group: person
+    description: URL of the person's profile photo.
+    seen_as: [profile_image_url, logo_url, imageUri, person_overview.logo_url, photo]
+  headline:
+    type: string
+    group: person
+    description: One-line professional headline (LinkedIn-style) or, for clinicians, the specialty line.
+    seen_as: [headline, profile.headline, specialty, title]
+  raw_headline:
+    type: string
+    group: person
+    description: The headline exactly as the source gave it, before translation. LinkedIn feeds fill raw_headline rather than headline.
+    seen_as: [headline, profile.headline]
+  summary:
+    type: string
+    group: person
+    description: Free-text "about" / bio paragraph.
+    seen_as: [summary, bio, about, description]
+  raw_summary:
+    type: string
+    group: person
+    description: The summary exactly as the source gave it, before translation. LinkedIn feeds fill raw_summary rather than summary.
+    seen_as: [summary, profile.summary]
+  location:
+    type: string
+    group: person
+    description: Free-text location of the person (city, region, country). Standardised later by the location synon.
+    seen_as: [location, location.default, city]
+  headline_location:
+    type: string
+    group: person
+    description: Location string shown on the profile header (LinkedIn feeds copy the same value as location).
+    seen_as: [location, location.default]
+  country:
+    type: string
+    group: person
+    description: Country of the person, when the source gives it as its own field.
+    seen_as: [country, country_code]
+  languages:
+    type: array<struct>
+    group: person
+    description: Languages the person speaks.
+    seen_as: [languages, languages.profile_languages]
+    fields:
+      languageName: {type: string, description: Language name, seen_as: [name, language]}
+      proficiency: {type: string, description: Proficiency level, seen_as: [proficiency]}
+  phone_numbers:
+    type: struct
+    group: person
+    description: Phone numbers.
+    seen_as: [phone_numbers, phone]
+    fields:
+      work: {type: array<string>, description: Work phone numbers}
+      personal: {type: array<string>, description: Personal phone numbers}
+  websites:
+    type: array<struct>
+    group: person
+    description: Personal or professional websites listed on the profile.
+    seen_as: [websites, external_links]
+    fields:
+      title: {type: string, description: Link label}
+      url: {type: string, description: Link URL}
+  profiles:
+    type: array<struct>
+    group: person
+    description: Social network profile links (facebook, twitter, linkedin, ...).
+    seen_as: [link.facebook, link.twitter, link.linkedin]
+    fields:
+      network: {type: string, description: "Network name: facebook, twitter, linkedin, ..."}
+      url: {type: string, description: Profile URL on that network}
+  twitter_handle:
+    type: array<string>
+    group: person
+    description: Twitter / X profile URLs or handles.
+    seen_as: [twitter_url, twitter_link, person_overview.twitter_url]
+  linkedin_connections:
+    type: string
+    group: person
+    description: LinkedIn connection count.
+    seen_as: [connections_count, num_connections]
+
+  # ---------------------------------------------------------------- career
+  title:
+    type: string
+    group: career
+    description: Current job title. (For clinician sources it holds the occupation or specialty.)
+    seen_as: [title, job_title, designation, specialty]
+  mvp_company_name:
+    type: string
+    group: career
+    description: Current company name as the source gives it. For LinkedIn feeds the pipeline derives it from the current position; map it only when the source has an explicit current-company field.
+    seen_as: [company_name, company, organization]
+  level:
+    type: string
+    group: career
+    description: Seniority level of the person (e.g. Director, VP, Clinician).
+    seen_as: [level, seniority]
+  currentPositions:
+    type: array<struct>
+    group: career
+    description: Roles the person holds now (no end date, or end date "Present"). If the source has one list of all roles, map that list here and also to pastPositions; the pipeline splits current from past by end date.
+    seen_as: [experience, position_groups.profile_positions, current_positions, jobs]
+    fields: &position_fields
+      companyName: {type: string, description: Employer name, seen_as: [company_name, company, org_name]}
+      title: {type: string, description: Job title in that role, seen_as: [title]}
+      raw_title: {type: string, description: Job title exactly as given (same source field as title)}
+      location: {type: string, description: Location of the role, seen_as: [location]}
+      i18nStartDate: {type: string, description: Start date as text, seen_as: [date_from, date.start, start_date, started_on]}
+      i18nEndDate: {type: string, description: End date as text, or "Present", seen_as: [date_to, date.end, end_date, ended_on]}
+      startDateYear: {type: string, description: Start year}
+      startDateMonth: {type: string, description: Start month}
+      endDateYear: {type: string, description: End year}
+      endDateMonth: {type: string, description: End month}
+      raw_summary: {type: string, description: Role description as given, seen_as: [description, summary]}
+      company_linkedin_url: {type: string, description: Employer's LinkedIn page URL, seen_as: [company.url]}
+      employment_type: {type: string, description: Full-time, part-time, contract, ..., seen_as: [employment_type]}
+  pastPositions:
+    type: array<struct>
+    group: career
+    description: Roles the person held before (have an end date). Same struct as currentPositions.
+    seen_as: [experience, past_positions, jobs]
+    fields: *position_fields
+
+  # ---------------------------------------------------------------- credentials
+  education:
+    type: array<struct>
+    group: credentials
+    description: Schools and degrees.
+    seen_as: [education, educations, schools, degrees]
+    fields:
+      schoolName: {type: string, description: School or university name, seen_as: [institution, school.name, school, institution_name]}
+      degree_name: {type: string, description: Degree (BS, MBA, MD, ...), seen_as: [degree_name, degree, degree_type]}
+      field_of_study: {type: string, description: Major / field of study, seen_as: [field_of_study, fieldOfStudy, major, subject]}
+      raw_degree: {type: string, description: '"degree, field of study" as one string'}
+      i18nStartDate: {type: string, description: Start date as text}
+      i18nEndDate: {type: string, description: End date as text, seen_as: [completed_on, date_to]}
+      startDateYear: {type: string, description: Start year}
+      endDateYear: {type: string, description: End year}
+      summary: {type: string, description: Description of the education entry}
+      website: {type: string, description: School website or LinkedIn URL, seen_as: [institution_url, school.url]}
+      activities_and_societies: {type: string, description: Activities and societies}
+      education_grade: {type: string, description: Grade / GPA, seen_as: [grade]}
+  certification:
+    type: array<struct>
+    group: credentials
+    description: Licences and certifications.
+    seen_as: [certifications]
+    fields:
+      name: {type: string, description: Certification name}
+      authority: {type: string, description: Issuing body, seen_as: [issuer, authority]}
+      licenseNumber: {type: string, description: Licence number, seen_as: [license_number]}
+      i18nStartDate: {type: string, description: Date the licence or certification was issued}
+      i18nEndDate: {type: string, description: Date the licence or certification expires, seen_as: [expiration_date]}
+      url: {type: string, description: Verification URL}
+  honors:
+    type: array<struct>
+    group: credentials
+    description: Awards and honours.
+    seen_as: [awards, honors, awards_honors_recognition]
+    fields:
+      title: {type: string, description: Award title}
+      issuer: {type: string, description: Who gave the award}
+      description: {type: string, description: Description}
+  courses:
+    type: array<struct>
+    group: credentials
+    description: Courses taken.
+    seen_as: [courses]
+    fields:
+      name: {type: string, description: Course name}
+      id: {type: string, description: Course number}
+  test_scores:
+    type: array<struct>
+    group: credentials
+    description: Test scores (GRE, GMAT, ...).
+    seen_as: [test_scores]
+    fields:
+      title: {type: string, description: Test name}
+      score: {type: string, description: Score}
+      date: {type: string, description: Date taken}
+      description: {type: string, description: Description}
+  patents:
+    type: array<struct>
+    group: credentials
+    description: Patents.
+    seen_as: [patents]
+    fields:
+      title: {type: string, description: Patent title}
+      summary: {type: string, description: Patent description}
+      patentNumber: {type: string, description: Patent number}
+      patentOffice: {type: string, description: Patent office}
+      externalUrl: {type: string, description: Patent URL}
+  projects:
+    type: array<struct>
+    group: credentials
+    description: Projects.
+    seen_as: [projects]
+    fields:
+      title: {type: string, description: Project title}
+      description: {type: string, description: Project description}
+      url: {type: string, description: Project URL}
+  publications:
+    type: array<struct>
+    group: credentials
+    description: Publications (papers, articles, books, talks).
+    seen_as: [publications, journal_articles, books, publications_agg]
+    fields:
+      title: {type: string, description: Publication title}
+      publisher: {type: string, description: Publisher or journal}
+      summary: {type: string, description: Abstract or description}
+      url: {type: string, description: Publication URL}
+      i18nPublicationDate: {type: string, description: Publication date}
+  organizations:
+    type: array<struct>
+    group: credentials
+    description: Professional organisations the person belongs to.
+    seen_as: [organizations]
+    fields:
+      name: {type: string, description: Organisation name}
+      position: {type: string, description: Position held}
+  volunteering:
+    type: array<struct>
+    group: credentials
+    description: Volunteer experience.
+    seen_as: [volunteering_positions, volunteer_experiences, volunteering_experiences]
+    fields:
+      companyName: {type: string, description: Organisation}
+      role: {type: string, description: Role}
+      cause: {type: string, description: Cause}
+      description: {type: string, description: Description}
+  causes:
+    type: array<string>
+    group: credentials
+    description: Causes the person supports.
+    seen_as: [causes, volunteering_cares]
+  recommendations:
+    type: array<string>
+    group: credentials
+    description: Recommendation texts received.
+    seen_as: [recommendations]
+  skills:
+    type: array<string>
+    group: credentials
+    description: Skills as the source lists them (raw; standardised later by the skill synon). A comma-separated string maps here with a split.
+    seen_as: [skills, author_areas]
+
+  # ---------------------------------------------------------------- clinician
+  clinician_type:
+    type: string
+    group: clinician
+    description: Kind of clinician (Physician, Nurse Practitioner, ...), for healthcare sources.
+    seen_as: [clinician_type, user_credentials]
+  primary_specialties:
+    type: array<string>
+    group: clinician
+    description: Primary medical specialty, as a one-element list.
+    seen_as: [primary_specialty, specialty]
+  secondary_specialties:
+    type: array<string>
+    group: clinician
+    description: Secondary medical specialties.
+    seen_as: [secondary_specialties, sub_speciality]
+
+  # ---------------------------------------------------------------- source specific
+  crunchbase_description:
+    type: string
+    group: source_specific
+    description: Crunchbase's description of the person.
+    seen_as: [person_overview.description]
+  googlescholar_information:
+    type: struct
+    group: source_specific
+    description: Google Scholar citation metrics (citations, citation_year_distribution, email_pattern).
+    seen_as: [citations, citation_year_distribution, email_pattern]
+  google_scholar_organization_link:
+    type: string
+    group: source_specific
+    description: Google Scholar link to the author's organisation.
+    seen_as: [organization_link]
+  news:
+    type: array<struct>
+    group: source_specific
+    description: News items about the person.
+    seen_as: [news]
+    fields:
+      title: {type: string, description: Headline}
+      posted_on: {type: string, description: Date posted}
+
+derived_columns_excluded:
+  - permalink              # derived from publicLink
+  - profile_id             # generated at the DPD write
+  - source_info            # written by the DPD merge
+  - source                 # set by the pipeline per source
+  - synon_location
+  - msa
+  - latitude
+  - longitude
+  - state
+  - job_role
+  - job_title_lemmatized
+  - synon_skills
+  - gender_probability
+  - ethnicity
+  - ethnicity_class_probabilities
+  - language_detected
+  - executive_category
+  - is_CEO
+  - job_family
+  - new_job_family
+  - onet_code
+  - onet_score
+  - business_function
+  - functional_workload
+  - company_match_score
+  - digital_products

@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/*
+ * ADS (Aesir Design System) tokens, copied from the ADS Storybook
+ * (http://storybook.draup.technology, "ADS Foundations") on 2026-11-25.
+ * Each variable becomes a Tailwind class: --color-action -> text-action, bg-action, ...
+ * Use these instead of Tailwind's default palette so the demo looks like the Draup app.
+ */
+@theme {
+  /* Semantic colours: ADS "mapped" tokens. Reach for these first. */
+  --color-heading: #151618;       /* text-heading */
+  --color-body: #292d30;          /* text-body */
+  --color-muted: #677078;         /* neutral-500, secondary text */
+  --color-disabled: #868d93;      /* text-disabled */
+  --color-action: #146ef5;        /* text-action: links, primary buttons */
+  --color-action-hover: #1058c4;  /* text-actionhover */
+  --color-page: #f0f1f1;          /* surface-page: app background */
+  --color-surface: #ffffff;       /* surface-default: cards, panels */
+  --color-surface-hover: #f3f8fe; /* surface-hover: hovered rows and items */
+  --color-surface-disabled: #e1e2e4;
+  --color-line: #e1e2e4;          /* border-default */
+  --color-focus: #146ef5;         /* border-focus */
+
+  /* Platform component colours, measured from the ADS Navbar, Table and KeyMetrics stories. */
+  --color-nav-search: #f7f8f8;    /* navbar search box */
+  --color-table-head: #f1f0fa;    /* table header row */
+  --color-divider: #e4e7ed;       /* table and widget borders */
+  --color-ink: #222e39;           /* table cells, metric labels */
+  --color-ink-strong: #000e19;    /* metric values, section titles */
+  --color-spot-yellow: #c8a90f;   /* yellow spot icon */
+  --color-spot-yellow-bg: #fffbe7;
+
+  /* Primitive scales (ADS Foundations/Colors). */
+  --color-primary-50: #e7f0fe;
+  --color-primary-100: #d0e2fd;
+  --color-primary-200: #a1c5fb;
+  --color-primary-300: #72a8f9;
+  --color-primary-400: #438bf7;
+  --color-primary-500: #146ef5;
+  --color-primary-600: #1058c4;
+  --color-primary-700: #0c4293;
+  --color-primary-800: #082c62;
+  --color-primary-900: #041631;
+
+  --color-neutral-50: #f0f1f1;
+  --color-neutral-100: #e1e2e4;
+  --color-neutral-200: #c2c6c9;
+  --color-neutral-300: #a4a9ae;
+  --color-neutral-400: #868d93;
+  --color-neutral-500: #677078;
+  --color-neutral-600: #535a60;
+  --color-neutral-700: #3e4348;
+  --color-neutral-800: #292d30;
+  --color-neutral-1000: #151618;
+
+  --color-secondary-50: #f0ebf8;
+  --color-secondary-100: #e1d8f1;
+  --color-secondary-500: #673ab7;
+  --color-secondary-600: #522e92;
+
+  --color-information-50: #eceef8;
+  --color-information-100: #d9dcf0;
+  --color-information-500: #3f51b5;
+  --color-information-600: #324191;
+
+  --color-success-50: #edf7ed;
+  --color-success-100: #dbefdc;
+  --color-success-500: #4caf50;
+  --color-success-600: #3d8c40;
+
+  --color-error-50: #feeceb;
+  --color-error-100: #fdd9d7;
+  --color-error-500: #f44336;
+  --color-error-600: #c3362b;
+
+  --color-warning-50: #fff5e5;
+  --color-warning-100: #ffeacc;
+  --color-warning-500: #ff9800;
+  --color-warning-600: #cc7a00;
+
+  /* Typography (ADS Foundations/Typography). Body text in the app is 14px. */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --text-h1: 1.5rem;
+  --text-h1--line-height: 2.5rem;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 2rem;
+  --text-h3: 1rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h4: 0.813rem;
+  --text-h4--line-height: 1.5rem;
+  --text-general: 0.875rem;
+  --text-general--line-height: 1.5rem;
+  --text-small: 0.75rem;
+  --text-small--line-height: 1.25rem;
+  --text-tiny: 0.6875rem;
+  --text-tiny--line-height: 1rem;
+
+  /* Radius and elevation (ADS theme tokens). */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --shadow-low: 0 1px 1px rgba(164, 169, 174, 0.5);
+  --shadow-mid: 0 4px 6px rgba(164, 169, 174, 0.4);
+  --shadow-high: 0 6px 16px rgba(164, 169, 174, 0.4);
+}
+
+body {
+  @apply bg-page font-sans text-general text-body antialiased;
+}

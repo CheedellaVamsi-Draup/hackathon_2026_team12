@@ -1,0 +1,7 @@
+[
+  {"id": "c1", "name": "Acme Robotics", "industry": "Industrial Automation", "headcount": 12400, "hq_country": "United States"},
+  {"id": "c2", "name": "Globex Health", "industry": "Healthcare", "headcount": 38200, "hq_country": "Germany"},
+  {"id": "c3", "name": "Initech Software", "industry": "Software", "headcount": 5600, "hq_country": "India"},
+  {"id": "c4", "name": "Umbrella Biotech", "industry": "Life Sciences", "headcount": 21900, "hq_country": "United Kingdom"},
+  {"id": "c5", "name": "Stark Mobility", "industry": "Automotive", "headcount": 64000, "hq_country": "Japan"}
+]

@@ -1,0 +1,17 @@
+.DS_Store
+.env
+
+# backend
+backend/.venv/
+__pycache__/
+*.pyc
+
+# frontend (frontend/.gitignore covers the rest)
+frontend/node_modules/
+frontend/dist/
+
+# never upload: real people's data, internal notes
+sample-data/
+backend/data/
+team-plan.html
+sourceready*.zip

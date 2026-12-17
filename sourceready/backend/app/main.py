@@ -1,0 +1,124 @@
+"""FastAPI backend. Every route lives under /api so the Vite dev server can proxy it.
+
+Endpoints serve mock JSON from app/mock_data/ until the real source (Trino, an
+LLM call, ...) is wired in. Swap the body of a route; keep its response model.
+"""
+
+import json
+from functools import cache
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
+
+from .ai_mapping.adapter import all_targets, map_with_ai_or_rules
+from .harvest.check import check_source
+from .mapping import approval
+from .mapping.profiler import read_table
+from .schemas import (
+    Approval,
+    ApprovalResult,
+    Company,
+    CompanyList,
+    HarvestExample,
+    HarvestRequest,
+    HarvestResult,
+    MappingResult,
+    Target,
+)
+
+MOCK_DIR = Path(__file__).parent / "mock_data"
+SAMPLE_DIR = Path(__file__).parent / "samples"
+MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+
+app = FastAPI(title="SourceReady API")
+# Lets a page running on any local port call the API directly.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
+)
+
+
+@cache
+def _mock(name: str):
+    return json.loads((MOCK_DIR / f"{name}.json").read_text())
+
+
+@app.get("/api/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/companies", response_model=CompanyList)
+def list_companies(q: str = "") -> CompanyList:
+    companies = [Company(**c) for c in _mock("companies")]
+    if q:
+        companies = [c for c in companies if q.lower() in c.name.lower()]
+    return CompanyList(items=companies, total=len(companies))
+
+
+@app.get("/api/companies/{company_id}", response_model=Company)
+def get_company(company_id: str) -> Company:
+    for c in _mock("companies"):
+        if c["id"] == company_id:
+            return Company(**c)
+    raise HTTPException(status_code=404, detail="Company not found")
+
+
+def _map(text: str, source_type: str, source_name: str) -> MappingResult:
+    if source_type != "profile":
+        raise HTTPException(status_code=422, detail="Only profile sources can be mapped.")
+    try:
+        return MappingResult(**map_with_ai_or_rules(read_table(text), source_name))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/mapping/sample", response_model=MappingResult)
+def map_sample() -> MappingResult:
+    """The Texas licence layout with invented people, so the page works without a file."""
+    return _map((SAMPLE_DIR / "tdlr_sample.csv").read_text(), "profile", "Texas licences")
+
+
+@app.post("/api/mapping", response_model=MappingResult)
+async def map_source(request: Request, source_type: str = "profile", source_name: str = "new source") -> MappingResult:
+    """Send the CSV itself as the request body."""
+    body = await request.body()
+    if len(body) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Send a sample of up to 50 MB.")
+    # The AI call takes a while, so it must not hold up other requests.
+    return await run_in_threadpool(_map, body.decode("utf-8", errors="replace"), source_type, source_name[:120])
+
+
+@app.get("/api/mapping/targets", response_model=list[Target])
+def list_targets() -> list[Target]:
+    """Our columns, for the dashboard's "Goes to" list."""
+    return [Target(**t) for t in all_targets()]
+
+
+@app.post("/api/mapping/approve", response_model=ApprovalResult)
+def approve_mapping(body: Approval) -> ApprovalResult:
+    try:
+        text = approval.ticket_text(body)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    approval.save(body)
+    return ApprovalResult(ticket_text=text)
+
+
+@app.post("/api/harvestability", response_model=HarvestResult)
+def check_harvestability(body: HarvestRequest) -> HarvestResult:
+    """Can we collect this source? Opens the link now, so it can take up to a minute."""
+    try:
+        return HarvestResult(**check_source(body.url))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/harvestability/examples", response_model=list[HarvestExample])
+def harvestability_examples() -> list[HarvestExample]:
+    """Saved results that need no internet."""
+    return [HarvestExample(**e) for e in _mock("harvestability")]
