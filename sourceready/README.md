@@ -1,18 +1,47 @@
 # Gapzilla (Team 12)
 
-Gapzilla helps product managers decide whether a new profile source is worth adding, before anyone
-builds it. One source goes through four steps, and nobody uploads the same data twice:
+**It eats talent gaps for breakfast.**
 
-1. **Find a source**: say which people you need and where, and get sources to check.
-2. **Harvestability**: can we collect it, and what is the best way?
-3. **Column mapping**: where does each column go?
-4. **Decision**: add it, maybe or skip it, with the reasons and next steps.
+**Idea:** find where Draup has too few profiles, find a source that can fill the gap, and decide if it is worth
+adding, before anyone builds it. We first submitted the idea as SourceReady.
+
+**Team:** Harshita R Vastrad, Cheedella Vamsi Kishore, Vinod Kumar, Chetan L
+
+## The problem
+
+Draup has few profiles for some jobs and places, such as frontline workers. That affects the talent pool, and also
+the estimates built on it. Finding a new source today means many searches by the data and product teams, a wait for
+the harvesting team to say if it can be collected, and then mapping its columns by hand.
+
+## What it does
+
+A product manager chooses the gap and approves. Gapzilla does the steps in between, and nobody uploads the same data twice:
+
+1. **Find a source**: pick one of 70 countries and see which job families miss the most people. A team of AI agents
+   then searches for sources: four scouts search, an analyst opens each source, a team lead decides, and a harvester
+   checks that it can be collected. You can also pick a source we have already researched.
+2. **Collection check**: can we collect it, and what is the best way?
+3. **Column mapping**: where does each column go in Draup? You approve the suggestions.
+4. **Decision**: add it, maybe or skip it, with the reasons, who we would add and what each profile would have. One
+   button then creates the Jira ticket, or opens it filled in.
+
+Gapzilla stops at the ticket. Engineers still load the data, and a person still reads the source's terms of use.
+
+## The impact
+
+| Today | With Gapzilla |
+|---|---|
+| People look for gaps one search at a time | Gaps are ranked by how many people are missing |
+| People search the web for sources by hand | Agents search and check sources. One saved run made 43 searches and shortlisted 1 of 54 sources in just over 5 minutes |
+| A source waits in a queue to learn if it can be collected | A first answer on the spot, with the best way to collect it |
+| Columns are mapped by hand | Columns are suggested, and a person approves them |
+| Problems show up after the work has started | Problems show up before anyone builds |
 
 ## What you need
 
 - Python 3.12 (`python3.12 --version`)
 - Node 22.12 or newer (`node --version`)
-- Google Chrome, so the harvestability check can open pages built by scripts (optional)
+- Google Chrome, so the collection check can open pages built by scripts (optional)
 - macOS or Linux, with `make`. On Windows, use WSL.
 
 You don't need an API key, a database or Draup's VPN. Without them, column mapping uses our rules
@@ -42,14 +71,17 @@ instead of AI, and the screen says so.
 
 ## Try it without keys or internet
 
-1. Open **Harvestability** and click the saved example **Texas licences**.
+1. Open **Collection check** and click the saved example **Texas licences**.
 2. Tick the approval box and click **Continue to column mapping**. The sample has invented people.
 3. Click **Approve all suggestions**, decide what is left, and click **Approve mapping**.
 4. Click **Continue to the decision**.
 
+To see the agents' work without keys, open **Find a source**, choose **United States of America** and
+**HVAC Service & Maintenance**, and open a saved run.
+
 ## Try it on a real source
 
-1. Open http://localhost:5173, say who you need, and click **Check this source** on a result. Or paste a link in **Harvestability**.
+1. Open http://localhost:5173, say who you need, and click **Check this source** on a result. Or paste a link in **Collection check**.
 2. Click **Continue**. The app takes a sample from the source itself: the first rows of a file, the data behind a
    page, or, for a website, everything on six people's own pages (up to 40 people when there is only a list). It only opens what the site allows bots to open. For anything
    else, add a CSV once and the next steps use it too.
@@ -139,10 +171,13 @@ To check it, run `make test-ai`. It lists anything missing, then makes one real 
 
 | Part | Needs |
 |---|---|
-| Find a source | AI keys. Saved examples need nothing |
-| Harvestability | Internet. AI keys and Chrome make it better |
+| Gap numbers for 70 countries | Nothing. They were measured on 17 December 2026 and saved |
+| Agent team | AI keys. A new run takes about 5 to 20 minutes. Saved runs need nothing |
+| Collection check | Internet. AI keys and Chrome make it better |
 | Column mapping | Nothing. AI keys make it better |
 | Decision | Nothing. It uses plain rules |
+| Jira ticket | The `JIRA_` settings in `backend/.env` |
+| Chrome extension | The backend and the dashboard running |
 
 ## How the pieces fit
 
@@ -151,15 +186,19 @@ backend/app/schemas.py      the API contract (Pydantic models)
 backend/app/main.py         the routes, all under /api
 backend/app/ai_mapping/     the AI column mapping; adapter.py connects it to the screen
 backend/app/mapping/        the rules used when AI isn't available, and the file checks
-backend/app/discover/       finds sources for the people you need
-backend/app/harvest/        the harvestability check, and the sample it passes on
+backend/app/discover/       ranks the gaps and finds sources; agents/ is the agent team
+backend/app/gap_data/       the saved gap numbers, one file per country
+backend/app/agent_store/    finished agent runs, so they can be opened again
+backend/app/page_cache.py   keeps slow answers, so the same question is quick the next time
+backend/app/harvest/        the collection check, and the sample it passes on
 backend/app/value/          compares a source with Draup's profiles; the dashboard does not use it now
 backend/app/mock_data/      JSON the routes return until the real source is wired in
 frontend/src/lib/types.ts   the same contract in TypeScript
 frontend/src/lib/api.ts     one typed function per endpoint
 frontend/src/lib/journey.tsx  the one source that is carried through the steps
 frontend/src/pages/         one file per screen
-frontend/src/components/    Draup platform look-alikes: Navbar, Panel, KeyMetrics, Tag, ...
+frontend/src/components/    shared pieces: Flow, GapFinder, AgentTeam, Combobox, ui, ...
+extension/                  the Chrome extension
 frontend/src/index.css      ADS colours, type scale, radii and shadows (Tailwind theme tokens)
 ```
 
@@ -175,18 +214,10 @@ frontend/src/index.css      ADS colours, type scale, radii and shadows (Tailwind
 Steps 2 and 3 can happen in parallel once step 1 is agreed, so the frontend never waits
 on the backend.
 
-## Looking like Draup
+## How it looks
 
-`frontend/src/index.css` carries the ADS (Aesir Design System) tokens, copied from the ADS
-Storybook at http://storybook.draup.technology: the colour palette, the named text, surface
-and border colours, the Inter type scale (body text is 14px), radii and shadows. Use those
-classes (`text-action`, `bg-surface`, `border-line`, `text-h1`, ...) rather than Tailwind's
-default colours, and the demo will match the app.
+The app is one guided flow with four steps and no top menu. `frontend/src/components/Flow.tsx` shows the steps.
 
-The page shell copies the platform too: the top navbar (logo, tabs, "Search Draup" with
-⌘K, AI and help icons, avatar), the lavender-header tables and the headline-number cards,
-measured from the ADS Storybook. They live in `frontend/src/components/`. For a component
-that isn't there yet, open it in the Storybook and copy its look.
-
-The logo is `frontend/public/draup-logo.svg`, copied from the ADS Storybook. If the file goes
-missing, the navbar falls back to a text wordmark.
+The colours, text sizes, corners and shadows are in `frontend/src/index.css`: a quiet, neutral palette with one
+indigo for actions. Use those classes (`text-heading`, `bg-surface`, `border-line`, `text-h1`, ...) rather than
+Tailwind's default colours. Build pages from the pieces in `frontend/src/components/ui.tsx`.
