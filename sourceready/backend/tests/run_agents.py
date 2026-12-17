@@ -112,6 +112,11 @@ for key in keys:
 hvac = runs.example("us-hvac")
 assert hvac["sources"][0]["decision"] == "shortlist" and "Connecticut" in hvac["sources"][0]["name"], hvac["sources"][0]["name"]
 assert runs.example("jp-construction-deep")["partners"], "the deep dive has partnership targets"
+# Our own live runs kept in the repo are saved runs too, newest first.
+ours = [e for e in runs.examples() if e["key"].startswith("run-")]
+assert {e["key"] for e in ours} >= {"run-44a4a7c8d7be", "run-f4fa55c3c476"}, ours
+assert runs.example("run-44a4a7c8d7be")["deep"] and runs.example("run-44a4a7c8d7be")["saved"]
+assert [e["finished"] for e in runs.examples()] == sorted((e["finished"] for e in runs.examples()), reverse=True)
 
 assert extract_json('Here you go: ```json\n{"a": 1}\n```') == {"a": 1}
 gaps.analyse = original

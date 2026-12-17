@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
 import type { AgentResult, AgentRun, AgentSource } from '../lib/types'
-import { PRIMARY, SECONDARY, SMALL } from './buttons'
+import { PRIMARY, SMALL, chip } from './buttons'
 import { KeyMetrics, LoadingState, Panel, SectionTitle, StateMessage, Tag } from './ui'
 
 // Step 1 of Find a source (on the Source tab): the agent team finds and vets sources for the chosen
@@ -28,6 +28,12 @@ const STAGES = [
   { id: 'harvester', label: 'Harvester checks collection' },
 ]
 const TOP = new Set(['shortlist', 'hold', 'needs_info'])
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+/** "2026-12-17 17:00:37" -> "17 Dec 17:00"; "2026-12-17" -> "17 Dec". */
+const when = (finished: string | null) => {
+  const m = finished?.match(/^\d{4}-(\d{2})-(\d{2})(?:[ T](\d{2}:\d{2}))?/)
+  return m ? `${Number(m[2])} ${MONTHS[Number(m[1]) - 1]}${m[3] ? ` ${m[3]}` : ''}` : 'Saved'
+}
 
 export default function AgentTeam({ country, family, run, onRun }: {
   country: string
@@ -37,7 +43,7 @@ export default function AgentTeam({ country, family, run, onRun }: {
   onRun: (run: string) => void
 }) {
   const examples = useQuery({ queryKey: ['agent-examples'], queryFn: api.agentExamples, staleTime: Infinity })
-  const saved = examples.data?.find((e) => e.country === country && e.family === family)
+  const saved = examples.data?.filter((e) => e.country === country && e.family === family) ?? []
   const savedKey = run.startsWith('saved:') ? run.slice(6) : ''
   const start = useMutation({ mutationFn: () => api.agentStart(country, family), onSuccess: (r) => onRun(r.id) })
   const live = useQuery({
@@ -73,12 +79,17 @@ export default function AgentTeam({ country, family, run, onRun }: {
         <button type="button" className={PRIMARY} disabled={start.isPending || running} onClick={() => start.mutate()}>
           <Bot size={16} aria-hidden /> {running ? 'The team is working…' : start.isPending ? 'Starting…' : 'Run the agent team'}
         </button>
-        {saved && (
-          <button type="button" className={SECONDARY} disabled={running} onClick={() => onRun(`saved:${saved.key}`)}>
-            <Sparkles size={15} aria-hidden /> Open the saved run from 17 Dec
-          </button>
-        )}
       </div>
+      {saved.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="mr-1 inline-flex items-center gap-1.5 text-small font-semibold text-muted"><Sparkles size={14} aria-hidden /> Saved runs</span>
+          {saved.map((e) => (
+            <button key={e.key} type="button" disabled={running} aria-pressed={run === `saved:${e.key}`} className={chip(run === `saved:${e.key}`)} onClick={() => onRun(`saved:${e.key}`)}>
+              {when(e.finished)} · {e.deep ? 'deep dive' : 'one scout'} · {e.counts.shortlisted ?? 0} shortlisted
+            </button>
+          ))}
+        </div>
+      )}
 
       {start.error && <StateMessage tone="error">Could not start the team: {start.error.message}</StateMessage>}
       {savedKey ? (
@@ -135,7 +146,7 @@ function Result({ result }: { result: AgentResult }) {
   return (
     <div className="animate-rise space-y-5">
       <p className="text-small text-muted">
-        {result.saved ? 'Saved run from 17 Dec 2026' : `Run finished ${result.finished ?? ''}`}
+        {result.saved ? `Saved run · ${when(result.finished)}` : `Run finished ${result.finished ?? ''}`}
         {result.deep && ' · deep dive'}
         {result.cost_usd != null && ` · cost $${result.cost_usd.toFixed(2)}`}
       </p>

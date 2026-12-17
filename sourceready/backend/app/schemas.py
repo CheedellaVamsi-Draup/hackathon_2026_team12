@@ -382,11 +382,15 @@ class AgentRun(BaseModel):
 
 
 class AgentExample(BaseModel):
+    """A saved run: Chetan's from 17 Dec, or one of ours kept in the repo."""
+
     key: str
     country: str
     family: str
     deep: bool
     counts: dict[str, int]
+    finished: str | None
+    cost_usd: float | None
 
 
 class ValueRequest(BaseModel):

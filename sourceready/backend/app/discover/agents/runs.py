@@ -73,10 +73,15 @@ def get(run_id: str) -> dict | None:
 
 @lru_cache(maxsize=1)
 def _saved() -> dict[str, dict]:
-    """Chetan's 17 Dec runs, one example per brief, by key."""
+    """The saved runs, by key: Chetan's 17 Dec runs (his pipeline.json, one example per brief) and our own
+    live runs copied from backend/data/agent_runs/ (a run's state with its result, as live-<id>.json)."""
     out = {}
     for path in sorted(SAVED.glob("*.json")):
         run = json.loads(path.read_text())
+        if run.get("result"):  # one of ours
+            result = run["result"] | {"key": f"run-{run['id']}", "saved": True, "deep": bool(run.get("deep"))}
+            out[result["key"]] = result
+            continue
         for entry in run.get("briefs", []):
             result = to_result(entry, run if len(run["briefs"]) == 1 else {}, saved=True)
             result["finished"] = result["finished"] or "2026-12-17"
@@ -85,8 +90,10 @@ def _saved() -> dict[str, dict]:
 
 
 def examples() -> list[dict]:
-    return [{"key": r["key"], "country": r["country"], "family": r["family"], "deep": r["deep"], "counts": r["counts"]}
-            for r in _saved().values()]
+    """Newest first, so a family's latest saved run is offered first."""
+    runs = sorted(_saved().values(), key=lambda r: r["finished"] or "", reverse=True)
+    return [{"key": r["key"], "country": r["country"], "family": r["family"], "deep": r["deep"], "counts": r["counts"],
+             "finished": r["finished"], "cost_usd": r.get("cost_usd")} for r in runs]
 
 
 def example(key: str) -> dict | None:

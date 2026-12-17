@@ -284,12 +284,15 @@ export interface AgentRun {
   result: AgentResult | null
 }
 
+/** A saved run: Chetan's from 17 Dec, or one of ours kept in the repo. Newest first. */
 export interface AgentExample {
   key: string
   country: string
   family: string
   deep: boolean
   counts: Record<string, number>
+  finished: string | null
+  cost_usd: number | null
 }
 
 export interface Sample {
