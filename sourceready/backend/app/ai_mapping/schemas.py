@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field, model_validator
 
-MAX_SAMPLE_ROWS = 20
+MAX_SAMPLE_ROWS = 30  # profiler.ANALYSIS_ROWS: the rows the mapping looks at
 
 TransformType = Literal[
     "direct",            # copy the value as is
@@ -70,6 +70,8 @@ class UnmappedField(BaseModel):
 class MapResponse(BaseModel):
     source_name: str
     model: str
+    source_summary: str = Field("", description="What one record is, and how well the file fits profile data")
+    looks_like_profiles: Optional[bool] = None
     mappings: List[ColumnMapping]
     unmapped_source_fields: List[UnmappedField]
     unfilled_dpd_columns: List[str]

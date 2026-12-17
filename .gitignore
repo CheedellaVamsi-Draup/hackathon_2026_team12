@@ -16,3 +16,5 @@ out/
 eval/inputs/
 # Claude's raw evaluation answers (reasons can quote real sample values)
 eval/results/*/raw/
+# Real TDLR licence records (names, phones) used to try SourceReady: never commit
+tdlr_*.csv

@@ -17,7 +17,7 @@ from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
 from .harvest.sample import NoSample, take
 from .mapping import approval
-from .mapping.profiler import read_table
+from .mapping.profiler import read_sample, read_table
 from .value.compare import PLACES, compare
 from .value.draup import NotConnected
 from .schemas import (
@@ -82,7 +82,8 @@ def _map(text: str, source_type: str, source_name: str) -> MappingResult:
     if source_type != "profile":
         raise HTTPException(status_code=422, detail="Only profile sources can be mapped.")
     try:
-        return MappingResult(**map_with_ai_or_rules(read_table(text), source_name))
+        # The mapping looks at 30 rows picked from the whole file (profiler.read_sample).
+        return MappingResult(**map_with_ai_or_rules(read_sample(text), source_name))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -100,7 +101,8 @@ async def map_source(request: Request, source_type: str = "profile", source_name
     if len(body) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Send a sample of up to 50 MB.")
     # The AI call takes a while, so it must not hold up other requests.
-    return await run_in_threadpool(_map, body.decode("utf-8", errors="replace"), source_type, source_name[:120])
+    # utf-8-sig drops a byte-order mark, which would otherwise stick to the first column's name.
+    return await run_in_threadpool(_map, body.decode("utf-8-sig", errors="replace"), source_type, source_name[:120])
 
 
 @app.get("/api/mapping/targets", response_model=list[Target])

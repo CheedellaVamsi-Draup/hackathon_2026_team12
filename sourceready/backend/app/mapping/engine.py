@@ -1,9 +1,12 @@
 """Map a source's columns to ours, using the column name AND the values inside it.
 
-Every column ends as one of:
-  map   - we know where it goes
-  skip  - we know we don't need it
-  review - we can't tell; a person (or the AI step) decides. `needs_ai` lists these.
+Every column of the file is in the result, as one of two decisions:
+  mapped         - it has a target. `confidence` says how sure we are; "none" means a person
+                   should check it.
+  left_to_decide - no target yet. A person (or the AI step) decides; a column nobody maps is
+                   not loaded. `needs_ai` lists these.
+There is no "not needed": a column we think has no place in a profile is left to decide, with
+the reason, so the person can still map it.
 """
 
 import json
@@ -17,6 +20,8 @@ TARGETS_DIR = Path(__file__).parent / "targets"
 NAME_SCORE, VALUES_FIT, VALUES_CLASH = 0.6, 0.35, -0.45
 HIGH, ACCEPT = 0.9, 0.5
 ALMOST_EMPTY = 0.05
+# A column unique in fewer rows than this says nothing about the whole file, so no key is offered.
+MIN_ROWS_FOR_KEY = 200
 
 
 @cache
@@ -92,23 +97,26 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
     targets = {t["id"]: t for t in spec["targets"]}
     out: dict[str, dict] = {}
     candidates: dict[str, list[tuple[float, Column, str]]] = {t: [] for t in targets}
+    # Each column's best-scoring target, used as a guess when nothing better maps it.
+    guesses: dict[str, tuple[float, str]] = {}
 
     for col in table.columns:
         out[col.name] = {
-            "source_column": col.name, "decision": "review", "targets": [], "confidence": "none",
+            "source_column": col.name, "decision": "left_to_decide", "targets": [], "confidence": "none",
             "reason": "", "how": "", "warnings": [], "fill_pct": round(100 * col.fill, 1),
             "distinct": col.distinct, "examples": col.examples,
         }
         row = out[col.name]
         scored = sorted(((*_score(col, t), t["id"]) for t in spec["targets"]), key=lambda s: -s[0])
         best, why, target_id = scored[0]
+        guesses[col.name] = (best, target_id)
         skip = next((s["why"] for s in spec["skip"] if re.search(s["names"], col.key)), None)
         if col.fill < ALMOST_EMPTY:
-            row.update(decision="skip", confidence="high", reason=f"Only {_pct(col.fill)} of rows have a value." if col.filled else "Every row is empty.")
+            row.update(reason=f"Only {_pct(col.fill)} of rows have a value." if col.filled else "Every row is empty.")
         elif best >= ACCEPT:
             candidates[target_id].append((best, col, why))
         elif skip:
-            row.update(decision="skip", confidence="high", reason=skip)
+            row.update(reason=skip)
         else:
             row["reason"] = why or "The name doesn't match any of our columns."
 
@@ -132,38 +140,44 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
                         or (_is_bare(col.key) and _is_bare(winner.key)))
             is_part = target.get("parts") and together and _part_kind(col.key) != _part_kind(winner.key)
             if is_part and "same_group_as" in target and col.fill < 0.3 * winner.fill:
-                row.update(decision="skip", confidence="medium",
-                           reason=f"Only {_pct(col.fill)} of rows have a value, against {_pct(winner.fill)} for "
+                row.update(reason=f"Only {_pct(col.fill)} of rows have a value, against {_pct(winner.fill)} for "
                                   f"{winner.name}. It could fill gaps later.")
             elif col is winner or is_part:
                 chosen.setdefault(target_id, []).append(col)
-                row.update(decision="map", targets=[target_id], reason=why, how=target.get("how", ""),
+                row.update(decision="mapped", targets=[target_id], reason=why, how=target.get("how", ""),
                            confidence="high" if score >= HIGH and col.fill >= 0.3 else "medium")
             else:
                 extra = " It belongs to the same group as the company column." if prefix and _prefix(winner.key) == prefix else ""
-                row.update(decision="skip", confidence="medium",
-                           reason=f"{winner.name} is the better fit for {target['label']}.{extra}")
+                row.update(reason=f"{winner.name} is the better fit for {target['label']}.{extra}")
 
     # Location waits for the company, so both come from the same group of columns.
     for target_id in sorted(candidates, key=lambda t: "same_group_as" in targets[t]):
         if candidates[target_id]:
             choose(target_id, candidates[target_id])
 
-    # No column of its own (a licence file has no job title): use the next best one.
+    # No column of its own (a licence file has no job title): say which column could also fill
+    # it. A column keeps one target, so this is a note for the person, not a second target.
     for target_id, target in targets.items():
         if target_id in chosen:
             continue
         for other in target.get("fallback_from", []):
             if other in chosen:
                 col = chosen[other][0]
-                chosen[target_id] = [col]
-                row = out[col.name]
-                row["targets"].append(target_id)
-                row["confidence"] = "medium"
-                row["warnings"].append(
-                    f"The source has no {target['label'].lower()} column, so this also fills it. "
-                    f"It has {col.distinct} different values: check that each one reads like a {target['label'].lower()}.")
+                out[col.name]["warnings"].append(
+                    f"The source has no {target['label'].lower()} column. This one could fill it too: change it "
+                    f"to {target['label']} if that matters more. It has {col.distinct} different values.")
                 break
+
+    # Every column with a value gets one target: the best-scoring one when nothing above picked
+    # it, marked for a person to check. Only a column with no value at all is left to decide.
+    for col in table.columns:
+        row = out[col.name]
+        best, target_id = guesses[col.name]
+        if row["targets"] or not col.filled or best <= 0:
+            continue
+        label = targets[target_id]["label"]
+        row.update(decision="mapped", targets=[target_id], confidence="none",
+                   reason=f"{row['reason']} Best guess from the name and values: {label}.".strip())
 
     warnings = []
     name = chosen.get("fullName", [])
@@ -194,8 +208,8 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
         warnings.append(f"{table.uneven_rows:,} rows have more or fewer values than the header. "
                         "Their later columns may be shifted.")
 
-    mapped = [c for c in table.columns if out[c.name]["decision"] == "map"]
-    key = _find_key(table, mapped)
+    mapped = [c for c in table.columns if out[c.name]["decision"] == "mapped"]
+    key = _find_key(table, mapped) if table.rows >= MIN_ROWS_FOR_KEY else []
     if key:
         note = f"{' + '.join(key)} is unique in these {table.rows:,} rows. Check it on the full file before using it as the key."
         categories = _key_parts(table, mapped)[1]
@@ -205,10 +219,10 @@ def map_table(table: Table, source_type: str = "profile") -> dict:
     missing = [t["label"] for t in spec["targets"] if t.get("core") and t["id"] not in chosen]
     rows = [out[c.name] for c in table.columns]
     return {
-        "source_type": source_type, "rows_checked": table.rows, "columns": rows,
-        "missing_core": missing, "unique_key": key, "warnings": warnings,
-        "needs_ai": [r["source_column"] for r in rows if r["decision"] == "review"],
-        "summary": {d: sum(r["decision"] == d for r in rows) for d in ("map", "skip", "review")},
+        "source_type": source_type, "rows_checked": table.rows, "rows_in_file": table.rows_in_file or table.rows,
+        "columns": rows, "missing_core": missing, "unique_key": key, "warnings": warnings,
+        "needs_ai": [r["source_column"] for r in rows if r["decision"] == "left_to_decide"],
+        "summary": {d: sum(r["decision"] == d for r in rows) for d in ("mapped", "left_to_decide")},
     }
 
 

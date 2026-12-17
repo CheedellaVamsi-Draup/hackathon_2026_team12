@@ -6,13 +6,12 @@ from functools import cache
 from importlib.util import find_spec
 
 from ..mapping.engine import load_targets, map_table
-from ..mapping.profiler import Table, value_kind
+from ..mapping.profiler import ANALYSIS_ROWS, Table, pick_rows, value_kind
 from .catalog import target_columns
 from .mapper import map_source
 from .schemas import ColumnMapping, MapRequest, MapResponse
 
 log = logging.getLogger(__name__)
-SAMPLE_ROWS = 10
 HIDDEN = {"email": "person@example.com", "phone": "555-0100"}
 # The same column under the name our rules already use.
 OUR_ID = {
@@ -37,6 +36,10 @@ HOW = {
 }
 
 
+def plural(n: int, word: str) -> str:
+    return f"{n:,} {word}{'' if n == 1 else 's'}"
+
+
 def _words(name: str) -> str:
     text = re.sub(r"[_.]+", " ", re.sub(r"([a-z])([A-Z])", r"\1 \2", name)).lower().replace("i18n", "")
     return re.sub(r"\s+", " ", text).strip().capitalize()
@@ -56,28 +59,10 @@ def all_targets() -> list[dict]:
     return targets
 
 
-def sample_rows(rows: list[tuple], size: int = SAMPLE_ROWS) -> list[int]:
-    """Which rows the AI sees, in file order. Half are the fullest rows, so it sees what every
-    column can hold; half are spread evenly through the file, so it also sees ordinary rows.
-    Fullest rows alone can mislead: in a licence file they are the businesses, which have an
-    address and phone filled in, though most rows are people."""
-    by_fullness = sorted(range(len(rows)), key=lambda i: -sum(bool(v) for v in rows[i]))
-    picked = by_fullness[: (size + 1) // 2]
-    spread = size - len(picked)
-    if spread and rows:
-        step = len(rows) / spread
-        for k in range(spread):
-            i = int(k * step + step / 2)  # the middle of each slice of the file
-            while i in picked and i + 1 < len(rows):
-                i += 1
-            if i not in picked:
-                picked.append(i)
-    for i in by_fullness:  # a short file: top up with the next fullest
-        if len(picked) >= min(size, len(rows)):
-            break
-        if i not in picked:
-            picked.append(i)
-    return sorted(picked)
+def sample_rows(rows: list[tuple], size: int = ANALYSIS_ROWS) -> list[int]:
+    """Which rows the AI sees: the same rule as profiler.pick_rows. A table from read_sample
+    already holds only those rows, so the AI sees all of them, the same rows the rules saw."""
+    return pick_rows([sum(bool(v) for v in row) for row in rows], size)
 
 
 def build_request(table: Table, source_name: str) -> MapRequest:
@@ -89,7 +74,9 @@ def build_request(table: Table, source_name: str) -> MapRequest:
     def clean(column, value: str):
         if not value:
             return None
-        if re.search(r"phone|mobile|(^|_)tel(_|$)|fax", column.key):
+        # A phone column's number is hidden, but not a flag in it ("Phone-same or not": Y/N),
+        # or the AI would read the flag as a phone number.
+        if re.search(r"phone|mobile|(^|_)tel(_|$)|fax", column.key) and len(re.findall(r"\d", value)) >= 7:
             return HIDDEN["phone"]
         if re.search(r"address|street", column.key):
             return re.sub(r"\d", "1", value[:200])
@@ -118,37 +105,60 @@ def to_result(table: Table, answer: MapResponse) -> dict:
     names = {c.name for c in table.columns}
     known = {t["id"] for t in all_targets()}
     picks: dict[str, list[tuple[str, ColumnMapping]]] = {}
+    # AI suggestions our checks threw away, so the page can say why a column has none.
+    dropped = list(answer.dropped)
     for m in answer.mappings:
         for source, target in _goes_to(m, names):
-            if source in names and target in known and target not in [t for t, _ in picks.get(source, [])]:
+            if source not in names:
+                dropped.append(f"{target}: the AI named '{source}', which is not a column in the file")
+            elif target not in known:
+                dropped.append(f"{source}: the AI chose '{target}', which is not in our column list")
+            elif target not in [t for t, _ in picks.get(source, [])]:
                 picks.setdefault(source, []).append((target, m))
     reasons = {u.source_field: u.reason for u in answer.unmapped_source_fields}
 
+    # One target per column: when the AI gave a column several, keep the one it is surest of
+    # (the first it gave, on a tie).
+    for source, options in picks.items():
+        picks[source] = [max(options, key=lambda option: option[1].confidence)]
+
     for row in rules["columns"]:
-        by_rules, rule_warnings = set(row["targets"]), row["warnings"]
+        by_rules, rule_warnings, rule_reason = set(row["targets"]), row["warnings"], row["reason"]
         picked = picks.get(row["source_column"], [])
+        ai_reason = reasons.get(row["source_column"], "")
+        if ai_reason == "not used by any mapping":
+            ai_reason = ""
         row.update(targets=[t for t, _ in picked], how="", warnings=[])
-        if picked:
-            sure = min(m.confidence for _, m in picked)
-            review = any(m.dpd_column in answer.needs_review for _, m in picked)
-            row["confidence"] = "none" if review else "high" if sure >= 0.85 else "medium"
-            row["decision"] = "review" if review else "map"
-            row["reason"] = " ".join(dict.fromkeys(m.reason for _, m in picked))
-            row["how"] = " ".join(dict.fromkeys(m.notes or HOW.get(m.transform, "") for _, m in picked)).strip()
+        if not row["fill_pct"]:
+            # Nothing in it to map, whatever the AI said: left to decide, shown as empty.
+            row.update(targets=[], decision="left_to_decide", confidence="none",
+                       reason=f"Empty in the {plural(table.rows, 'row')} checked.")
+        elif picked:
+            # A target makes it mapped; how sure the AI is goes in confidence only ("none": check it).
+            (_, m), = picked
+            review = m.dpd_column in answer.needs_review
+            row["confidence"] = "none" if review else "high" if m.confidence >= 0.85 else "medium"
+            row["decision"] = "mapped"
+            row["reason"] = m.reason
+            row["how"] = (m.notes or HOW.get(m.transform, "")).strip()
             # Our checks of the values still hold when the AI picked the same place.
             if by_rules and by_rules <= set(row["targets"]):
                 row["warnings"] = rule_warnings
-        elif row["source_column"] in reasons and reasons[row["source_column"]] != "not used by any mapping":
-            row.update(decision="skip", confidence="high", reason=reasons[row["source_column"]])
+        elif by_rules:
+            # The AI gave it no column, but it has values: our rules' best guess, for a person to check.
+            row.update(targets=sorted(by_rules)[:1], decision="mapped", confidence="none", warnings=rule_warnings,
+                       reason=" ".join(r for r in (ai_reason or "The AI gave it no column.", rule_reason) if r))
         else:
-            row.update(decision="review", confidence="none", reason="The AI did not say where this column goes.")
+            row.update(decision="left_to_decide", confidence="none",
+                       reason=ai_reason or "The AI did not say where this column goes, and its name matches none of ours.")
 
     used = {t for row in rules["columns"] for t in row["targets"]}
     rules["missing_core"] = [t["label"] for t in all_targets() if t["core"] and t["id"] not in used]
     rules["needs_ai"] = []
-    rules["summary"] = {d: sum(r["decision"] == d for r in rules["columns"]) for d in ("map", "skip", "review")}
-    return rules | {"method": "ai", "method_note": f"Mapped by AI ({answer.model}) from {min(SAMPLE_ROWS, table.rows)} rows.",
-                    "draft_code": answer.mapper_dict}
+    rules["summary"] = {d: sum(r["decision"] == d for r in rules["columns"]) for d in ("mapped", "left_to_decide")}
+    return rules | {"method": "ai", "method_note": f"Mapped by AI ({answer.model}) from {plural(min(ANALYSIS_ROWS, table.rows), 'row')}.",
+                    "draft_code": answer.mapper_dict, "source_summary": answer.source_summary,
+                    "looks_like_profiles": answer.looks_like_profiles, "dropped": dropped}
 
 
 def _why_not(exc: Exception) -> str:

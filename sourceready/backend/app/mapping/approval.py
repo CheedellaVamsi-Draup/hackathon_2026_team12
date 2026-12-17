@@ -14,13 +14,13 @@ APPROVED_DIR = Path(__file__).parents[2] / "data" / "approved"
 def ticket_text(approval: Approval) -> str:
     labels = {t["id"]: t["label"] for t in all_targets()}
     mapped = [c for c in approval.columns if c.targets]
-    skipped = [c for c in approval.columns if not c.targets]
+    unmapped = [c for c in approval.columns if not c.targets]
     unknown = {t for c in mapped for t in c.targets} - labels.keys()
     if unknown:
         raise ValueError(f"Not one of our columns: {', '.join(sorted(unknown))}.")
     lines = [f"Add new {approval.source_type} source: {approval.source_name}", "",
              f"Checked on {approval.rows_checked:,} sample rows. "
-             f"{len(mapped)} columns to load, {len(skipped)} not needed.", "", "Columns to load"]
+             f"{len(mapped)} columns to load, {len(unmapped)} not mapped.", "", "Columns to load"]
     for c in mapped:
         goes_to = " and ".join(f"{labels[t]} ({t})" for t in c.targets)
         lines.append(f"- {c.source_column} -> {goes_to}" + (f". {c.how}" if c.how else ""))
@@ -31,8 +31,8 @@ def ticket_text(approval: Approval) -> str:
         lines += ["", f"Missing from this source: {', '.join(missing)}"]
     if approval.warnings:
         lines += ["", "Check before loading", *(f"- {w}" for w in approval.warnings)]
-    if skipped:
-        lines += ["", "Not needed", "; ".join(c.source_column for c in skipped)]
+    if unmapped:
+        lines += ["", "Not mapped (not loaded)", "; ".join(c.source_column for c in unmapped)]
     return "\n".join(lines)
 
 

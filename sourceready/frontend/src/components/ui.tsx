@@ -69,25 +69,54 @@ export type Metric = {
   value: string
   icon: LucideIcon
   tone: keyof typeof TONES
+  /** Makes the card a button, such as one that shows the items behind the number. */
+  onClick?: () => void
+  /** A clickable card that is selected now. */
+  active?: boolean
 }
 
-/** A row of headline numbers, each on its own small card. */
-export function KeyMetrics({ title, metrics }: { title: string; metrics: Metric[] }) {
+const CARD = 'flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-mid'
+
+/** A row of headline numbers, each on its own small card. `hint` says what clicking a card does. */
+export function KeyMetrics({ title, hint, metrics }: { title: string; hint?: string; metrics: Metric[] }) {
   return (
     <section>
-      <SectionTitle>{title}</SectionTitle>
-      <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${metrics.length > 2 ? 'xl:grid-cols-4' : ''}`}>
-        {metrics.map(({ label, value, icon: Icon, tone }) => (
-          <Panel key={label} className="flex items-start gap-3 p-4 transition hover:-translate-y-0.5 hover:shadow-mid">
-            <span className={`flex size-10 shrink-0 items-center justify-center rounded-md ring-4 ${TONES[tone]}`}>
-              <Icon size={20} aria-hidden />
-            </span>
-            <div className="min-w-0">
-              <div className="font-display text-h2 font-bold break-words text-ink-strong sm:text-h1">{value}</div>
-              <div className="text-general text-muted">{label}</div>
-            </div>
-          </Panel>
-        ))}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+        <SectionTitle>{title}</SectionTitle>
+        {hint && <p className="mb-3 text-small text-muted">{hint}</p>}
+      </div>
+      <div className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${metrics.length === 3 ? 'xl:grid-cols-3' : metrics.length > 3 ? 'xl:grid-cols-4' : ''}`}>
+        {metrics.map(({ label, value, icon: Icon, tone, onClick, active }) => {
+          const body = (
+            <>
+              <span className={`flex size-10 shrink-0 items-center justify-center rounded-md ring-4 ${TONES[tone]}`}>
+                <Icon size={20} aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-h2 font-bold break-words text-ink-strong sm:text-h1">{value}</span>
+                <span className="block text-general text-muted">{label}</span>
+              </span>
+              {onClick && (
+                <span className={`self-center text-small font-semibold ${active ? 'text-action' : 'text-disabled'}`}>{active ? 'Showing' : 'View'}</span>
+              )}
+            </>
+          )
+          return onClick ? (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={!!active}
+              onClick={onClick}
+              className={`${CARD} w-full cursor-pointer rounded-lg border bg-surface text-left shadow-low focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                active ? 'border-primary-300 ring-4 ring-primary-100' : 'border-line/80 hover:border-primary-200'
+              }`}
+            >
+              {body}
+            </button>
+          ) : (
+            <Panel key={label} className={CARD}>{body}</Panel>
+          )
+        })}
       </div>
     </section>
   )

@@ -32,7 +32,7 @@ def main() -> int:
     result = map_with_ai_or_rules(read_table(SAMPLE.read_text(encoding="utf-8")), "Texas licences")
     print(result["method_note"])
     for c in result["columns"]:
-        print(f"{c['decision']:6} {c['confidence']:6} {c['source_column'][:38]:38} {', '.join(c['targets'])}")
+        print(f"{c['decision']:14} {c['confidence']:6} {c['source_column'][:38]:38} {', '.join(c['targets'])}")
     print("\nLIVE AI WORKS" if result["method"] == "ai" else "\nThe AI did not run, so these are the fallback rules.")
     return 0 if result["method"] == "ai" else 1
 

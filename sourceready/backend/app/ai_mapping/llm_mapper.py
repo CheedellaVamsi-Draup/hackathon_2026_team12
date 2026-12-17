@@ -5,14 +5,17 @@ uses), with the AWS credentials in .env. It is a Claude Platform on AWS key, so 
 with the SDK's AnthropicAWS client in the bigdata workspace, as the wrapper does. No gateway
 tunnel is needed.
 
-The DPD catalog goes in the system prompt; the source's columns and sample rows go in the
-user message. Structured outputs constrain the reply to a JSON schema, and `dpd_column` is an
-enum of the catalog's columns, so Claude cannot invent a DPD column.
+The prompt text lives only in prompts/system.md and prompts/user.md; edit it there. Both are
+read on every call, so a change applies to the next mapping without a restart. The DPD catalog
+is appended to the system prompt; the source's columns and sample rows fill the user prompt's
+{{placeholders}}. Structured outputs constrain the reply to a JSON schema, and `dpd_column` is
+an enum of the catalog's columns, so Claude cannot invent a DPD column.
 """
 
 import json
 import os
 from functools import lru_cache
+from pathlib import Path
 from typing import List
 
 import anthropic
@@ -31,6 +34,7 @@ AWS_REGION = "us-east-2"
 WORKSPACE_ID = "wrkspc_01VAgd8D4v7dxjVPgmZmr9pr"
 MAX_TOKENS = 16000
 TIMEOUT = 120  # seconds before the call is given up and the rules are used
+PROMPTS = Path(__file__).parent / "prompts"
 
 TRANSFORMS = [
     "direct", "nested_path", "array_of_struct", "struct", "split_string",
@@ -78,54 +82,26 @@ def output_schema(dpd_columns: List[str]) -> dict:
             "reason": {"type": "string"},
         },
     }
+    # The summary comes first, so Claude says what the file is before mapping it.
     return {
         "type": "object",
         "additionalProperties": False,
-        "required": ["mappings", "unmapped_source_fields"],
+        "required": ["source_summary", "looks_like_profiles", "mappings", "unmapped_source_fields"],
         "properties": {
+            "source_summary": {"type": "string"},
+            "looks_like_profiles": {"type": "boolean"},
             "mappings": {"type": "array", "items": mapping},
             "unmapped_source_fields": {"type": "array", "items": unmapped},
         },
     }
 
 
-INSTRUCTIONS = """You map a new people-profile data source onto Draup's DPD profile table.
-
-DPD is the unified table every profile source lands in. Today an engineer writes each
-source's mapping by hand; you propose it instead. Below is the list of DPD columns a source
-may fill directly, with what each holds and the source field names earlier sources used for
-it (`seen_as`, examples only). Columns the pipeline derives later are excluded and must not
-be proposed.
-
-You will receive the new source's columns and up to 20 sample records. Decide, for every
-DPD column the source can fill, which source field(s) fill it and how.
-
-Rules
-- Only propose a DPD column when the sample values support it. Read the values, not just
-  the names: a field called `title` holding "Cardiology" is a specialty, a field holding
-  linkedin.com/in URLs is publicLink whatever it is called.
-- One source field may fill more than one DPD column (e.g. one list of all jobs fills both
-  currentPositions and pastPositions; the pipeline splits them by end date).
-- source_fields: the source field names exactly as they appear in the records. Use a dotted
-  path for a value inside an object (profile.full_name).
-- transform: how the value becomes the DPD value.
-    direct          copy as is
-    nested_path     read a nested value (source_fields holds the dotted path)
-    array_of_struct a list of objects; fill sub_fields with one entry per DPD struct field,
-                    source_field relative to one list item (company, date.start)
-    struct          one object; sub_fields as above
-    split_string    a delimited string becomes a list (say the delimiter in notes)
-    wrap_in_array   one value becomes a one-element list
-    combine_fields  several source fields make one value (say how in notes)
-    parse_date      a date/time needing parsing or reformatting (give the format in notes)
-    other           anything else (describe it in notes)
-- sub_fields: only for array_of_struct and struct, using the DPD struct field names listed
-  under that column's `fields`. Empty list otherwise.
-- confidence: 0 to 1. Below 0.7 means a person should check it.
-- reason: one short sentence citing what in the data supports the mapping.
-- unmapped_source_fields: every source field you did not use, with a short reason
-  (internal id, no DPD column for it, derived later by the pipeline, ...).
-"""
+def _prompt(name: str, **values: str) -> str:
+    """prompts/<name>.md with each {{key}} replaced. Read on every call, so edits apply at once."""
+    text = (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
+    for key, value in values.items():
+        text = text.replace("{{" + key + "}}", value)
+    return text
 
 
 def system_prompt() -> str:
@@ -135,7 +111,7 @@ def system_prompt() -> str:
     )
     excluded = ", ".join(catalog.get("derived_columns_excluded", []))
     return (
-        f"{INSTRUCTIONS}\n"
+        f"{_prompt('system')}\n"
         f"Derived DPD columns (never propose these): {excluded}\n\n"
         f"<dpd_columns>\n{catalog_text}</dpd_columns>"
     )
@@ -143,12 +119,12 @@ def system_prompt() -> str:
 
 def user_message(request: MapRequest) -> str:
     columns = [c.model_dump(exclude_none=True) for c in request.columns]
-    return (
-        f"Source name: {request.source_name}\n\n"
-        f"<source_columns>\n{json.dumps(columns, indent=2, default=str)}\n</source_columns>\n\n"
-        f"<sample_rows count=\"{len(request.sample_rows)}\">\n"
-        f"{json.dumps(request.sample_rows, indent=2, default=str)}\n</sample_rows>\n\n"
-        "Propose the mapping."
+    return _prompt(
+        "user",
+        source_name=request.source_name,
+        source_columns=json.dumps(columns, indent=2, default=str),
+        row_count=str(len(request.sample_rows)),
+        sample_rows=json.dumps(request.sample_rows, indent=2, default=str),
     )
 
 

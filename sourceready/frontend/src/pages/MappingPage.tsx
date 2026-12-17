@@ -1,5 +1,5 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, Code2, Copy, KeyRound, MinusCircle, Pencil, Sparkles, TriangleAlert, Upload, X } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowRight, ArrowRightLeft, Check, CheckCheck, ChevronDown, CircleHelp, Copy, FileText, Pencil, SearchX, Sparkles, Trash2, TriangleAlert, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { INPUT, PRIMARY, SECONDARY, SMALL } from '../components/buttons'
@@ -15,11 +15,27 @@ const CONFIDENCE = {
   medium: { label: 'Medium', className: 'border-warning-100 bg-warning-50 text-warning-600', dot: 'bg-warning-500' },
   none: { label: 'Not sure', className: 'border-error-100 bg-error-50 text-error-600', dot: 'bg-error-500' },
 }
+const DETAILS = 'group rounded-lg border border-line/80 bg-surface px-5 py-4 shadow-low'
+const SUMMARY = 'flex cursor-pointer items-center gap-2 font-semibold text-action'
+
+const plural = (n: number, word: string) => `${n.toLocaleString('en-US')} ${word}${n === 1 ? '' : 's'}`
+
+/** Records in a CSV, not lines: a quoted value can span several lines. */
+function countRecords(csv: string): number {
+  let lines = 0
+  let quoted = false
+  for (const ch of csv.trimEnd()) {
+    if (ch === '"') quoted = !quoted
+    else if (ch === '\n' && !quoted) lines++
+  }
+  return lines // the header line is not counted: it ends with the first newline
+}
 
 /** Uses the sample the last step took. Adding a file is only for sources we can't sample. */
 export default function MappingPage() {
   const input = useRef<HTMLInputElement>(null)
-  const { journey, start, update } = useJourney()
+  const { journey, start, update, clear } = useJourney()
+  const queryClient = useQueryClient()
   const targets = useQuery({ queryKey: ['mapping-targets'], queryFn: api.mappingTargets })
   const sample = journey?.sample
   const map = useQuery({
@@ -38,8 +54,8 @@ export default function MappingPage() {
   const addFile = useMutation({
     mutationFn: async (file: File) => {
       const csv = await file.text()
-      const rows = csv.trimEnd().split('\n').length - 1
-      return { name: file.name.replace(/\.[^.]+$/, ''), sample: { csv, rows, note: `${rows.toLocaleString('en-US')} rows from ${file.name}`, invented: false } }
+      const rows = countRecords(csv)
+      return { name: file.name.replace(/\.[^.]+$/, ''), sample: { csv, rows, note: `${plural(rows, 'row')} from ${file.name}`, invented: false } }
     },
     onSuccess: ({ name, sample: added }) => {
       // A file for the source being looked at stays with it. Otherwise it starts a new one.
@@ -56,6 +72,17 @@ export default function MappingPage() {
   })
   const error = map.error ?? addFile.error ?? example.error
 
+  // Drops the file and everything worked out from it, so the next file replaces it.
+  const removeSample = () => {
+    addFile.reset()
+    // Forget the answer too: adding the same file again asks the mapper afresh.
+    queryClient.removeQueries({ queryKey: ['mapping'] })
+    const found = journey && (journey.harvest || journey.url || journey.example || journey.need)
+    // A source that only came from a file was named after it, so it goes too.
+    if (found) update({ sample: undefined, sampleProblem: undefined, mapping: undefined, columns: undefined, missing: undefined, value: undefined })
+    else clear()
+  }
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -67,9 +94,11 @@ export default function MappingPage() {
               <Sparkles size={15} aria-hidden /> Try the Texas example
             </button>
           )}
-          <button type="button" className={SECONDARY} disabled={map.isFetching} onClick={() => input.current?.click()}>
-            <Upload size={16} /> {sample ? 'Use another file' : 'Add a CSV file'}
-          </button>
+          {!sample && (
+            <button type="button" className={SECONDARY} disabled={addFile.isPending} onClick={() => input.current?.click()}>
+              <Upload size={16} /> Add a CSV file
+            </button>
+          )}
           <input
             ref={input}
             type="file"
@@ -87,6 +116,21 @@ export default function MappingPage() {
         We use the sample from your source. Check the suggestions and approve them.
       </PageHeader>
 
+      {sample && (
+        <Panel className="flex flex-wrap items-center gap-3 px-5 py-3.5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-md bg-information-50 text-information-600">
+            <FileText size={17} aria-hidden />
+          </span>
+          <div className="min-w-0 flex-1 basis-56">
+            <div className="text-tiny font-semibold tracking-wider text-muted uppercase">File being mapped</div>
+            <div className="font-semibold break-all text-heading">{sample.note}</div>
+          </div>
+          <button type="button" className={`${SMALL} hover:border-error-100 hover:bg-error-50 hover:text-error-600`} onClick={removeSample}>
+            <Trash2 size={12} aria-hidden /> Remove file
+          </button>
+        </Panel>
+      )}
+
       {map.isFetching && <LoadingState title="Working out where each column goes" detail={sample?.note} expected="15 to 60 seconds with AI" slowAfter={90} />}
       {error && !map.isFetching && <StateMessage tone="error">Could not read this source: {error.message}</StateMessage>}
       {targets.error && <StateMessage tone="error">Could not load our column list: {targets.error.message}</StateMessage>}
@@ -94,7 +138,9 @@ export default function MappingPage() {
         <StateMessage>
           {journey?.sampleProblem
             ? `${journey.sampleProblem} Add its file once as a CSV, and the next steps will use it too.`
-            : 'Check a source in Harvestability first, and its data comes here by itself. Or add a CSV file.'}
+            : journey
+              ? `Add a CSV file for ${journey.name}, and the next steps will use it too.`
+              : 'Check a source in Harvestability first, and its data comes here by itself. Or add a CSV file.'}
         </StateMessage>
       )}
       {journey?.mapping && targets.data && (
@@ -105,7 +151,18 @@ export default function MappingPage() {
 }
 
 type Source = { name: string; result: MappingResult }
-type Choice = { targets: string[]; decided: boolean; editing: boolean }
+/** A column is mapped once it has a target (a suggestion still needs approving), else left to decide. */
+type Choice = { targets: string[]; approved: boolean; editing: boolean }
+type View = 'all' | 'mapped' | 'left'
+
+const IN_VIEW: Record<Exclude<View, 'all'>, (c: Choice) => boolean> = {
+  mapped: (c) => c.targets.length > 0,
+  left: (c) => c.targets.length === 0,
+}
+const VIEW_LABEL: Record<Exclude<View, 'all'>, string> = { mapped: 'Mapped', left: 'Left to decide' }
+// Mapped rows first, the least sure at the top; then the columns left to decide.
+const RANK = { none: 0, medium: 1, high: 2 }
+const rank = (c: ColumnMapping) => (c.targets.length ? RANK[c.confidence] : 3)
 
 function Review({ source, targets }: { source: Source; targets: Target[] }) {
   const { result } = source
@@ -119,12 +176,15 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       result.columns.map((c) => [
         c.source_column,
         before
-          ? { targets: before[c.source_column] ?? [], decided: true, editing: false }
-          : { targets: c.targets, decided: c.decision === 'skip', editing: c.decision === 'review' },
+          ? { targets: before[c.source_column] ?? [], approved: true, editing: false }
+          : { targets: c.targets, approved: false, editing: false },
       ]),
     ),
   )
-  const [showSkipped, setShowSkipped] = useState(false)
+  // A clicked headline number shows its columns. The list is fixed when clicked, so a row
+  // doesn't vanish the moment it is approved or changed.
+  const [view, setView] = useState<{ kind: View; columns: string[] }>({ kind: 'all', columns: [] })
+  const table = useRef<HTMLElement>(null)
   const [copied, setCopied] = useState('')
   const approve = useMutation({
     mutationFn: api.approveMapping,
@@ -142,14 +202,16 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
     setChoices((all) => ({ ...all, [column]: { ...all[column], ...change } }))
   }
 
-  const order = { review: 0, medium: 1, high: 2 }
-  const rank = (c: ColumnMapping) =>
-    c.decision === 'review' ? order.review : c.confidence === 'high' ? order.high : order.medium
-  const toDecide = result.columns.filter((c) => c.decision !== 'skip').sort((a, b) => rank(a) - rank(b))
-  const skipped = result.columns.filter((c) => c.decision === 'skip')
+  const sorted = [...result.columns].sort((a, b) => rank(a) - rank(b))
+  // What the mapper suggested, before anyone changed it.
+  const suggested = result.columns.filter((c) => c.targets.length).length
+  // A mapping saved before this field existed has none.
+  const dropped = result.dropped ?? []
 
   const all = result.columns.map((c) => choices[c.source_column])
-  const left = all.filter((c) => !c.decided).length
+  const mapped = all.filter(IN_VIEW.mapped).length
+  const left = all.filter(IN_VIEW.left).length
+  const toApprove = all.filter((c) => c.targets.length && !c.approved).length
   const core = targets.filter((t) => t.core)
   const used = new Set(all.flatMap((c) => c.targets))
   const missing = core.filter((t) => !used.has(t.id))
@@ -186,23 +248,23 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
       <Row key={c.source_column} column={c} choice={choices[c.source_column]} targets={targets} onChange={(change) => update(c.source_column, change)} />
     ))
 
+  const show = (kind: Exclude<View, 'all'>) => {
+    if (view.kind === kind) return setView({ kind: 'all', columns: [] })
+    setView({ kind, columns: result.columns.filter((c) => IN_VIEW[kind](choices[c.source_column])).map((c) => c.source_column) })
+    table.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const shown = view.kind === 'all' ? [] : result.columns.filter((c) => view.columns.includes(c.source_column)).sort((a, b) => rank(a) - rank(b))
+
   return (
     <>
-      <Panel className="flex flex-wrap items-center gap-3 bg-linear-to-r from-information-50 to-surface px-5 py-3.5">
-        <span className={`${PILL} ${result.method === 'ai' ? 'border-secondary-100 bg-secondary-50 text-secondary-600' : 'border-information-100 bg-surface text-information-600'}`}>
-          {result.method === 'ai' ? <Sparkles size={12} aria-hidden /> : <Code2 size={12} aria-hidden />} {result.method === 'ai' ? 'AI' : 'Rules'}
-        </span>
-        <p className="flex-1 basis-60 text-body">{result.method_note}</p>
-      </Panel>
+      {suggested === 0 && <NothingMapped result={result} />}
 
       <KeyMetrics
-        title={`${result.columns.length} columns, ${result.rows_checked.toLocaleString()} rows checked`}
+        title={plural(result.columns.length, 'column')}
+        hint="Click a number to check and change those columns."
         metrics={[
-          { label: 'Mapped', value: String(all.filter((c) => c.targets.length).length), icon: ArrowRightLeft, tone: 'green' },
-          { label: 'Not needed', value: String(all.filter((c) => c.decided && !c.targets.length).length), icon: MinusCircle, tone: 'indigo' },
-          { label: 'Left to decide', value: String(left), icon: CircleHelp, tone: 'orange' },
-          { label: 'Key columns found', value: `${core.length - missing.length} of ${core.length}`, icon: KeyRound, tone: missing.length ? 'red' : 'yellow' },
-        ]}
+          { label: VIEW_LABEL.mapped, value: String(mapped), icon: ArrowRightLeft, tone: 'green', onClick: () => show('mapped'), active: view.kind === 'mapped' },
+          { label: VIEW_LABEL.left, value: String(left), icon: CircleHelp, tone: 'orange', onClick: () => show('left'), active: view.kind === 'left' },        ]}
       />
 
       {(result.warnings.length > 0 || missing.length > 0) && (
@@ -218,8 +280,15 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
         </section>
       )}
 
-      <section>
-        <SectionTitle>Columns to decide</SectionTitle>
+      <section ref={table} className="scroll-mt-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+          <SectionTitle>{view.kind === 'all' ? 'All columns' : `${VIEW_LABEL[view.kind]}: ${plural(shown.length, 'column')}`}</SectionTitle>
+          {view.kind !== 'all' && (
+            <button type="button" className="mb-3 text-small font-semibold text-action hover:text-action-hover" onClick={() => setView({ kind: 'all', columns: [] })}>
+              Show all columns
+            </button>
+          )}
+        </div>
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[900px] text-left">
             <thead className="bg-table-head">
@@ -230,33 +299,28 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
               </tr>
             </thead>
             <tbody>
-              {rows(toDecide)}
-              {skipped.length > 0 && (
+              {view.kind !== 'all' && rows(shown)}
+              {view.kind !== 'all' && shown.length === 0 && (
                 <tr className="border-t border-divider">
-                  <td colSpan={5} className="px-5 py-3">
-                    <button type="button" aria-expanded={showSkipped} className="inline-flex items-center gap-1.5 font-semibold text-action hover:text-action-hover" onClick={() => setShowSkipped((s) => !s)}>
-                      <ChevronDown size={16} className={`transition ${showSkipped ? 'rotate-180' : ''}`} aria-hidden />
-                      {showSkipped ? 'Hide' : 'Show'} {skipped.length} columns we don't need
-                    </button>
-                  </td>
+                  <td colSpan={5} className="px-5 py-6 text-center text-muted">No columns here.</td>
                 </tr>
               )}
-              {showSkipped && rows(skipped)}
+              {view.kind === 'all' && rows(sorted)}
             </tbody>
           </table>
         </Panel>
       </section>
 
-      {result.draft_code && (
-        <details className="group rounded-lg border border-line/80 bg-surface px-5 py-4 shadow-low">
-          <summary className="flex cursor-pointer items-center gap-2 font-semibold text-action">
-            <Code2 size={16} aria-hidden /> Draft code for engineers
+      {suggested > 0 && dropped.length > 0 && (
+        <details className={DETAILS}>
+          <summary className={SUMMARY}>
+            <SearchX size={16} aria-hidden /> {plural(dropped.length, 'AI suggestion')} our checks removed
             <ChevronDown size={16} className="ml-auto transition group-open:rotate-180" aria-hidden />
           </summary>
-          <p className="mt-3 text-muted">This is the AI's first suggestion. It doesn't include your changes.</p>
-          <pre className="mt-2 overflow-x-auto rounded-md bg-neutral-50 p-4 text-small text-body">{result.draft_code}</pre>
+          <Dropped items={dropped} />
         </details>
       )}
+
 
       <NextBar>
         <label className="flex min-w-0 flex-1 basis-72 items-center gap-3 text-small font-semibold text-ink">
@@ -274,18 +338,28 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
         <button
           type="button"
           className={SECONDARY}
-          disabled={!toDecide.some((c) => !choices[c.source_column].decided && choices[c.source_column].targets.length)}
-          onClick={() =>
+          disabled={toApprove === 0}
+          onClick={() => {
+            approve.reset()
             setChoices((prev) =>
-              Object.fromEntries(Object.entries(prev).map(([k, c]) => [k, c.targets.length ? { ...c, decided: true, editing: false } : c])),
+              Object.fromEntries(Object.entries(prev).map(([k, c]) => [k, c.targets.length ? { ...c, approved: true, editing: false } : c])),
             )
-          }
+          }}
         >
           <CheckCheck size={16} aria-hidden /> Approve all suggestions
         </button>
-        <button type="button" className={PRIMARY} disabled={left > 0 || !name.trim() || approve.isPending} onClick={submit}>
-          {left > 0 ? `${left} left to decide` : approve.isPending ? 'Saving…' : <><Check size={16} aria-hidden /> Approve mapping</>}
+        <button type="button" className={PRIMARY} disabled={toApprove > 0 || mapped === 0 || !name.trim() || approve.isPending} onClick={submit}>
+          {toApprove > 0
+            ? `${plural(toApprove, 'mapping')} to approve`
+            : mapped === 0
+              ? 'Map a column first'
+              : approve.isPending ? 'Saving…' : <><Check size={16} aria-hidden /> Approve mapping</>}
         </button>
+        {left > 0 && (
+          <p className="w-full text-small text-muted">
+            {plural(left, 'column')} left to decide {left === 1 ? "isn't" : "aren't"} loaded unless you map {left === 1 ? 'it' : 'them'}.
+          </p>
+        )}
       </NextBar>
 
       {approve.error && <StateMessage tone="error">Could not save: {approve.error.message}</StateMessage>}
@@ -310,6 +384,39 @@ function Review({ source, targets }: { source: Source; targets: Target[] }) {
   )
 }
 
+/** When nothing is suggested, says why, so an empty result isn't a mystery. */
+function NothingMapped({ result }: { result: MappingResult }) {
+  const dropped = result.dropped ?? []
+  const reasons = [
+    result.method === 'rules' && `${result.method_note} Our rules found no column they know.`,
+    `All ${plural(result.columns.length, 'column')} are left to decide: ${result.method === 'ai' ? 'the AI' : 'our rules'} found no column in our list for them. Each one's reason is in the table below.`,
+    dropped.length > 0 && `${plural(dropped.length, 'AI suggestion')} ${dropped.length === 1 ? 'was' : 'were'} removed by our checks:`,
+  ].filter(Boolean) as string[]
+
+  return (
+    <section aria-live="polite" className="animate-rise">
+      <SectionTitle>Why nothing was mapped</SectionTitle>
+      <Panel className="space-y-2.5 px-5 py-4">
+        {reasons.map((r) => (
+          <p key={r} className="flex gap-2.5 text-body">
+            <CircleHelp size={16} className="mt-1 shrink-0 text-action" aria-hidden /> {r}
+          </p>
+        ))}
+        {dropped.length > 0 && <Dropped items={dropped} />}
+        <p className="border-t border-divider pt-2.5 text-small text-muted">You can still choose a column for any of them in the table.</p>
+      </Panel>
+    </section>
+  )
+}
+
+function Dropped({ items }: { items: string[] }) {
+  return (
+    <ul className="mt-3 list-disc space-y-1 pl-10 text-general text-body">
+      {items.map((d) => <li key={d}>{d}</li>)}
+    </ul>
+  )
+}
+
 function Row({ column, choice, targets, onChange }: {
   column: ColumnMapping
   choice: Choice
@@ -318,14 +425,15 @@ function Row({ column, choice, targets, onChange }: {
 }) {
   const label = (id: string) => targets.find((t) => t.id === id)?.label ?? id
   const suggested = column.targets.join()
-  const notNeeded = choice.decided && choice.targets.length === 0
+  const isMapped = choice.targets.length > 0
   const changed = choice.targets.join() !== suggested
   const confidence = CONFIDENCE[column.confidence]
   // The suggestion's advice only holds for the suggestion.
   const notes = changed || column.targets.length === 0 ? [column.reason] : [...column.warnings, column.how]
+  const remove = () => onChange({ targets: [], approved: false, editing: false })
 
   return (
-    <tr className={`border-t border-divider transition hover:bg-surface-hover ${choice.decided ? '' : 'bg-primary-50/30'}`}>
+    <tr className={`border-t border-divider transition hover:bg-surface-hover ${isMapped && !choice.approved ? 'bg-primary-50/30' : ''}`}>
       <td className={CELL}>
         <div className="font-semibold text-ink">{column.source_column}</div>
         <div className="max-w-56 truncate text-small text-muted">
@@ -333,12 +441,13 @@ function Row({ column, choice, targets, onChange }: {
         </div>
       </td>
       <td className={`${CELL} text-ink`}>
-        {choice.editing ? (
+        {choice.editing || !isMapped ? (
           <select
             aria-label={`Where ${column.source_column} goes`}
             value={choice.targets.join()}
             className="h-9 w-48 rounded-md border border-line bg-surface px-2.5 text-general text-body shadow-low outline-none focus:border-focus focus:ring-4 focus:ring-primary-100"
-            onChange={(e) => onChange({ targets: e.target.value ? e.target.value.split(',') : [], decided: false })}
+            // A column the person picks is their decision, so it counts as approved.
+            onChange={(e) => onChange({ targets: e.target.value ? e.target.value.split(',') : [], approved: !!e.target.value, editing: false })}
           >
             <option value="">Choose a column</option>
             {column.targets.length > 1 && <option value={suggested}>{column.targets.map(label).join(' and ')}</option>}
@@ -346,8 +455,6 @@ function Row({ column, choice, targets, onChange }: {
               <option key={t.id} value={t.id}>{t.label}</option>
             ))}
           </select>
-        ) : notNeeded ? (
-          <span className="text-muted">Not needed</span>
         ) : (
           <span className="flex flex-col items-start gap-1.5">
             {choice.targets.map((t) => <span key={t} className="rounded-md bg-primary-50 px-2 py-0.5 font-medium whitespace-nowrap text-primary-700">{label(t)}</span>)}
@@ -355,7 +462,9 @@ function Row({ column, choice, targets, onChange }: {
         )}
       </td>
       <td className={CELL}>
-        {changed ? (
+        {!isMapped ? (
+          <span className={`${PILL} border-line bg-neutral-50 text-muted`}>{column.fill_pct ? 'No match' : 'Empty'}</span>
+        ) : changed ? (
           <span className={`${PILL} border-primary-100 bg-primary-50 text-action`}><Pencil size={11} aria-hidden /> Your choice</span>
         ) : (
           <span className={`${PILL} ${confidence.className}`}><span className={`size-1.5 rounded-full ${confidence.dot}`} aria-hidden /> {confidence.label}</span>
@@ -365,22 +474,19 @@ function Row({ column, choice, targets, onChange }: {
         <div className="space-y-1">{notes.filter(Boolean).map((n) => <p key={n}>{n}</p>)}</div>
       </td>
       <td className={`${CELL} w-52`}>
-        {choice.decided ? (
-          <span className="flex flex-wrap items-center gap-2">
-            {!notNeeded && <span className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Check size={12} strokeWidth={3} aria-hidden /> Approved</span>}
-            <button type="button" className={SMALL} onClick={() => onChange({ decided: false, editing: true })}>
-              {notNeeded ? 'Use it' : 'Change'}
-            </button>
-          </span>
+        {!isMapped ? (
+          <span className="text-small text-muted">Choose a column to map it</span>
         ) : (
-          <span className="flex flex-wrap gap-1.5">
-            {choice.targets.length > 0 && (
-              <button type="button" className={`${SMALL} border-success-100 bg-success-50 text-success-600 hover:border-success-500 hover:bg-success-50 hover:text-success-600`} onClick={() => onChange({ decided: true, editing: false })}><Check size={12} strokeWidth={3} aria-hidden /> Approve</button>
+          <span className="flex flex-wrap items-center gap-1.5">
+            {choice.approved ? (
+              <span className={`${PILL} border-success-100 bg-success-50 text-success-600`}><Check size={12} strokeWidth={3} aria-hidden /> Approved</span>
+            ) : (
+              <button type="button" className={`${SMALL} border-success-100 bg-success-50 text-success-600 hover:border-success-500 hover:bg-success-50 hover:text-success-600`} onClick={() => onChange({ approved: true, editing: false })}><Check size={12} strokeWidth={3} aria-hidden /> Approve</button>
             )}
-            <button type="button" className={SMALL} onClick={() => onChange({ targets: [], decided: true, editing: false })}><X size={12} aria-hidden /> Not needed</button>
             {!choice.editing && (
               <button type="button" className={SMALL} onClick={() => onChange({ editing: true })}><Pencil size={11} aria-hidden /> Change</button>
             )}
+            <button type="button" className={SMALL} onClick={remove} title="Unmap it: it moves to Left to decide"><X size={12} aria-hidden /> Remove</button>
           </span>
         )}
       </td>

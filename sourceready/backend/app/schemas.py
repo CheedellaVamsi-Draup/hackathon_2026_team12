@@ -24,7 +24,8 @@ class CompanyList(BaseModel):
 
 class ColumnMapping(BaseModel):
     source_column: str
-    decision: Literal["map", "skip", "review"]
+    # mapped: it has a target (confidence "none" means check it). left_to_decide: no target yet.
+    decision: Literal["mapped", "left_to_decide"]
     targets: list[str]
     confidence: Literal["high", "medium", "none"]
     reason: str
@@ -37,7 +38,8 @@ class ColumnMapping(BaseModel):
 
 class MappingResult(BaseModel):
     source_type: str
-    rows_checked: int
+    rows_checked: int  # the rows the mapping looked at (30 picked from the file)
+    rows_in_file: int  # every row in the file sent
     columns: list[ColumnMapping]
     missing_core: list[str]
     unique_key: list[str]
@@ -47,6 +49,10 @@ class MappingResult(BaseModel):
     method: Literal["ai", "rules"]
     method_note: str
     draft_code: str
+    # Filled only when the AI mapped the file.
+    source_summary: str = ""
+    looks_like_profiles: bool | None = None
+    dropped: list[str] = Field(default_factory=list, description="AI suggestions our checks removed, and why")
 
 
 class Target(BaseModel):
@@ -56,7 +62,7 @@ class Target(BaseModel):
 
 
 class ApprovedColumn(BaseModel):
-    """What the product manager decided. No targets means the column is not needed."""
+    """What the product manager decided. No targets means the column is not mapped, so not loaded."""
 
     source_column: str
     targets: list[str]

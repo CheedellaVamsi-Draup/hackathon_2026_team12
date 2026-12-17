@@ -72,14 +72,18 @@ def validate(proposal: dict, request: MapRequest) -> MapResponse:
             m.sub_fields = kept
         mappings.append(m)
 
+    def top(field: str) -> str:
+        """The column a field belongs to. A column whose own name has a dot (S.No.) is kept whole."""
+        return field if field in declared else field.split(".")[0]
+
     used = set()
     for m in mappings:
         for f in m.source_fields:
-            used.add(f.split(".")[0])
+            used.add(top(f))
 
     unmapped = [UnmappedField(**u) for u in proposal.get("unmapped_source_fields", [])
-                if u.get("source_field", "").split(".")[0] not in used]
-    listed = {u.source_field.split(".")[0] for u in unmapped}
+                if top(u.get("source_field", "")) not in used]
+    listed = {top(u.source_field) for u in unmapped}
     for name in request.columns:
         if name.name not in used and name.name not in listed:
             unmapped.append(UnmappedField(source_field=name.name,
@@ -92,6 +96,8 @@ def validate(proposal: dict, request: MapRequest) -> MapResponse:
     return MapResponse(
         source_name=request.source_name,
         model=proposal.get("_model", ""),
+        source_summary=proposal.get("source_summary", ""),
+        looks_like_profiles=proposal.get("looks_like_profiles"),
         mappings=mappings,
         unmapped_source_fields=unmapped,
         unfilled_dpd_columns=[c for c in columns if c not in filled],

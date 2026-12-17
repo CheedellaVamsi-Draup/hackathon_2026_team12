@@ -15,7 +15,8 @@ export interface CompanyList {
 
 export interface ColumnMapping {
   source_column: string
-  decision: 'map' | 'skip' | 'review'
+  /** mapped: it has a target (confidence "none" means check it). left_to_decide: no target yet. */
+  decision: 'mapped' | 'left_to_decide'
   targets: string[]
   confidence: 'high' | 'medium' | 'none'
   reason: string
@@ -28,16 +29,24 @@ export interface ColumnMapping {
 
 export interface MappingResult {
   source_type: string
+  /** The rows the mapping looked at: 30 picked from the file. */
   rows_checked: number
+  /** Every row in the file sent. */
+  rows_in_file: number
   columns: ColumnMapping[]
   missing_core: string[]
   unique_key: string[]
   warnings: string[]
   needs_ai: string[]
-  summary: Record<'map' | 'skip' | 'review', number>
+  summary: Record<'mapped' | 'left_to_decide', number>
   method: 'ai' | 'rules'
   method_note: string
   draft_code: string
+  /** Filled only when the AI mapped the file. */
+  source_summary: string
+  looks_like_profiles: boolean | null
+  /** AI suggestions our checks removed, and why. */
+  dropped: string[]
 }
 
 export interface Target {
