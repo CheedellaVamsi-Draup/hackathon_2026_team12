@@ -198,6 +198,92 @@ class Recommendation(BaseModel):
     sources: list[RecommendedSource]
 
 
+class GapTotals(BaseModel):
+    workforce: int
+    profiles: int
+    missing: int
+    coverage_pct: float | None  # capped per family: profiles above one family's estimate don't fill another
+
+
+class GapCountry(GapTotals):
+    country: str
+
+
+class GapCountries(BaseModel):
+    """Step 0: every country with a workforce estimate, ranked by people missing (saved figures)."""
+
+    as_of: str
+    frontline: bool
+    countries: list[GapCountry]
+    without_estimate: list[str]
+
+
+class GapAnalysisRequest(BaseModel):
+    country: str = Field(min_length=2, max_length=80, examples=["USA"])
+    frontline: bool = True
+
+
+class GapFamily(BaseModel):
+    name: str
+    occupation: str
+    frontline: bool
+    workforce: int
+    profiles: int
+    coverage_pct: float
+    missing: int
+    over_estimate: bool  # more profiles than the estimate: the estimate may be low or profiles over-tagged
+    known_loaded: int
+    known_leads: int
+    known_dead: int
+
+
+class GapAnalysis(BaseModel):
+    """Step 0 for one country: live from Trino, or the saved figures when Trino can't be reached."""
+
+    country: str
+    source: Literal["trino", "saved"]
+    as_of: str
+    note: str
+    frontline: bool
+    totals: GapTotals
+    families: list[GapFamily]  # largest gap first
+    hidden: list[str]  # implausible estimates left out of the ranking
+    no_family: int  # profiles in this country with no job family
+
+
+class KnownSource(BaseModel):
+    name: str
+    url: str | None
+    kind: Literal["loaded", "lead", "dead", "commercial", "not_people"]
+    status: str
+    state: str | None
+    access: str | None
+
+
+class GapFamilyDetail(BaseModel):
+    """One family in one country, and the search it becomes in Find a source."""
+
+    country: str
+    family: str
+    occupation: str
+    frontline: bool
+    definition: str
+    workforce: int
+    profiles: int
+    coverage_pct: float
+    missing: int
+    over_estimate: bool
+    rank: int
+    of: int
+    source: Literal["trino", "saved"]
+    as_of: str
+    known: list[KnownSource]
+    look_first: list[str]
+    roles: list[str]
+    need: str  # goes in the search's "People" box
+    place: str  # goes in its "Place" box
+
+
 class ValueRequest(BaseModel):
     csv: str = Field(min_length=1, max_length=50_000_000)
     place: str

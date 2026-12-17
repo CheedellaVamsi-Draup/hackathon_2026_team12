@@ -22,6 +22,7 @@ check:
 	cd backend && .venv/bin/python -m tests.run_harvest
 	cd backend && .venv/bin/python -m tests.run_ai_mapping
 	cd backend && .venv/bin/python -m tests.run_value
+	cd backend && .venv/bin/python -m tests.run_gaps
 
 # One real AI call on invented data; says what is missing first
 test-ai:

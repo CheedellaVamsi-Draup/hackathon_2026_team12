@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Bookmark, ExternalLink, MapPin, Search, TriangleAlert, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { chip, INPUT, PRIMARY } from '../components/buttons'
+import GapFinder from '../components/GapFinder'
 import { LoadingState, PageHeader, Panel, SectionTitle, StateMessage, Tag } from '../components/ui'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
@@ -19,6 +20,21 @@ export default function RecommendPage() {
   const [params, setParams] = useSearchParams()
   const need = params.get('need') ?? ''
   const place = params.get('place') ?? ''
+  // Step 0 (the gap finder): the country measured and the family picked.
+  const country = params.get('country') ?? ''
+  const family = params.get('family') ?? ''
+  const results = useRef<HTMLDivElement>(null)
+  // Changes some of the address bar's values and keeps the rest.
+  const change = (values: Record<string, string>) =>
+    setParams((now) => {
+      const next = new URLSearchParams(now)
+      Object.entries(values).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)))
+      return next
+    })
+  const search = (n: string, p: string) => {
+    change({ need: n, place: p })
+    window.setTimeout(() => results.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50)
+  }
   const examples = useQuery({ queryKey: ['recommend-examples'], queryFn: api.recommendExamples })
   const example = examples.data?.find((e) => e.need === need && e.place === place)
   const live = useQuery({
@@ -34,18 +50,27 @@ export default function RecommendPage() {
   return (
     <div className="space-y-8">
       <PageHeader step={1} title="Which people do you need?">
-        We look for sources that list them. Already have a link?{' '}
+        Start from where our data is thin, or say who you need. Already have a link?{' '}
         <Link to="/harvest" className="font-semibold text-action hover:underline">Check it directly</Link>.
       </PageHeader>
+
+      <GapFinder
+        country={country}
+        family={family}
+        onCountry={(c) => change({ country: c, family: '' })}
+        onFamily={(f) => change({ family: f })}
+        onSearch={search}
+      />
 
       <Panel className="relative overflow-hidden p-5 sm:p-6">
         <div aria-hidden className="pointer-events-none absolute -top-24 -right-16 size-64 rounded-full bg-linear-to-br from-primary-100 to-secondary-100 opacity-60 blur-3xl" />
         <div className="relative space-y-5">
-          <NeedForm key={`${need}|${place}`} need={need} place={place} busy={live.isFetching} onFind={(n, p) => setParams({ need: n, place: p })} />
+          <SectionTitle>Search for sources</SectionTitle>
+          <NeedForm key={`${need}|${place}`} need={need} place={place} busy={live.isFetching} onFind={(n, p) => change({ need: n, place: p })} />
           <div className="flex flex-wrap items-center gap-2 border-t border-divider pt-4">
             <span className="mr-1 inline-flex items-center gap-1.5 text-small font-semibold text-muted"><Bookmark size={14} aria-hidden /> Saved examples</span>
             {examples.data?.map((e) => (
-              <button key={e.need + e.place} type="button" aria-pressed={e === example} className={chip(e === example)} onClick={() => setParams({ need: e.need, place: e.place })}>
+              <button key={e.need + e.place} type="button" aria-pressed={e === example} className={chip(e === example)} onClick={() => change({ need: e.need, place: e.place })}>
                 {e.need}, {e.place}
               </button>
             ))}
@@ -54,7 +79,7 @@ export default function RecommendPage() {
         </div>
       </Panel>
 
-      <div aria-live="polite" className="space-y-6">
+      <div ref={results} aria-live="polite" className="scroll-mt-6 space-y-6">
         {live.isFetching ? (
           <LoadingState title="Searching the web and opening each source" detail={[need, place].filter(Boolean).join(', ')} expected="20 to 60 seconds" />
         ) : live.error ? (

@@ -13,6 +13,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
 from .ai_mapping.adapter import all_targets, map_with_ai_or_rules
+from .discover import gaps
 from .discover.recommend import NoAI, recommend
 from .harvest.check import check_source
 from .harvest.sample import NoSample, take
@@ -25,6 +26,10 @@ from .schemas import (
     ApprovalResult,
     Company,
     CompanyList,
+    GapAnalysis,
+    GapAnalysisRequest,
+    GapCountries,
+    GapFamilyDetail,
     HarvestExample,
     HarvestRequest,
     HarvestResult,
@@ -161,6 +166,30 @@ def recommend_sources(body: RecommendRequest) -> Recommendation:
         return Recommendation(**recommend(body.need.strip(), body.place.strip()))
     except NoAI as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@app.get("/api/gaps/countries", response_model=GapCountries)
+def gap_countries(frontline: bool = True) -> GapCountries:
+    """Step 0: the countries with a workforce estimate, ranked by people missing in the saved figures."""
+    return GapCountries(**gaps.countries(frontline))
+
+
+@app.post("/api/gaps/analyse", response_model=GapAnalysis)
+def gap_analysis(body: GapAnalysisRequest) -> GapAnalysis:
+    """Step 0 for one country: asks Trino live (a minute or two), or gives the saved figures."""
+    try:
+        return GapAnalysis(**gaps.country_view(body.country, body.frontline))
+    except gaps.UnknownCountry as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/api/gaps/family", response_model=GapFamilyDetail)
+def gap_family(country: str, family: str) -> GapFamilyDetail:
+    """One family: its numbers, the sources we already know, and the search it becomes."""
+    try:
+        return GapFamilyDetail(**gaps.family_view(country, family))
+    except (gaps.UnknownCountry, gaps.UnknownFamily) as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @app.get("/api/recommend/examples", response_model=list[Recommendation])

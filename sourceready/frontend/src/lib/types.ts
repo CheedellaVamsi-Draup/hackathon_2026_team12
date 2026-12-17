@@ -132,6 +132,89 @@ export interface Recommendation {
   sources: RecommendedSource[]
 }
 
+// Step 0 of Find a source: where our people data is thin.
+export interface GapTotals {
+  workforce: number
+  profiles: number
+  missing: number
+  /** Capped per family: profiles above one family's estimate don't fill another. */
+  coverage_pct: number | null
+}
+
+export interface GapCountry extends GapTotals {
+  country: string
+}
+
+export interface GapCountries {
+  as_of: string
+  frontline: boolean
+  countries: GapCountry[]
+  without_estimate: string[]
+}
+
+export interface GapFamily {
+  name: string
+  occupation: string
+  frontline: boolean
+  workforce: number
+  profiles: number
+  coverage_pct: number
+  missing: number
+  /** More profiles than the estimate: the estimate may be low or profiles over-tagged. */
+  over_estimate: boolean
+  known_loaded: number
+  known_leads: number
+  known_dead: number
+}
+
+export interface GapAnalysis {
+  country: string
+  /** trino: asked live. saved: the saved figures, because Trino couldn't be reached (see note). */
+  source: 'trino' | 'saved'
+  as_of: string
+  note: string
+  frontline: boolean
+  totals: GapTotals
+  /** Largest gap first. */
+  families: GapFamily[]
+  /** Implausible estimates left out of the ranking. */
+  hidden: string[]
+  no_family: number
+}
+
+export interface KnownSource {
+  name: string
+  url: string | null
+  kind: 'loaded' | 'lead' | 'dead' | 'commercial' | 'not_people'
+  status: string
+  state: string | null
+  access: string | null
+}
+
+export interface GapFamilyDetail {
+  country: string
+  family: string
+  occupation: string
+  frontline: boolean
+  definition: string
+  workforce: number
+  profiles: number
+  coverage_pct: number
+  missing: number
+  over_estimate: boolean
+  rank: number
+  of: number
+  source: 'trino' | 'saved'
+  as_of: string
+  known: KnownSource[]
+  look_first: string[]
+  roles: string[]
+  /** Goes in the search's "People" box. */
+  need: string
+  /** Goes in its "Place" box. */
+  place: string
+}
+
 export interface Sample {
   csv: string
   rows: number
