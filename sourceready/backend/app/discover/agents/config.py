@@ -24,7 +24,10 @@ MAX_TOKENS = {"scout": 32000, "analyst": 48000, "lead": 64000, "harvester": 3200
 MAX_CONTINUES = 4  # a reply cut off at MAX_TOKENS is continued at most this often, so a runaway reply can't loop
 ANALYST_CHUNK = int(_env("SR_ANALYST_CHUNK", 8))  # candidates per analyst call; more are split and run in parallel
 MAX_PARALLEL = int(_env("SR_MAX_PARALLEL", 4))
-FETCH_MAX_CONTENT_TOKENS = int(_env("SR_FETCH_MAX_TOKENS", 100_000))  # one page; without a cap one huge page could pass Claude's 1M by itself
+# One page. At 100K, two Australia scouts read about ten big pages inside a single request and passed
+# Claude's 1M there (1.53M, 1.59M), where FINISH_AT, which checks between requests, can't see. At 30K a
+# request stays well under 1M; how many pages an agent reads in all is still not limited.
+FETCH_MAX_CONTENT_TOKENS = int(_env("SR_FETCH_MAX_TOKENS", 30_000))
 WEB_SEARCH_TOOL, WEB_FETCH_TOOL = "web_search_20250305", "web_fetch_20250910"
 TIMEOUT = 900  # seconds for one agent call; a long search turn can take minutes
 

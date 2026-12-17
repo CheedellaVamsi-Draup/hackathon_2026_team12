@@ -1,6 +1,6 @@
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Bot, Check, ChevronDown, ExternalLink, FileSearch, Handshake, LoaderCircle, Search, ShieldCheck, Bookmark, TriangleAlert } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
 import { useJourney } from '../lib/journey'
@@ -57,6 +57,18 @@ export default function AgentTeam({ country, family, run, onRun }: {
   const example = useQuery({ queryKey: ['agent-example', savedKey], queryFn: () => api.agentExample(savedKey), enabled: savedKey !== '', staleTime: Infinity })
   // A run the server no longer has (it restarted) isn't running, even though the last answer said so.
   const running = !!live.data && !live.error && !['done', 'failed'].includes(live.data.stage)
+  const queryClient = useQueryClient()
+  const latest = saved[0]?.key // the list is newest first
+  // Every finished run is stored (backend app/agent_store/): a family that has one opens with its latest
+  // results, so nothing is searched (or paid for) again unless "Run again" is pressed.
+  useEffect(() => {
+    if (run === '' && latest && !start.isPending) onRun(`saved:${latest}`)
+  }, [run, latest, start.isPending, onRun])
+  // A run that just finished is stored on the server: list it with the saved runs.
+  const finished = live.data?.stage === 'done'
+  useEffect(() => {
+    if (finished) queryClient.invalidateQueries({ queryKey: ['agent-examples'] })
+  }, [finished, queryClient])
 
   if (!country || !family) {
     return (
@@ -74,12 +86,13 @@ export default function AgentTeam({ country, family, run, onRun }: {
         <p className="-mt-1 max-w-3xl text-body text-muted">
           For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>. Four AI scouts search the web in the local language, each from a different
           angle: government registers, industry bodies, local lists and worker platforms. An analyst opens every source, a lead picks the best, and a
-          harvester checks that each can be collected. There is no search limit, so a run takes about 5 to 20 minutes and costs about $10, or up to $60 for a broad family.
+          harvester checks that each can be collected. There is no search limit, so a run takes about 5 to 20 minutes. Every finished run is saved,
+          so this family opens with its latest results next time.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" className={PRIMARY} disabled={start.isPending || running} onClick={() => start.mutate()}>
-          <Bot size={16} aria-hidden /> {running ? 'The team is working…' : start.isPending ? 'Starting…' : 'Run Agent'}
+          <Bot size={16} aria-hidden /> {running ? 'The team is working…' : start.isPending ? 'Starting…' : savedKey || finished ? 'Run again' : 'Run Agent'}
         </button>
       </div>
       {saved.length > 0 && (
@@ -132,11 +145,8 @@ function Progress({ run }: { run: AgentRun }) {
           </ol>
           <p className="text-small text-muted">
             {run.candidates != null && `${run.candidates} candidate${run.candidates === 1 ? '' : 's'} · `}
-            {/* Searches and pages count up as the agents start them; cost is added as each agent finishes. */}
-            {run.cost.searches + run.cost.fetches === 0
-              ? 'Starting the first searches…'
-              : `${run.cost.searches} searches, ${run.cost.fetches} pages opened · ${
-                  run.cost.calls ? `$${run.cost.usd.toFixed(2)} so far` : 'cost is added as each agent finishes'}`}
+            {/* Searches and pages count up as the agents start them. No cost while sourcing: it shows when the run ends. */}
+            {run.cost.searches + run.cost.fetches === 0 ? 'Starting the first searches…' : `${run.cost.searches} searches, ${run.cost.fetches} pages opened`}
           </p>
         </div>
       }

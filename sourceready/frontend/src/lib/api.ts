@@ -32,9 +32,15 @@ export class ApiError extends Error {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`/api${path}`, init)
   if (!res.ok) {
-    // FastAPI puts the reason in {"detail": "..."}; fall back to the status line.
+    // FastAPI puts the reason in {"detail": "..."}, or for a refused request body in a list of
+    // {"loc": [..., "source_name"], "msg": "..."}; fall back to the status line.
     const body = await res.json().catch(() => null)
-    const detail = typeof body?.detail === 'string' ? body.detail : `${res.status} ${res.statusText}`
+    const fields = Array.isArray(body?.detail)
+      ? (body.detail as { loc?: unknown[]; msg?: string }[])
+          .map((d) => `${String(d.loc?.[d.loc.length - 1] ?? '').replace(/_/g, ' ')}: ${d.msg ?? ''}`.replace(/^: /, ''))
+          .join('; ')
+      : ''
+    const detail = typeof body?.detail === 'string' ? body.detail : fields || `${res.status} ${res.statusText}`
     throw new ApiError(res.status, detail)
   }
   return (await res.json()) as T

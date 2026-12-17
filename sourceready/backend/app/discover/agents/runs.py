@@ -1,8 +1,10 @@
 """Agent-team runs in the background: start one, ask how it is going, read its result.
 
-A run takes a few minutes, so it runs in its own thread and the page asks for its stage. Finished runs
-are kept in backend/data/agent_runs/ (not in git), so they survive a restart. Chetan's 17 Dec runs are
-served as saved examples, with no AI call.
+A run takes a few minutes, so it runs in its own thread and the page asks for its stage. Every finished
+run is stored in app/agent_store/ (in git, so the whole team gets it) and offered again as a saved run
+for its country and family, with no AI call; the Source tab opens the latest one by itself. Chetan's
+17 Dec runs (mock_data/agent_runs/) are offered the same way. Runs from before the store are still
+read from backend/data/agent_runs/ (local, not in git).
 """
 
 import json
@@ -19,7 +21,8 @@ from .pipeline import Run, to_result
 
 log = logging.getLogger(__name__)
 SAVED = Path(__file__).parents[2] / "mock_data" / "agent_runs"
-KEPT = Path(__file__).parents[3] / "data" / "agent_runs"
+STORE = Path(__file__).parents[2] / "agent_store"  # finished runs, kept for reuse (in git)
+KEPT = Path(__file__).parents[3] / "data" / "agent_runs"  # finished runs from before the store (local only)
 _runs: dict[str, dict] = {}
 _lock = threading.Lock()
 
@@ -49,8 +52,9 @@ def start(country: str, family: str, client_factory=ClaudeClient, wait: bool = F
             pipeline = run.go()
             result = to_result(pipeline["briefs"][0], pipeline, saved=False)
             _set(run_id, stage="done", finished=time.strftime("%Y-%m-%d %H:%M:%S"), result=result, cost=pipeline["cost"])
-            KEPT.mkdir(parents=True, exist_ok=True)
-            (KEPT / f"{run_id}.json").write_text(json.dumps(get(run_id), ensure_ascii=False))
+            STORE.mkdir(parents=True, exist_ok=True)
+            (STORE / f"{run_id}.json").write_text(json.dumps(get(run_id), ensure_ascii=False, indent=1))
+            _saved.cache_clear()  # offered as a saved run at once
         except Exception as exc:  # the page says what went wrong; the details go to the log
             log.exception("Agent run %s failed", run_id)
             _set(run_id, stage="failed", finished=time.strftime("%Y-%m-%d %H:%M:%S"), error=f"{type(exc).__name__}: {str(exc)[:300]}")
@@ -66,20 +70,21 @@ def get(run_id: str) -> dict | None:
     with _lock:
         if run_id in _runs:
             return json.loads(json.dumps(_runs[run_id]))
-    path = KEPT / f"{run_id}.json"
-    if run_id.isalnum() and path.exists():
-        return json.loads(path.read_text())
+    for folder in (STORE, KEPT):
+        path = folder / f"{run_id}.json"
+        if run_id.isalnum() and path.exists():
+            return json.loads(path.read_text())
     return None
 
 
 @lru_cache(maxsize=1)
 def _saved() -> dict[str, dict]:
-    """The saved runs, by key: Chetan's 17 Dec runs (his pipeline.json, one example per brief) and our own
-    live runs copied from backend/data/agent_runs/ (a run's state with its result, as live-<id>.json)."""
+    """The saved runs, by key: Chetan's 17 Dec runs (his pipeline.json, one example per brief), our live runs
+    copied in by hand (mock_data/agent_runs/live-<id>.json) and every finished run in the store."""
     out = {}
-    for path in sorted(SAVED.glob("*.json")):
+    for path in [*sorted(SAVED.glob("*.json")), *sorted(STORE.glob("*.json"))]:
         run = json.loads(path.read_text())
-        if run.get("result"):  # one of ours
+        if run.get("result"):  # one of ours: a finished run's state with its result
             result = run["result"] | {"key": f"run-{run['id']}", "saved": True, "deep": bool(run.get("deep"))}
             out[result["key"]] = result
             continue

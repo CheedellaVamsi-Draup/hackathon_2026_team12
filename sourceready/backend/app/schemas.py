@@ -93,7 +93,9 @@ class ApprovedColumn(BaseModel):
 
 
 class Approval(BaseModel):
-    source_name: str = Field(min_length=1, max_length=120)
+    # Up to 300: an agent-found source can be named at length ("Texas Dept of Agriculture – Structural Pest
+    # Control Service current licence CSVs (certified applicators, ...)" is 130). Files cut it to 60, Jira to 250.
+    source_name: str = Field(min_length=1, max_length=300)
     source_type: str = "profile"
     rows_checked: int
     columns: list[ApprovedColumn]
@@ -407,7 +409,7 @@ class AgentExample(BaseModel):
 class ValueRequest(BaseModel):
     csv: str = Field(min_length=1, max_length=50_000_000)
     place: str
-    source_name: str = Field(default="New source", max_length=120)
+    source_name: str = Field(default="New source", max_length=300)  # as long as an approval's
     columns: dict[str, list[str]] | None = None  # source column -> our columns. Our rules decide when it is left out
     url: str = Field(default="", max_length=2000)  # the checked source. Its full file is used when we can read it
 
@@ -416,7 +418,7 @@ class ImpactRequest(BaseModel):
     csv: str = Field(min_length=1, max_length=50_000_000)
     columns: dict[str, list[str]]
     place: str | None = None  # found in the source when it is left out
-    source_name: str = Field(default="New source", max_length=120)
+    source_name: str = Field(default="New source", max_length=300)  # as long as an approval's
     url: str = Field(default="", max_length=2000)
     example: str | None = None
 

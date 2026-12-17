@@ -80,6 +80,11 @@ def factory():
     return clients[-1]
 
 
+import tempfile  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+REAL_STORE, runs.STORE = runs.STORE, Path(tempfile.mkdtemp())  # made-up runs never land in the real (committed) store
+runs._saved.cache_clear()
 done = runs.start("USA", HVAC, client_factory=factory, wait=True)
 AgentRun(**done)
 scouts = [system for role, _, system in clients[0].asked if role == "scout"]
@@ -90,7 +95,15 @@ assert done["stage"] == "done" and done["deep"] and r["deep"]
 assert r["counts"]["candidates"] == 8 and r["counts"]["shortlisted"] == 4 and r["counts"]["searches"] == 4
 assert r["sources"][0]["name"].startswith("Board A (") and r["sources"][0]["decision"] == "shortlist"
 assert runs.get(done["id"])["stage"] == "done"
-(runs.KEPT / f"{done['id']}.json").unlink()
+# Stored for reuse: it is offered at once as the newest saved run for its country and family, with no AI call.
+assert (runs.STORE / f"{done['id']}.json").exists()
+mine = [e for e in runs.examples() if e["key"] == f"run-{done['id']}"]
+assert mine and mine[0]["country"] == "United States of America" and mine[0]["family"] == HVAC
+same_family = [e["key"] for e in runs.examples() if e["family"] == HVAC and e["country"] == "United States of America"]
+assert same_family[0] == f"run-{done['id']}", "the newest run comes first, so the page opens it"
+assert runs.example(f"run-{done['id']}")["sources"][0]["name"].startswith("Board A (")
+runs.STORE = REAL_STORE
+runs._saved.cache_clear()
 
 
 class BrokenClaude(FakeClaude):

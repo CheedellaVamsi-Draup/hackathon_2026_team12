@@ -1,0 +1,934 @@
+{
+ "id": "6c21fda36c9e",
+ "country": "United States of America",
+ "family": "Transportation & Fleet Management",
+ "deep": true,
+ "stage": "done",
+ "started": "2026-12-17 19:13:07",
+ "finished": "2026-12-17 19:18:10",
+ "error": null,
+ "candidates": 18,
+ "cost": {
+  "usd": 7.58,
+  "calls": 9,
+  "searches": 52,
+  "fetches": 95
+ },
+ "result": {
+  "key": "SR-united-states-of-transportation-fleet-management-2026-12-17",
+  "country": "United States of America",
+  "family": "Transportation & Fleet Management",
+  "deep": true,
+  "counts": {
+   "searches": 40,
+   "candidates": 18,
+   "rejected_on_sight": 37,
+   "profiled": 13,
+   "shortlisted": 1,
+   "hold": 1,
+   "rejected": 10,
+   "harvestable": 2
+  },
+  "sources": [
+   {
+    "id": "gov-c1",
+    "name": "NYC TLC For Hire Vehicles (FHV) - Active Drivers",
+    "url": "https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-Drivers/xjfq-wh2d",
+    "publisher": "NYC Taxi and Limousine Commission (via NYC Open Data / data.ny.gov mirror)",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "Driver",
+     "Delivery Driver (passenger for-hire only, adjacent)"
+    ],
+    "access": "bulk file",
+    "why": "This is a free, daily-refreshed list of named, licensed for-hire drivers, like the Texas TDLR file. It is road passenger transport rather than freight, and the fields are name, licence number, type and expiry with no city column.",
+    "evidence": [
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-Drivers/xjfq-wh2d",
+      "quote": "Each row is a: TLC Licensed Driver"
+     },
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/TLC-DRIVERS-INFORMATION/ak68-rvsu",
+      "quote": "License Number, Name, Type, Expiration Date, Wheelchair Accessible Trained"
+     }
+    ],
+    "people_in_scope": null,
+    "records_basis": null,
+    "legal": null,
+    "legal_basis": null,
+    "new_people": null,
+    "issues": [],
+    "decision": "shortlist",
+    "score": 79,
+    "rationale": "The NYC TLC publishes a free daily file of 180,317 named, licensed for-hire drivers, one row per licence. That is the closest match to the TDLR model we found, but these are passenger drivers (taxi and rideshare), so they fit only the generic 'Driver' title, and the file has no city or employer column, so state = NY has to come from the issuing body. Before loading, counsel should read the NYC.gov terms of use and NYC Open Data terms, which the scouts and I saw only in search results, and confirm New York privacy law. Keep only name, licence number, type and expiry.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "harvestable with conditions",
+     "download_url": "https://data.cityofnewyork.us/api/v3/views/xjfq-wh2d/export.csv?accessType=DOWNLOAD",
+     "format": "CSV (also JSON, XML and XLSX). The Socrata SODA endpoint https://data.cityofnewyork.us/resource/xjfq-wh2d.json is the standard pattern, but I could not test it.",
+     "pattern": "bulk file",
+     "effort": "S",
+     "conditions": [
+      "Counsel must read the NYC.gov and NYC Open Data terms and confirm New York privacy law before loading.",
+      "Keep only name, licence number, type and expiry. Drop WAV and the update-time columns, which are not needed.",
+      "The file has no city, state or employer column. Set state to NY (New York City) from the issuing body.",
+      "Only 'Driver' fits, and only for passenger taxi and rideshare drivers. These are not CDL or freight drivers.",
+      "Use a free Socrata app token and respect throttling. Unauthenticated calls share an IP pool and can get HTTP 429, per a search-result summary of the Socrata docs.",
+      "Refresh daily by pulling the whole file. Do not scrape the portal's HTML pages.",
+      "Not verified by me: the 180K count, the column list and the export URL. They come from search-result snippets only. The two pages I opened (the dataset page and the Chicago page) returned only a page shell with no data."
+     ]
+    }
+   },
+   {
+    "id": "gov-c4",
+    "name": "City of Chicago Public Chauffeurs (licensed taxi, livery and pedicab drivers)",
+    "url": "https://data.cityofchicago.org/Community-Economic-Development/Public-Chauffeurs/97wa-y6ff",
+    "publisher": "City of Chicago, Business Affairs and Consumer Protection (Chicago Data Portal)",
+    "source_type": "open data portal",
+    "region": "Illinois (Chicago)",
+    "roles": [
+     "Driver"
+    ],
+    "access": "API",
+    "why": "This is a named licence list with status, expiry, and chauffeur city and state, offered through a Socrata API and CSV. It is the best fit on the 'city, county or state' requirement.",
+    "evidence": [
+     {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/Public-Chauffeurs/97wa-y6ff",
+      "quote": "Each row is a: Public Chauffeur"
+     },
+     {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/License/jvak-mvjh",
+      "quote": "The name of the person issued the Public Chauffeur license."
+     }
+    ],
+    "people_in_scope": "unknown. Only 'Active' rows are in scope and the active count was not seen. The upper bound is 30,500.",
+    "records_basis": "A search-result snippet for the 'Filter by License Number' child view of this dataset ('Rows 30.5K, Columns 11'). The parent dataset page returned only an empty shell. The brief gives the same 30.5K figure. The column list comes from a search-result snippet of the parent's about_data page ('Columns 12').",
+    "legal": "verify",
+    "legal_basis": "Chicago Data Portal publishes this as open data with CSV and API access. A sibling view shows its licence as 'See Terms of Use', which I did not open. The list includes denied and revoked licensees, so keep only active rows, and a privacy review is still needed.",
+    "new_people": "up to about 24,600 (30,500 x 0.808), as a proxy upper bound. The true figure depends on the active share, which is unknown. Chauffeurs are taxi, livery and pedicab drivers, so only adjacent to freight 'Driver'.",
+    "issues": [
+     "The only source here that gives a city and state for each driver.",
+     "Includes inactive, denied and revoked records.",
+     "Parent dataset page and API metadata not readable; column details rest on snippets.",
+     "Passenger chauffeurs, not CDL or freight drivers.",
+     "Many near-duplicate child views of this dataset exist on the portal; use only the parent 97wa-y6ff."
+    ],
+    "decision": "hold",
+    "score": 69,
+    "rationale": "This is an official city open-data file of named chauffeurs with licence, status, city and state, free as CSV or through the API and updated 16 Dec 2026. But only active licences count, and the active count is uncertain: the cached metadata shows 9,745 active out of 22,852 rows, while a third-party site claims 13,274 active. The one check that decides it is a single count query for status = ACTIVE on 97wa-y6ff (shortlist if 10K or more), done together with reading the Chicago portal terms; drop the sex column.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "harvestable with conditions",
+     "download_url": "https://data.cityofchicago.org/api/v3/views/97wa-y6ff/export.csv?accessType=DOWNLOAD",
+     "format": "CSV, JSON, XML and XLSX. The SODA API is https://data.cityofchicago.org/resource/97wa-y6ff.json, and OData is also offered. I could not test the SODA call.",
+     "pattern": "API",
+     "effort": "S",
+     "conditions": [
+      "Decisive check not completed: run the SODA count where status = 'ACTIVE'. The scope depends on it.",
+      "Active-count evidence conflicts. Stale cached metadata (from the brief's recheck) shows 9,745 ACTIVE of 22,852 rows. A third-party site (search result only) says 13,274 active of 29,935 rows as of 26 Aug 2026, and 13,758 expired. If the true count is 13K, it passes the 10K gate. If it is 9.7K, it fails.",
+      "Load only rows with status ACTIVE. The file also holds expired, revoked, denied, suspended and pending licences.",
+      "Drop the sex column. Keep name, licence number, licence type, driver type, status, expiry, issue date, city and state.",
+      "The file has no phone, email or street address column. Its city and state columns are the best match to the 'city, county or state' requirement.",
+      "The licence types are taxi, livery and pedicab (horse-drawn carriage records are historical). Only the generic 'Driver' title fits. These are not CDL or freight drivers.",
+      "Use only the parent dataset 97wa-y6ff, not its many near-duplicate child views.",
+      "Use a free app token and respect throttling on the SODA API.",
+      "The columns and freshness come from search-result snippets. The parent page I opened returned only a page shell, and the columns.json URL could not be fetched."
+     ]
+    }
+   },
+   {
+    "id": "gov-c3",
+    "name": "NYC TLC Street Hail Livery (SHL) Drivers - Active",
+    "url": "https://data.cityofnewyork.us/Transportation/Street-Hail-Livery-SHL-Drivers-Active/5tub-eh45/about_data",
+    "publisher": "NYC Taxi and Limousine Commission",
+    "source_type": "open data portal",
+    "region": "New York (outer boroughs)",
+    "roles": [
+     "Driver (green-cab livery)"
+    ],
+    "access": "bulk file",
+    "why": "This is a third named TLC driver list (green cabs), with a CSV link on the dataset page. It is small and partly overlaps gov-c1.",
+    "evidence": [
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/T-L-C-Licence-Status/uwv7-j5jx",
+      "quote": "TLC licensed street hail livery (SHL) drivers in good standing is updated daily"
+     },
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/T-L-C-Licence-Status/uwv7-j5jx",
+      "quote": "Name | TLC Driver Name"
+     }
+    ],
+    "people_in_scope": "unknown. Row count is nearly identical to FHV and Medallion, so the lists probably share most people.",
+    "records_basis": "Search-result snippet ('Rows 181K, Columns 7'). The page I opened was an empty shell. The brief's 'small' description is contradicted by this snippet.",
+    "legal": "verify",
+    "legal_basis": "The data.gov catalogue lists CSV, JSON and XML downloads. I saw this only in a search result, not an opened page. Portal terms and the privacy review are the same as for gov-c1.",
+    "new_people": "unknown. At most about 146,000 on the same proxy, but probably close to 0 net of gov-c1. Do not add it to the FHV figure.",
+    "issues": [
+     "Probable overlap with gov-c1 and gov-c2.",
+     "Green-cab drivers are passenger taxi drivers, not freight.",
+     "No page was successfully read."
+    ],
+    "decision": "reject",
+    "score": 47,
+    "rationale": "The SHL file has 180,701 rows, and its sample licence numbers are the same as the Medallion file's. It is the same TLC driver group plus about 380 extra rows (mostly 'SHL WAV ONLY'), so it adds only a few hundred people. At most, merge those extra rows in while loading the FHV file.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c2",
+    "name": "NYC TLC Medallion Drivers - Active",
+    "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+    "publisher": "NYC Taxi and Limousine Commission (also mirrored on data.ny.gov)",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "Driver (taxi)"
+    ],
+    "access": "bulk file",
+    "why": "This lists named active taxi (medallion) drivers, a daily bulk CSV from a government licensing body, but it is likely to overlap with the FHV list (gov-c1) for some drivers.",
+    "evidence": [
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+      "quote": "NYC TLC Medallion drivers that are currently active and in good standing"
+     },
+     {
+      "url": "https://data.ny.gov/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about",
+      "quote": "Driver Name"
+     }
+    ],
+    "people_in_scope": null,
+    "records_basis": null,
+    "legal": null,
+    "legal_basis": null,
+    "new_people": null,
+    "issues": [],
+    "decision": "reject",
+    "score": 42,
+    "rationale": "This is the same group of drivers as the FHV file: the cached row count (180,317), the sample licence numbers and the name list all match, so it adds almost no new people. Its data.gov entry was also last updated 13 Oct 2026, so it is less fresh than the FHV file; use it only as a dedupe cross-check.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c5",
+    "name": "Wisconsin DATCP Animal Trucker Registration list",
+    "url": "https://datcp.wi.gov/Documents/TruckersList.pdf",
+    "publisher": "Wisconsin Dept. of Agriculture, Trade and Consumer Protection",
+    "source_type": "government registry",
+    "region": "Wisconsin (includes registrants from IL, IA, MN and other states)",
+    "roles": [
+     "Livestock Transport Driver"
+    ],
+    "access": "browsable list",
+    "why": "This is the only livestock-hauler register found with named individual owner-operators and county. It is far below 10K, and the PDF is stale.",
+    "evidence": [
+     {
+      "url": "https://datcp.wi.gov/Documents/TruckersList.pdf",
+      "quote": "Wisconsin Registration Animal Trucker"
+     },
+     {
+      "url": "https://datcp.wi.gov/Documents/TruckersList.pdf",
+      "quote": "If you require more current data, contact us"
+     }
+    ],
+    "people_in_scope": "about 180 (rough eye estimate of entries in 'Last, First' format; not counted exactly)",
+    "records_basis": "I opened the 8-page PDF. Counts are my own estimate, not a stated figure.",
+    "legal": "verify",
+    "legal_basis": "State government public registry. No terms or licence statement in the PDF. Sole-proprietor names are mixed with companies. I did not check Wisconsin public-records law or fees.",
+    "new_people": "about 145 (180 x 0.808). A proxy only, and far below the 10K threshold.",
+    "issues": [
+     "Under 10K and stale (2022).",
+     "About half the entries are companies; owner-operator names are not employees' names.",
+     "Mixed in registrants from IL, IA, MN and other states. County is often missing for those.",
+     "Current data is by request and may cost money."
+    ],
+    "decision": "reject",
+    "score": 41,
+    "rationale": "The list has about 330 registrants, roughly half of them companies, in a PDF dated Nov 2022; current data is available only on request and may cost money. It is the only livestock-hauler source found, but at about 145 new people it adds almost nothing.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c4",
+    "name": "ATA National Truck Driving Championships finalists and America's Road Team roster",
+    "url": "https://www.trucking.org/news-insights/finalists-announced-2026-national-truck-driving-championships",
+    "publisher": "American Trucking Associations",
+    "source_type": "association",
+    "region": "national",
+    "roles": [
+     "Commercial Driver License (CDL) Driver"
+    ],
+    "access": "browsable list",
+    "why": "Named CDL drivers with employer and state, but the list is far too small for bulk value, and the 15,000+ target is not met.",
+    "evidence": [
+     {
+      "url": "https://www.trucking.org/news-insights/finalists-announced-2026-national-truck-driving-championships",
+      "quote": "Of the 429 competitors, the following 45 individuals have advanced"
+     }
+    ],
+    "people_in_scope": "45 per year",
+    "records_basis": "I opened the press release and counted: nine classes of 5 drivers. Posted Aug 14, 2026.",
+    "legal": "restricted",
+    "legal_basis": "Public press release, but it is an award list of a few dozen people and ATA terms of use apply (not reviewed). Publishing a winner does not mean the person agreed to be profiled. Treat as a manual seed list only.",
+    "new_people": "about 36 (45 x 0.808). Individuals overlap with the Transport Topics list below.",
+    "issues": [
+     "Too small to matter. Does not meet the 15,000+ target.",
+     "The America's Road Team roster was not opened."
+    ],
+    "decision": "reject",
+    "score": 31,
+    "rationale": "Only 45 named finalists a year: an award press release, not a credential register. It is useful at most as a manual seed or verification list.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c4",
+    "name": "Transport Topics: state truck driving championship winners (2024 NTDC state champions table)",
+    "url": "https://www.ttnews.com/events/special/2024-ntdc",
+    "publisher": "Transport Topics (American Trucking Associations media arm), compiling state trucking association results",
+    "source_type": "association",
+    "region": "national (all 50 states)",
+    "roles": [
+     "Commercial Driver License (CDL) Driver",
+     "straight truck, tank, flatbed, step van and twin-trailer drivers"
+    ],
+    "access": "browsable list",
+    "why": "Named CDL drivers by state and class from a competition. It is small and has no city or licence ID, so it is a seed or dedupe list rather than a volume source.",
+    "evidence": [
+     {
+      "url": "https://www.ttnews.com/events/special/2024-ntdc",
+      "quote": "State | Date | Classification | Winner | Company"
+     }
+    ],
+    "people_in_scope": "roughly 350 distinct named drivers (my estimate from the table, not an exact count)",
+    "records_basis": "I opened the page and read the whole table. The count is by eye, not exact.",
+    "legal": "restricted",
+    "legal_basis": "Editorial content of Transport Topics, the ATA's media arm. The footer links to trucking.org terms of use, which I did not review. Contest-winner names alone give no basis for profile collection. Use at most as a verification list.",
+    "new_people": "about 280 (350 x 0.808). Overlaps with the ATA finalists. The 2024 winners are also dated.",
+    "issues": [
+     "No location below state.",
+     "Contest winners are not a licence register."
+    ],
+    "decision": "reject",
+    "score": 31,
+    "rationale": "About 350 contest winners a year, with name, company and state but no licence and no consent basis for profiling. It overlaps with the ATA list, and the 2024 page is already dated.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c6",
+    "name": "Ohio Dept. of Agriculture Active Milk Hauler Search",
+    "url": "https://agri.ohio.gov/divisions/dairy/resources/active-milk-hauler-search",
+    "publisher": "Ohio Department of Agriculture, Division of Dairy",
+    "source_type": "government registry",
+    "region": "Ohio",
+    "roles": [
+     "Livestock Transport Driver (milk tanker, adjacent)"
+    ],
+    "access": "unknown",
+    "why": "This is a searchable table with licence number, person name, business name and city, but the licence belongs to whoever owns the tankers, so many entries are firms. I could not open the page (fetch error), so this rests on the search snippet only.",
+    "evidence": [
+     {
+      "url": "https://agri.ohio.gov/divisions/dairy/resources/active-milk-hauler-search",
+      "quote": "all of the active Milk Haulers in the state of Ohio"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I could not open the page: the fetch failed twice (scout and analyst). No count, field list or access method was confirmed.",
+    "legal": "verify",
+    "legal_basis": "Nothing could be read. It is described as a searchable page, so it may be lookup-only, which the brief rejects unless a bulk or paged list exists.",
+    "new_people": "unknown. Milk haulers are adjacent to livestock transport, and any list would likely be small (Ohio only) and include firms.",
+    "issues": [
+     "Page unreachable.",
+     "Possibly a search form that returns one record at a time.",
+     "Milk tanker haulers are a loose fit for 'Livestock Transport Driver'."
+    ],
+    "decision": "reject",
+    "score": 15,
+    "rationale": "Both the scout and the analyst failed to open the page, so the fields, the count and whether bulk access exists are all unverified. It is probably a search-form lookup and would be small, Ohio-only and mixed with firms.",
+    "gate_failed": "no opened evidence for key claims",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c2",
+    "name": "Argo Expedite Owner-Operator Network (APN directory)",
+    "url": "https://www.argoexpedite.com/apn",
+    "publisher": "Argo Expedite LLC (Houston, TX)",
+    "source_type": "platform",
+    "region": "national",
+    "roles": [
+     "Owner-operator CDL driver",
+     "Cargo van and box truck driver"
+    ],
+    "access": "browsable list",
+    "why": "A free browsable directory of owner-operators by state. The listings I saw were truck and equipment cards, with contact details paywalled, so it may be company-level rather than named-person level.",
+    "evidence": [
+     {
+      "url": "https://www.argoexpedite.com/",
+      "quote": "Browse Argo-verified owner-operators by equipment, capacity and state. Free to browse."
+     },
+     {
+      "url": "https://www.argoexpedite.com/",
+      "quote": "Unlock owner contact information for $39/month."
+     }
+    ],
+    "people_in_scope": "0 confirmed named individuals",
+    "records_basis": "I opened the page. It says '312 results found'. Names are redacted and show 'LLC'.",
+    "legal": "restricted",
+    "legal_basis": "Business listings with masked names and paid contact unlock. Fails the individuals-only rule.",
+    "new_people": "0",
+    "issues": [
+     "Only 312 entries, all companies."
+    ],
+    "decision": "reject",
+    "score": 8,
+    "rationale": "The analyst opened the page: 312 listings with masked LLC names and contact details behind a paywall. These are business listings, not people.",
+    "gate_failed": "no individual people",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c1",
+    "name": "Trucker Search driver resume database",
+    "url": "https://www.truckersearch.com/home/drivers",
+    "publisher": "Gabrielson, Brammer and Clark, Inc. (TruckerSearch.com)",
+    "source_type": "platform",
+    "region": "national (also Canada)",
+    "roles": [
+     "CDL Driver",
+     "Owner-operator",
+     "Driver"
+    ],
+    "access": "paid",
+    "why": "Employer-facing database of job-seeking CDL drivers with city, state and licence class, but the free tier hides names and contact details and the terms bar reuse and resale.",
+    "evidence": [
+     {
+      "url": "https://www.truckersearch.com/home/drivers",
+      "quote": "Resume Database: Browse thousands of up-to-date driver resumes"
+     },
+     {
+      "url": "https://www.truckersearch.com/policies/truckersearch_terms.html",
+      "quote": "will make no other use of the content without the express written permission"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page says 'thousands' of drivers. The scout's 2,048-resume figure did not appear in my copy.",
+    "legal": "restricted",
+    "legal_basis": "Employer-facing job-seeker resume database behind a paid account. The scout reports terms that bar reuse (I did not open the terms page). The data comes from job seekers submitting resumes to employers. It is not a public licence list and is paid access with no bulk option.",
+    "new_people": "0 (not collectible)",
+    "issues": [
+     "Fails two reject rules: paid, and the content is recruiter-only resumes."
+    ],
+    "decision": "reject",
+    "score": 3,
+    "rationale": "This is a paid, employer-only resume database: names are hidden and the terms bar reuse. Job-seeker resumes are not a credential list.",
+    "gate_failed": "legally restricted or no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c3",
+    "name": "CDL-Xray driver reviews database",
+    "url": "https://cdl-xray.com/en/drivers",
+    "publisher": "CDL Xray",
+    "source_type": "platform",
+    "region": "national",
+    "roles": [
+     "CDL Driver"
+    ],
+    "access": "lookup only",
+    "why": "Named individual drivers are listed with reviews and a listing page for each. The content is third-party reviews, not a licence list, and the search is one person at a time.",
+    "evidence": [
+     {
+      "url": "https://cdl-xray.com/en",
+      "quote": "Search by first/last name, phone number, or license number"
+     },
+     {
+      "url": "https://cdl-xray.com/en",
+      "quote": "Free to search"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The drivers page I opened was a JavaScript shell showing only 'Loading' and sort tabs, with no count. The home page lists only 5 top-rated and 5 most-complained drivers. The scout's '100,000+' figure comes from a search-result snippet that I could not confirm.",
+    "legal": "restricted",
+    "legal_basis": "The terms (https://cdl-xray.com/en/terms) describe a members' review community, not an official record. They say reviews are 'not official FMCSA, DOT, or law-enforcement records'. They grant the site a licence to user content, and say nothing about bulk reuse. The data is third-party opinion about named people, and the site offers a data-deletion page. Using it would raise privacy and defamation risk, and the site's rules on sharing private personal data of others would likely apply. I could not read robots.txt because the fetch tool would not open it. One driver profile page returned a 'no permission' error, which suggests access limits on profile pages.",
+    "new_people": "unknown",
+    "issues": [
+     "Fails the brief's reject rule: it is a lookup by name, phone or licence number, one record at a time. It is a review site, not a credential list.",
+     "Even the claimed 100K would not carry a licence, certificate or registration, so it does not meet the 'must have' test.",
+     "A proxy of 100,000 x (1 - 0.192) = about 80,800 would be an upper bound. I do not recommend counting it, because the count is unverified and the content is not credential data.",
+     "Profiles cover drivers, brokers and office staff, and some profiles are brokers.",
+     "Likely overlap with FMCSA and state CDL records for the same people, but those lists are not public at person level.",
+     "The site's phone-number search key means any collection would risk touching phone data, which the rules forbid."
+    ],
+    "decision": "reject",
+    "score": 2,
+    "rationale": "It is a one-at-a-time lookup by name, phone or CDL number, and the content is user-posted reviews, not credentials. The 100K figure is unverified, and collecting from it would carry privacy and defamation risk.",
+    "gate_failed": "legally restricted or no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c4",
+    "name": "CDL Score driver reputation database",
+    "url": "https://www.cdlscore.org/",
+    "publisher": "CDL Score",
+    "source_type": "commercial",
+    "region": "national",
+    "roles": [
+     "CDL Driver"
+    ],
+    "access": "paid",
+    "why": "This is the largest claimed named-driver database in my angle. Data is carrier-submitted employment and drug-test history, sold per search, so it is not a usable licence list.",
+    "evidence": [
+     {
+      "url": "https://www.cdlscore.org/",
+      "quote": "Drivers on file"
+     },
+     {
+      "url": "https://www.cdlscore.org/",
+      "quote": "$6.89/search"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page gives conflicting vendor claims: '200,000+ drivers in database' and '500k+ Drivers in database / Drivers on file'. The same page also says '1M+' reviews. None of these figures can be checked from the public site, and the sample driver profiles look like marketing mock-ups.",
+    "legal": "restricted",
+    "legal_basis": "Terms (https://www.cdlscore.org/terms.html) bar copying, distributing or creating derivative works of driver information without written consent. Access is $6.89 per search with no bulk option. The data is carrier-submitted employment and drug-test history. The FAQ only says users should consult counsel on FCRA compliance. That points to FCRA and consumer-reporting exposure, and it covers sensitive drug-test data. I could not read robots.txt because the fetch tool would not open it.",
+    "new_people": "unknown",
+    "issues": [
+     "Fails two reject rules: paid per search with no bulk option, and lookup by name, CDL number or DOT ID.",
+     "The page says 'Request access', and a verified carrier account is needed. Draup is not a motor carrier.",
+     "The 200K and 500K claims conflict, and the site looks like a small start-up. The contact details on the page are inconsistent (a phone number whose link points to a different number, and a personal Gmail address), so I could not verify ownership.",
+     "If the 500K claim were true, a proxy would be 500,000 x 0.808 = about 404,000. I do not count it, because there is no lawful route and no credential list.",
+     "Likely overlaps with CDL-Xray for the same drivers, and with employment history held elsewhere.",
+     "This is not a licence list, so it would not add credentialed people even with partnership access."
+    ],
+    "decision": "reject",
+    "score": 2,
+    "rationale": "It is paid per search with no bulk option, its terms bar derivative works, and it holds carrier-reported drug-test and employment history, which carries FCRA exposure. The vendor's own figures conflict (200K vs 500K) and cannot be verified.",
+    "gate_failed": "legally restricted or no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "local-c1",
+    "name": "NYC TLC For Hire Vehicles (FHV) - Active Drivers",
+    "url": "https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-Drivers/xjfq-wh2d",
+    "publisher": "NYC Taxi and Limousine Commission via NYC Open Data (Socrata)",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "Driver",
+     "for-hire / limousine / livery driver"
+    ],
+    "access": "bulk file",
+    "why": "Government-published daily list of about 180K named, licensed for-hire drivers, a direct match to the generic 'Driver' title and the same access pattern as the Texas TDLR model source.",
+    "evidence": [
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-Drivers/xjfq-wh2d",
+      "quote": "NYC TLC Licensed FHV drivers that are currently active and in good standing"
+     },
+     {
+      "url": "https://data.nyc.gov/d/xjfq-wh2d/visualization",
+      "quote": "For Hire Vehicle Driver"
+     }
+    ],
+    "people_in_scope": "about 180000 (one row per TLC licensed driver). Taxi and for-hire drivers fit only the generic 'Driver' title.",
+    "records_basis": "The page header in the search result says Rows: 180K, Columns: 7, each row a TLC licensed driver. The data.ny.gov mirror lists the columns. I did not read a row count from the live page.",
+    "legal": "verify",
+    "legal_basis": "This is a city open-data portal with CSV, JSON and XML downloads. The dataset text names the TLC licensing inbox as contact and states no reuse restriction. I did not open the NYC Open Data terms of use. Names of about 180K individuals are published without an explicit statement on reuse for profiling. New York has no comprehensive state privacy law that I could confirm, so counsel should check the portal terms and any NY rules on commercial reuse. Never collect contact details.",
+    "new_people": "about 145,000 (proxy: 180,000 x 0.808). This is an upper bound. It assumes every driver is absent from Draup's data and that taxi and for-hire drivers belong in the family. Taxi and limousine driving is not one of the three O*NET codes in the brief. Overlaps heavily with local-c2.",
+    "issues": [
+     "The live page opened as an empty shell. Columns and row count come from search results only (data.ny.gov mirror, data.cityofnewyork.us snippet, data.gov catalog).",
+     "No residence or state field. The brief's must-have asks for at least a city, county or state, so location would be inferred from the regulator.",
+     "Scope: for-hire, Uber/Lyft-type and limousine drivers are not CDL or freight drivers. Role fit is loose.",
+     "The dataset has no employer field.",
+     "The API views JSON could not be fetched (URL not in the allowed set)."
+    ],
+    "decision": "profiled",
+    "score": null,
+    "rationale": null,
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c2",
+    "name": "NYC TLC Medallion Drivers - Active and Street Hail Livery (SHL) Drivers - Active",
+    "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+    "publisher": "NYC Taxi and Limousine Commission via NYC Open Data (Socrata)",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "Driver",
+     "taxi / medallion driver",
+     "street-hail livery driver"
+    ],
+    "access": "bulk file",
+    "why": "Companion TLC driver lists with names and licence numbers; useful mainly as a cross-check and deduplication against c1.",
+    "evidence": [
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+      "quote": "Each row is a: TLC Licensed Driver"
+     },
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+      "quote": "Updated: December 1, 2026"
+     }
+    ],
+    "people_in_scope": "unknown. Likely a large overlap with local-c1 because TLC driver licences are shared. Do not add to c1.",
+    "records_basis": "I opened both pages but they were empty shells. The Medallion column list and update date come from a search snippet. The SHL page gave no content. I did not verify any row counts.",
+    "legal": "verify",
+    "legal_basis": "Same TLC open-data publisher and same position as local-c1. Terms of use not opened.",
+    "new_people": "unknown. Treat as 0 incremental until it is deduplicated against c1 by licence number and name.",
+    "issues": [
+     "Both pages rendered as empty shells under web_fetch.",
+     "The 180K / 181K figures were not confirmed. Two lists with nearly the same count suggests the same people appear in several TLC lists.",
+     "Related TLC datasets turned up in search: 'Medallion Drivers - Passenger Assistance Trained' (7 columns incl. name, licence number, expiry) and 'Medallion -- Active' (name, type, date only). They are further overlapping subsets.",
+     "The SHL columns were not checked."
+    ],
+    "decision": "profiled",
+    "score": null,
+    "rationale": null,
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c3",
+    "name": "City of Chicago Public Chauffeurs (and Active Taxi License Holders view)",
+    "url": "https://data.cityofchicago.org/Community-Economic-Development/Public-Chauffeurs/97wa-y6ff/about_data",
+    "publisher": "City of Chicago, Business Affairs and Consumer Protection (Socrata data portal)",
+    "source_type": "open data portal",
+    "region": "Illinois (Chicago)",
+    "roles": [
+     "Driver",
+     "taxi / livery / pedicab chauffeur"
+    ],
+    "access": "bulk file",
+    "why": "Municipal open-data list of named chauffeurs with city and state, so it meets the name, credential and place test; the numbers are probably tens of thousands of historical records but this is unverified.",
+    "evidence": [
+     {
+      "url": "https://catalog.data.gov/dataset/public-chauffeurs",
+      "quote": "List of City of Chicago licensed Public Chauffeurs"
+     },
+     {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/Active-Taxi-License-Holders/g6a7-6pwm",
+      "quote": "The name of the person issued the Public Chauffeur license."
+     }
+    ],
+    "people_in_scope": "about 13,274 active licences. A third party reports 13,758 expired and 13,274 active.",
+    "records_basis": "Third-party analysis site keepchicagolandmoving.com (search-result text only, retrieved 26 Aug 2026). I did not open it or the live portal page. Not confirmed by the city.",
+    "legal": "verify",
+    "legal_basis": "Official Chicago Data Portal dataset. Socrata API and CSV, JSON and XML downloads are listed on data.gov. The city's BACP notice invites searching by name and licence number. I did not open the portal terms of use. No Illinois comprehensive consumer privacy law that I could confirm. Do not collect any contact details. Dropping the sex field is advised.",
+    "new_people": "about 10,700 (proxy: 13,274 active x 0.808). Counting all historical rows would give about 24,200, but expired and revoked licensees are not current workers. Overlap with Illinois-wide sources is unknown. Taxi and livery drivers are not CDL drivers.",
+    "issues": [
+     "Both Chicago pages I opened (97wa-y6ff and g8ca-t8pa) rendered as empty shells. Columns come from search results (portal field list and data.gov metadata).",
+     "The row count and active/expired split are third-party figures. Verify with a SoQL count query before relying on them.",
+     "The g8ca-t8pa 'Filter by Driver Name', 'Filter by License Number', CL#104857 and 'Active Taxi License Holders' (g6a7-6pwm) views are derived from this parent. Deduplicate and count once.",
+     "City and state are the chauffeur's residence (the city appears in the top-city list), so many addresses are outside Chicago.",
+     "Role fit is weak. Taxi, livery and pedicab chauffeurs are a different job from fleet or CDL driving."
+    ],
+    "decision": "profiled",
+    "score": null,
+    "rationale": null,
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c1",
+    "name": "NYC TLC For Hire Vehicles (FHV) - Active Drivers",
+    "url": "https://data.cityofnewyork.us/Transportation/For-Hire-Vehicles-FHV-Active-Drivers/xjfq-wh2d",
+    "publisher": "NYC Taxi and Limousine Commission via NYC Open Data (Socrata)",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "Driver",
+     "Delivery Driver (for-hire passenger drivers only; not freight)"
+    ],
+    "access": "bulk file",
+    "why": "Government daily CSV of named licensed drivers, a close structural match to TDLR, though it covers taxi and rideshare drivers rather than CDL freight drivers.",
+    "evidence": [
+     {
+      "url": "https://catalog.data.gov/dataset/for-hire-vehicles-fhv-active-drivers",
+      "quote": "all TLC licensed for-hire drivers in good standing is updated daily between 4–7 PM"
+     },
+     {
+      "url": "https://data.ny.gov/Transportation/For-Hire-Vehicles-FHV-Active-Drivers/xjfq-wh2d/data",
+      "quote": "License Number | Name | Type"
+     }
+    ],
+    "people_in_scope": null,
+    "records_basis": null,
+    "legal": null,
+    "legal_basis": null,
+    "new_people": null,
+    "issues": [],
+    "decision": "found",
+    "score": null,
+    "rationale": null,
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c2",
+    "name": "NYC TLC Medallion Drivers - Active and Street Hail Livery (SHL) Drivers - Active",
+    "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+    "publisher": "NYC Taxi and Limousine Commission via NYC Open Data (Socrata)",
+    "source_type": "open data portal",
+    "region": "New York (New York City)",
+    "roles": [
+     "Driver"
+    ],
+    "access": "bulk file",
+    "why": "Adds yellow-cab and green-cab drivers to the FHV list. Overlap with FHV is likely small, because these are separate licence types.",
+    "evidence": [
+     {
+      "url": "https://catalog.data.gov/?q=licensed+drivers",
+      "quote": "Street Hail Livery (SHL) Drivers - Active"
+     },
+     {
+      "url": "https://data.cityofnewyork.us/Transportation/Medallion-Drivers-Active/jb3k-j3gp/about_data",
+      "quote": "Each row is a: TLC Licensed Driver"
+     }
+    ],
+    "people_in_scope": null,
+    "records_basis": null,
+    "legal": null,
+    "legal_basis": null,
+    "new_people": null,
+    "issues": [],
+    "decision": "found",
+    "score": null,
+    "rationale": null,
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c3",
+    "name": "City of Chicago Public Chauffeurs (licensed taxi, livery and horse-drawn carriage drivers)",
+    "url": "https://data.cityofchicago.org/Community-Economic-Development/Public-Chauffeurs-Filter-by-Driver-Name/g8ca-t8pa",
+    "publisher": "City of Chicago Dept. of Business Affairs and Consumer Protection via Chicago Data Portal (Socrata)",
+    "source_type": "open data portal",
+    "region": "Illinois (Chicago)",
+    "roles": [
+     "Driver"
+    ],
+    "access": "bulk file",
+    "why": "Government CSV with name, licence number, status, city and state for each public chauffeur.",
+    "evidence": [
+     {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/Public-Chauffeurs-Filter-by-Driver-Name/g8ca-t8pa",
+      "quote": "The name of the person issued the Public Chauffeur license."
+     },
+     {
+      "url": "https://data.cityofchicago.org/Community-Economic-Development/CL-104857/wkmx-jzwf",
+      "quote": "Chauffeur City"
+     }
+    ],
+    "people_in_scope": null,
+    "records_basis": null,
+    "legal": null,
+    "legal_basis": null,
+    "new_people": null,
+    "issues": [],
+    "decision": "found",
+    "score": null,
+    "rationale": null,
+    "gate_failed": null,
+    "harvest": null
+   }
+  ],
+  "recommendation": "First, load the NYC TLC FHV file (xjfq-wh2d) as the single NYC pool of about 180K named drivers, after counsel reads the NYC.gov and Open Data terms. Keep only name, licence number, type and expiry, set state = NY from the issuing body, and merge in the roughly 380 extra SHL rows rather than loading the Medallion and SHL files separately. Second, run one active-count query on Chicago 97wa-y6ff and read the Chicago portal terms; if 10K or more are active, load the active rows only, without the sex column. Third, these passenger chauffeur lists do not reach the family's real gap of about 5.7M missing people, which is mostly CDL truck, delivery and dispatch workers, so the next run should go state by state for named lists in the CDL driver-trainer, school-bus driver certification, hazmat/port credential and state livestock-hauler families.",
+  "partners": [],
+  "searches": [
+   "NYC TLC active drivers dataset open data licence number name",
+   "open data portal chauffeur licence list names Chicago data portal",
+   "FMCSA National Registry certified medical examiners list download",
+   "state school bus driver certification list public records download names",
+   "Beef Quality Assurance Transportation certified livestock haulers list",
+   "open data tow truck driver licence list names state",
+   "for-hire driver licenses dataset city open data taxi driver names active",
+   "Washington Department of Licensing registered tow truck operators data.wa.gov",
+   "commercial driver instructor OR school bus driver OR hackney driver licence roster public records dataset state open data names",
+   "certified pilot escort vehicle operators list names state certification roster",
+   "milk hauler OR livestock trucker licensed individuals list state department of agriculture download",
+   "taxi driver licence holders open data Seattle OR Boston OR Philadelphia OR Los Angeles OR Washington DC names",
+   "professional truck drivers million miler safe driving award list of drivers names state trucking association",
+   "certified professional dispatcher roster directory certified individuals trucking",
+   "open data CDL holders school bus driver certification list state data portal downloadable",
+   "National Registry of Certified Medical Examiners downloadable data file",
+   "NYC TLC active drivers dataset open data licensed drivers names",
+   "Beef Quality Assurance Transportation certified livestock haulers list drivers",
+   "Socrata licensed drivers chauffeur taxi driver license list data portal csv name license status",
+   "tow truck driver license registry public list state individual operators",
+   "Washington Department of Licensing registered tow truck operators data.wa.gov",
+   "for-hire driver license list open data city transportation network company drivers permitted csv download",
+   "state truck driving championships competitors roster national truck driving championships drivers list",
+   "NYC TLC active driver licenses open data names",
+   "state truck driving championships winners list drivers names",
+   "Million Mile safe driver awards list drivers names state trucking association",
+   "school bus driver of the year state department of education list of drivers",
+   "data.gov chauffeur license holders dataset city open data",
+   "for-hire driver licenses list open data portal Socrata Seattle OR Austin OR \"San Francisco\" OR Washington DC",
+   "state trucking association Professional Driver of the Year past winners list",
+   "open data portal licensed taxi limousine drivers list dataset each row is a driver",
+   "Million Mile safe drivers list state trucking association honors drivers names 2025 safe driver awards",
+   "CDL driver profiles public directory search drivers by name",
+   "truck driver marketplace public driver profiles terms of use scraping prohibited",
+   "FMCSA Drug and Alcohol Clearinghouse CDL driver data download individuals",
+   "CDL driver resume database API partnership trucking jobs platform",
+   "owner operator directory public profiles truck drivers browse by state",
+   "freight dispatcher directory independent dispatchers list public profiles",
+   "truck driver mailing list data vendor CDL holders count by state",
+   "conductores camiones CDL perfiles públicos plataforma empleo choferes Estados Unidos"
+  ],
+  "rejected_on_sight": [
+   {
+    "name": "FMCSA Motor Carrier Census (data.transportation.gov)",
+    "reason": "The brief lists it as an analyst lead. I did not open it. It is a register of carriers (companies), not named drivers, so it fails the individual-level rule except for sole-proprietor carriers."
+   },
+   {
+    "name": "FMCSA National Registry of Certified Medical Examiners",
+    "reason": "I opened the page. The listed people are medical examiners (doctors, chiropractors and similar), not drivers or dispatchers. Off-target occupation."
+   },
+   {
+    "name": "WA DOL Business Licenses Related to the Transportation Industry",
+    "reason": "I opened the catalog page. The dataset lists business licences, it excludes trucking, and the tow-operator licence is a business registration."
+   },
+   {
+    "name": "Seattle For-Hire Driver Licenses/Permits (cos-data.seattle.gov 5c7w-tykt)",
+    "reason": "Seen only in a search result. The sample showed licence IDs, status and dates but no driver names. I did not verify whether names exist, so it is unverified."
+   },
+   {
+    "name": "Seattle business licence file (data.seattle.gov wnbq-64tb)",
+    "reason": "Seen only in a search result. It is a business-tax licence file that includes sole-proprietor taxi operators with phone numbers in the rows. It is not a driver credential and carries phone data, which we must not collect."
+   },
+   {
+    "name": "Pennsylvania Milk Board licensed milk hauler list",
+    "reason": "I opened the page. It describes its lists as lists of businesses, and the hauler PDF (seen in search only) has 165 mostly company entries with phone numbers."
+   },
+   {
+    "name": "Apify 'US Tow Truck Operator' scraper",
+    "reason": "Seen in search only. It is a commercial repackaging of TX TDLR (already loaded) and WA/NYC business data."
+   },
+   {
+    "name": "State school bus driver certificates and CDL master lists (MN, CA CHP, NC, SC, NV and others)",
+    "reason": "These are search-only results. They are forms and manuals, with no public named roster. CDL data sits behind the Driver's Privacy Protection Act, so there is no open list."
+   },
+   {
+    "name": "BQA Transportation (livestock hauler) certification",
+    "reason": "Seen in search only. It is an industry or extension programme (not a government register) and I found no public named roster."
+   },
+   {
+    "name": "Pilot/escort vehicle operator certificates (about a dozen states)",
+    "reason": "Seen in search only. I found no public named lists, only company directories."
+   },
+   {
+    "name": "Texas TDLR licence files",
+    "reason": "Already loaded per the brief (skip)."
+   },
+   {
+    "name": "FMCSA National Registry of Certified Medical Examiners (data.transportation.gov d8hn-gwuw)",
+    "reason": "Government bulk dataset of named individuals, but they are medical examiners, not drivers, dispatchers or supervisors. Wrong job family."
+   },
+   {
+    "name": "Washington DOL Business Licenses Related to the Transportation Industry (tow truck operators)",
+    "reason": "Business-level licences; about 383 active tow operators, and the file excludes trucking companies. Not individual workers."
+   },
+   {
+    "name": "Company million-mile driver lists (PGT Trucking, A. Duie Pyle, CPC Logistics, PMTA Drivers of the Month)",
+    "reason": "Individual names, but each list covers one employer or one year (about 50-150 people). Too small and scattered to be a registry."
+   },
+   {
+    "name": "Dispatcher certification programs (CTD from NPTA, NDFCA, TIA CTB)",
+    "reason": "No government dispatcher licence exists. I found no public roster of certified individuals, and the page is a blog post only."
+   },
+   {
+    "name": "Dispatch directories (dispatchscore.com, dispatchersdirectory.com)",
+    "reason": "Lists dispatch companies and services, not individual workers. Commercial directories."
+   },
+   {
+    "name": "Beef Quality Assurance Transportation (BQAT) certification",
+    "reason": "Certifies individual livestock haulers, but I found no public roster. Proof is shown on request to the packer, so any access would be a partnership route with NCBA and not a public list."
+   },
+   {
+    "name": "State school bus driver certification systems (e.g. Oklahoma OSDE, Minnesota DPS)",
+    "reason": "Access is login-based for districts, and records include SSN or CDL number. Not public. Minnesota's linked 'license holder list' appears to be Type III provider-level and was not opened."
+   },
+   {
+    "name": "AAMVA/FMCSA CDLIS",
+    "reason": "Per-record access only, restricted under the Driver's Privacy Protection Act (DPPA). No public list."
+   },
+   {
+    "name": "Seattle / King County For Hire Driver Numbers",
+    "reason": "The page I opened was only the portal shell. The CSV rows I saw in search results had driver numbers, licence type and status but no name column, so it is not named individuals."
+   },
+   {
+    "name": "Company Million Mile / Safe Driver award lists (PGT Trucking, Landstar, Schneider, CPC Logistics, FTC)",
+    "reason": "Seen only in search results, not opened. They are single-company press lists of about 50-150 names a year with no location or licence. They are small, employer-controlled and promotional."
+   },
+   {
+    "name": "State and association school bus Driver of the Year pages (CHP California, Dutchess County NY, OPTA Oregon, Idaho SDE)",
+    "reason": "Seen only in search results, not opened. They name one to a few people per year, which is too small to add many new people."
+   },
+   {
+    "name": "State trucking association Driver of the Year and ATA, TCA and NTTC national awards",
+    "reason": "Seen only in search results, not opened. They name 1-12 people per year, so they add almost no new people."
+   },
+   {
+    "name": "DC DMV Driver Licenses (Open Data DC)",
+    "reason": "Seen only in search results, not opened. This is a general driver licence dataset that is probably aggregate or geographic. Names are not confirmed, and it is not a job credential."
+   },
+   {
+    "name": "FMCSA Motor Carrier Census",
+    "reason": "Already a lead for the analyst, and it is a list of carriers (companies), not individual drivers."
+   },
+   {
+    "name": "CDL Hub (cdl-hub.llc)",
+    "reason": "The page I opened was a noindex test page with no content. The search snippet showed only a few demo profiles."
+   },
+   {
+    "name": "TruckersGo verified CDL digital CVs",
+    "reason": "Search snippet showed a few profiles with first name and last initial, and contact is subscription-only. The page I opened rendered no content (JavaScript app)."
+   },
+   {
+    "name": "ZoomInfo CDL driver people search",
+    "reason": "Seen in search result only. Listed names are tied to college and university employers, and the page is built around emails and phone numbers, which we must not collect. Paid per-record data."
+   },
+   {
+    "name": "CDLApps / DriverReach (driver recruiting software)",
+    "reason": "Seen in search result only. Claims a database of 180,000+ owner-operators and CDL graduates, but the terms bar any robot or scraper. It is private applicant-tracking data, not public."
+   },
+   {
+    "name": "LMDR / TruckMap / TruckingJobsInUSA / Truck Drivers R Us / Trucking Talent / Chicago Drivers",
+    "reason": "Seen in search result only. Terms of each prohibit scraping or resale of driver profiles, and the profiles are not public."
+   },
+   {
+    "name": "CDLers (pre-filtered CDL driver profiles)",
+    "reason": "Seen in search result only. Paid lead service where profiles expire after 7 days, so it is not a bulk or public list."
+   },
+   {
+    "name": "JobsInTrucks, Truck Driver Jobs 411, AllTruckJobs, Drive My Way (resume databases)",
+    "reason": "Seen in search result only. A third-party blog claims 1M+ profiles for JobsInTrucks, but the resume databases are employer-paywalled and I could not open the platform itself. Paid per-record access with no bulk option."
+   },
+   {
+    "name": "Dispatcher directories (DispatchScore, Dispatchers Directory, TruckersReport, ICDriversList, Tacit OS Hire-a-Pro)",
+    "reason": "These list dispatch companies, not named individual dispatchers. One page I opened was an empty JavaScript shell, and the others I saw only in search results."
+   },
+   {
+    "name": "DataMasters semi truck mailing lists",
+    "reason": "Seen in search result only. Lists trucking companies and truck owners by state and fleet size, not individual drivers. Paid mailing list."
+   },
+   {
+    "name": "FMCSA Drug and Alcohol Clearinghouse",
+    "reason": "Seen in search result only. Access is by driver consent, requires login, and queries need a CDL number or name and date of birth. Lookup only and restricted."
+   },
+   {
+    "name": "Licence-lookup aggregators (license.shorturl.com)",
+    "reason": "Seen in search result only. Unverified claim of a 223M-licence free search, with no legal basis visible. Looks like a dubious aggregator, and driver-privacy law (DPPA) would apply."
+   },
+   {
+    "name": "AAMVA CDLIS / ScreeningWise CDLIS search",
+    "reason": "Seen in search result only. Matches one person at a time for employers and includes date of birth and SSN match. Not a public list."
+   }
+  ],
+  "cost_usd": 7.58,
+  "finished": "2026-12-17 19:18",
+  "saved": false
+ }
+}

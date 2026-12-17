@@ -1,0 +1,547 @@
+{
+ "id": "b8519401a02c",
+ "country": "Australia",
+ "family": "Construction Trades & Management",
+ "deep": true,
+ "stage": "done",
+ "started": "2026-12-17 20:58:33",
+ "finished": "2026-12-17 21:05:07",
+ "error": null,
+ "candidates": 10,
+ "cost": {
+  "usd": 9.24,
+  "calls": 7,
+  "searches": 26,
+  "fetches": 54
+ },
+ "result": {
+  "key": "SR-australia-construction-trades-management-2026-12-17",
+  "country": "Australia",
+  "family": "Construction Trades & Management",
+  "deep": true,
+  "counts": {
+   "searches": 19,
+   "candidates": 10,
+   "rejected_on_sight": 19,
+   "profiled": 10,
+   "shortlisted": 0,
+   "hold": 0,
+   "rejected": 10,
+   "harvestable": 0
+  },
+  "sources": [
+   {
+    "id": "industry-c2",
+    "name": "WA Register of Builders (Building Services Registration Act 2011), daily PDF",
+    "url": "https://www.commerce.wa.gov.au/building-and-energy/find-registered-builder",
+    "publisher": "WA Building and Energy (DEMIRS)",
+    "source_type": "government registry",
+    "region": "Western Australia",
+    "roles": [
+     "Construction Supervisor / registered builder (individual, partnership and company registrants mixed)"
+    ],
+    "access": "bulk file",
+    "why": "A government builder register in the same format as the surveyor PDF. It mixes individuals and companies, so only individual registrants would count. Evidence is from a search-result snippet only; my web_fetch of that URL redirected to a generic wa.gov.au page.",
+    "evidence": [
+     {
+      "url": "https://www.commerce.wa.gov.au/building-and-energy/find-registered-builder",
+      "quote": "A PDF (approximately 3 MB) of the register provided below is updated daily."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I did not open the PDF. A search-result snippet gives its size as about 3 MB, against about 250 kB for the building surveyors PDF. A full fetch would risk a very large response, and my rules limit me to samples. It mixes practitioners, individual contractors, partnerships and companies, and active with inactive.",
+    "legal": "verify",
+    "legal_basis": "Same position as c1: statutory public register, no data licence seen, wa.gov.au terms restrict bots and commercial reuse, APP purpose check needed. Form 72 is the certified-extract route.",
+    "new_people": "unknown. Give an interim figure only after a bounded count of the PDF, for example the page count and rows per page.",
+    "issues": [
+     "The scout's URL (commerce.wa.gov.au/find-registered-builder) redirects to a generic wa.gov.au page. Use the direct PDF link above, which I found on the wa.gov.au index page.",
+     "This is the best fit for Construction Supervisor in WA. Counting individuals will need an 'Entity' or name-format filter.",
+     "The WA builders jurisdiction map only covers 137 local governments, so it is not the whole state."
+    ],
+    "decision": "reject",
+    "score": 62,
+    "rationale": "The PDF is confirmed: the WA index page links BuilderRegister.pdf and says the registers are updated daily. It is likely the largest WA source for Construction Supervisor, but the wa.gov.au terms cover associated sites and bar automated access, copying and commercial reuse without written permission from the State, so it goes to the WA partnership pool and is not harvested.",
+    "gate_failed": "legally restricted / no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "industry-c1",
+    "name": "WA Register of Building Surveying Contractors and Practitioners (daily PDF)",
+    "url": "https://contenthub.demirs.wa.gov.au/downloads/cals/BuildingSurveyorRegister.pdf",
+    "publisher": "WA Dept of Local Government, Industry Regulation and Safety (Building and Energy)",
+    "source_type": "government registry",
+    "region": "Western Australia (practitioners list addresses in VIC, NSW, QLD, SA, NT, ACT as well)",
+    "roles": [
+     "Construction Inspector (building surveyors / certifiers)"
+    ],
+    "access": "bulk file",
+    "why": "Named individual inspector-type practitioners with registration number, level, business address (city/state) and registration dates, updated at least daily and openly downloadable. The columns also include phone numbers, which must not be collected.",
+    "evidence": [
+     {
+      "url": "https://contenthub.demirs.wa.gov.au/downloads/cals/BuildingSurveyorRegister.pdf",
+      "quote": "SECTION 2 - REGISTER OF CURRENT BUILDING SURVEYING PRACTITIONERS AS AT 16/12/2026"
+     }
+    ],
+    "people_in_scope": "about 1,050 current practitioners",
+    "records_basis": "I opened the PDF and counted rows page by page. Section 2 runs from page 7 to page 71 at 12-17 rows per page, so the count is accurate to about ±5%. A few people hold two registrations, for example a Level 1 and a Technician number. Most addresses are in WA, but many are in VIC, NSW, QLD and SA, so the list is not WA-only.",
+    "legal": "verify",
+    "legal_basis": "It is a statutory public register under the Building Services (Registration) Act 2011, and the WA index page links it for free download. I found no data licence on the PDF. The wa.gov.au Terms of use bar bots/scrapers and commercial reuse of site content. I could not tell whether that applies to the contenthub.demirs host, and I could not open robots.txt for that host. The register exists so consumers can check licences, so recruiting-style reuse of personal information needs an Australian Privacy Act 1988 (APP) purpose check. A certified extract via Form 72 is the formal route. Phone numbers must be dropped.",
+    "new_people": "about 840 (1,050 × 0.801). This is a proxy. These are inspector/certifier-type people, not trades. Many interstate practitioners may also appear on the NSW, VIC and QLD registers, and the VBA register is a dead end. The same people would also be in the WA builders and painters PDFs only if they hold those registrations.",
+    "issues": [
+     "One 110-page PDF with a multi-line table layout, so it needs a table parser.",
+     "Not trades-level, so it fits Construction Inspector only.",
+     "The expired sections hold about 450 former practitioners. Treat them as lapsed.",
+     "The address column mixes workplace addresses (councils, firms) with sole-trader addresses that may be homes."
+    ],
+    "decision": "reject",
+    "score": 48,
+    "rationale": "This is a real daily government register of about 1,050 current named practitioners, but that is low value (about 840 new people, Construction Inspector only). It falls under the same WA terms that bar commercial reuse without written permission.",
+    "gate_failed": "legally restricted / no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "industry-c5",
+    "name": "WorkSafe ACT Public Register (high risk work licences incl. dogging/rigging; asbestos licences)",
+    "url": "https://www.worksafe.act.gov.au/licensing-and-registration/public-register",
+    "publisher": "WorkSafe ACT / Access Canberra",
+    "source_type": "government registry",
+    "region": "Australian Capital Territory",
+    "roles": [
+     "Rigging Supervisor (dogging/rigging HRW licence holders)",
+     "asbestos removalists and assessors"
+    ],
+    "access": "browsable list",
+    "why": "The only government HRW licence list found that publishes holders, and it covers the rigging role. Scope is limited to the ACT and the table content is unverified. Other states' HRW registers are lookup-only (WA: one licence number at a time, and its terms bar scraping, per a secondary search result).",
+    "evidence": [
+     {
+      "url": "https://www.worksafe.act.gov.au/licensing-and-registration/public-register",
+      "quote": "anyone with a licence for asbestos removal (class A and B), asbestos assessment, high-risk work…"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The table was empty in the static fetch because it loads by script. I saw only the column headers and the stamp 'Licence data correct as at 14 Dec 2026'.",
+    "legal": "verify",
+    "legal_basis": "The register publishes holders and infringements by law (from 1 Feb 2021). I did not open the site's copyright or privacy pages. A script-driven table is not a download, so any extraction needs a terms check.",
+    "new_people": "unknown. It is limited to the ACT. It has no location column, so it only meets the location requirement through 'ACT' as implied by the site.",
+    "issues": [
+     "HRWL covers many work types (cranes, forklifts, rigging, dogging), so only some fit Rigging Supervisor.",
+     "The columns are business-oriented. People may appear as business names."
+    ],
+    "decision": "reject",
+    "score": 41,
+    "rationale": "The table was empty in the static fetch, and its columns (business/trading name, ABN/ACN) suggest licence holders listed as businesses, with no location column. It is ACT-only, and only a fraction of HRW holders are riggers or doggers.",
+    "gate_failed": "no opened evidence for key claims (individuals)",
+    "harvest": null
+   },
+   {
+    "id": "industry-c4",
+    "name": "AIQS Member Search (Certified Quantity Surveyors)",
+    "url": "https://www.aiqs.com.au/directories/member-search",
+    "publisher": "Australian Institute of Quantity Surveyors",
+    "source_type": "association",
+    "region": "national, filterable by Chapter (location)",
+    "roles": [
+     "Construction Estimator (quantity surveyors, CQS)"
+    ],
+    "access": "browsable list",
+    "why": "Individual-level listing of certified quantity surveyors, the closest Australian credential to the Construction Estimator role. The listing appears to be filter-driven and loaded by script, so I could not confirm paging or bulk access. Treat as a partnership route.",
+    "evidence": [
+     {
+      "url": "https://www.aiqs.com.au/directories/member-search",
+      "quote": "Find members by location (Chapter), membership grade, designation (e.g. CQS), or specialty"
+     },
+     {
+      "url": "https://www.aiqs.com.au/directories/firms",
+      "quote": "check an individual’s publicly listed membership details"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page gives no count. Search by firm is a separate directory.",
+    "legal": "verify",
+    "legal_basis": "The AIQS Privacy Policy (last updated March 2021) says personal information is not shared except as described. I found no clause covering reuse of the public directory. Treat it as needing AIQS permission.",
+    "new_people": "unknown. This is the closest source to the Construction Estimator role but I cannot size it.",
+    "issues": [
+     "I could not confirm that the list pages, exports or loads as an API.",
+     "Many AIQS members may also be on other registers."
+    ],
+    "decision": "reject",
+    "score": 32,
+    "rationale": "This is the closest credential to Construction Estimator, but the list loads by script, is unsized, and has no reuse permission. Treat it as a small permission request to AIQS later, not a harvest source.",
+    "gate_failed": "no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "industry-c3",
+    "name": "Engineers Australia National Engineering Register (NER)",
+    "url": "https://portal.engineersaustralia.org.au/ner/search",
+    "publisher": "Engineers Australia (professional association)",
+    "source_type": "association",
+    "region": "national",
+    "roles": [
+     "Construction Engineering (area of practice)",
+     "Cost Engineering (estimator-adjacent)",
+     "Project Management (excluded role)",
+     "Oil and Gas Pipeline Engineering"
+    ],
+    "access": "browsable list",
+    "why": "A named, credentialled list searchable by area (Construction Engineering, Cost Engineering, Pipeline) and by state or postcode. It is professional-grade rather than trades-level, so overlap with the target roles is partial. It is a private association register with its own terms and privacy policy. No bulk file or API; collection would need partnership or permission.",
+    "evidence": [
+     {
+      "url": "https://www.engineersaustralia.org.au/credentials/registration/national-engineering-register",
+      "quote": "search the database for engineers by name, area of engineering, location or occupational category"
+     },
+     {
+      "url": "https://portal.engineersaustralia.org.au/ner/search",
+      "quote": "Areas of Practice (Please select at-least one)"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The search form shows no total. I opened the form and the disclaimer page only.",
+    "legal": "verify",
+    "legal_basis": "It is a private association register. The disclaimer page only disclaims accuracy and does not state scraping terms. I did not open the portal's own terms or the collection notice. The search form forces one filter at a time, so bulk use needs Engineers Australia's permission.",
+    "new_people": "unknown. Only a small slice fits (Cost Engineering and Construction Engineering are estimator-adjacent). Project Management is excluded.",
+    "issues": [
+     "Professional-grade engineers, not trades.",
+     "The search is a script portal. I did not see paging or export."
+    ],
+    "decision": "reject",
+    "score": 30,
+    "rationale": "This is a private association search portal with one filter at a time, no export and no size. Only the Cost Engineering and Construction Engineering slices fit, and those are professional-grade, not trades.",
+    "gate_failed": "no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "industry-c6",
+    "name": "National Building Professionals Register (NBPR)",
+    "url": "https://www.nbpr.com.au/building-professionals/",
+    "publisher": "NatBPR Pty Ltd (originally launched by the Australian Institute of Building)",
+    "source_type": "certification body",
+    "region": "national",
+    "roles": [
+     "Construction Supervisor",
+     "Construction Inspector (building professionals, technologists)"
+    ],
+    "access": "lookup only",
+    "why": "It is an individual credential register, but the search takes a surname or NBPR number only, so it is one record at a time. Under the brief's rules this probably fails; keep it only as a possible partnership approach.",
+    "evidence": [
+     {
+      "url": "https://www.nbpr.com.au/building-professionals/",
+      "quote": "Search by Surname · NBPR Number"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page shows only a surname/number search box and no list.",
+    "legal": "restricted",
+    "legal_basis": "Under the brief's rules, lookup by name or ID only is rejected. I did not open the Legals page.",
+    "new_people": "0 (lookup only)",
+    "issues": [
+     "Keep only as a possible partnership approach to NatBPR Pty Ltd."
+    ],
+    "decision": "reject",
+    "score": 30,
+    "rationale": "The only search is by surname or NBPR number, so it returns one record at a time, which the brief rejects. It is unsized and privately run.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c1",
+    "name": "WorkClear – Australian work licence verification API (aggregated state registers)",
+    "url": "https://www.workclear.com.au/sources",
+    "publisher": "WorkClear (private company, WA)",
+    "source_type": "commercial",
+    "region": "national (QLD, NSW, VIC, SA, WA, ACT, NT, TAS)",
+    "roles": [
+     "Builders and building practitioners",
+     "Electricians",
+     "Plumbers and gasfitters",
+     "Painters",
+     "Trade contractors",
+     "Design and building practitioners"
+    ],
+    "access": "paid",
+    "why": "A commercial aggregator whose sources page maps the upstream state registers (WA Building Commission, ACT, NT, TAS CBOS, SA CBS, NSW owner-builder permits, ESV and VBA) that Draup could go to directly. Reusing WorkClear output itself is contractually blocked. Scale/Enterprise partner terms are the only possible route to bulk data.",
+    "evidence": [
+     {
+      "url": "https://www.workclear.com.au/sources",
+      "quote": "1.1M records across building, trade, property, security, and other live coverage."
+     },
+     {
+      "url": "https://www.workclear.com.au/terms",
+      "quote": "must not cache, copy, harvest, or aggregate WorkClear outputs"
+     },
+     {
+      "url": "https://www.workclear.com.au/pricing",
+      "quote": "Contact us for custom API volume, reseller use, white-label use"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I added the building/trade rows on the Sources page: ACT 23K, NSW DBP 15K, NSW owner-builder 81K, NSW Fair Trading 129K, NT 13K, QBCC 118K, SA BLD 30K, SA PGE 34K, TAS CBOS 14K, VIC building 49K, VIC electrical 78K, VIC plumbing 66K, WA 104K. Rows mix contractors, companies and individuals.",
+    "legal": "restricted",
+    "legal_basis": "The WorkClear Terms (updated 25 Aug 2026) say you must not cache, copy, harvest or aggregate its outputs to build or maintain a database. They also bar resale and data feeds unless a Scale, Enterprise or partner agreement is signed.",
+    "new_people": "0 via WorkClear. Do not count it. Its value is as a map of upstream government registers.",
+    "issues": [
+     "Useful pointers from its list: ACT Access Canberra register (23K rows), NT licensing boards (13K), TAS CBOS (14K), SA CBS (30K builders + 34K plumbers/electricians), NSW owner-builder permits (81K).",
+     "The NSW owner-builder permits are not a trade credential."
+    ],
+    "decision": "reject",
+    "score": 22,
+    "rationale": "It is a commercial mirror of state registers, and its terms bar caching or aggregating outputs to build a database, so it adds no new people beyond going to the regulators directly. Its sources page is useful as a map (ACT, NT, TAS CBOS, SA CBS, WA) for the next run.",
+    "gate_failed": "legally restricted",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c3",
+    "name": "Dotcnx – construction tradie marketplace",
+    "url": "https://www.dotcnx.com/for-businesses",
+    "publisher": "Dotcnx",
+    "source_type": "platform",
+    "region": "national",
+    "roles": [
+     "Scaffolder",
+     "Bricklayer",
+     "Plumber",
+     "Carpenter",
+     "General construction trades"
+    ],
+    "access": "request",
+    "why": "A worker-side construction marketplace with individual profiles by trade and city. Profiles are not public, so a data partnership or licence would be needed. I did not read its terms or robots.txt; the opened page only returned metadata.",
+    "evidence": [
+     {
+      "url": "https://www.dotcnx.com/",
+      "quote": "Connect with 70,000+ skilled tradies across Australia."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The only figure is the marketing claim '70,000+ skilled tradies' in the page metadata of https://www.dotcnx.com/ and /for-businesses. It is self-reported and has no independent basis. I could not see which of the 70,000 fall into the in-scope construction trades or any breakdown by role.",
+    "legal": "restricted",
+    "legal_basis": "I found no public worker list, no bulk file and no API. The scout says profiles are gated to employers after a job post or trial, so they are not public. I could not find terms or a privacy policy to read. My fetch of robots.txt was blocked because that URL had not appeared in earlier results. Nothing here shows a right to collect, so collection is not lawful without a written data licence or partnership. Under the Australian Privacy Act, personal information collected from a gated platform without the individuals' knowledge would be high-risk.",
+    "new_people": "unknown",
+    "issues": [
+     "Proxy only: if the 70,000 claim were true and all were in scope, 70,000 x (1 - 0.199) is about 56,070. The claim is unverified, includes non-target trades (electricians, plumbers and others), and cannot be accessed, so I do not count it as value.",
+     "Both fetches of the page (/for-businesses and the homepage) returned only metadata, so I confirmed no profile fields and no terms. Everything about the fields is the scout's description.",
+     "No professional credential is shown, such as a licence number or certificate. A marketplace profile is self-declared, which fails the brief's 'job credential' must-have.",
+     "Likely overlaps heavily with Yakka and with state licence registers (QBCC, NSW Trades) for licensed trades, so the net new count would be lower.",
+     "This is a request/partnership route only. It is not a public list."
+    ],
+    "decision": "reject",
+    "score": 22,
+    "rationale": "The 70K figure is a self-reported marketing claim, the profiles are gated to employers and show no credential, and no terms were readable. It fails both the credential must-have and the lawful-access gate.",
+    "gate_failed": "no lawful bulk route",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c4",
+    "name": "Yakka Labour – construction labour-hire app with searchable worker profiles",
+    "url": "https://yakkalabour.com.au/construction-jobs/",
+    "publisher": "Yakka Labour Pty Ltd",
+    "source_type": "platform",
+    "region": "national (NSW-based)",
+    "roles": [
+     "Carpenter",
+     "Electrician",
+     "Plumber",
+     "Painter",
+     "Concreter",
+     "Formworker",
+     "Dogman",
+     "Site labourer"
+    ],
+    "access": "browsable list",
+    "why": "A labour-hire marketplace where employers can search individual worker profiles by trade and suburb. Profiles are employer-gated and have no public list, so only a partnership route is plausible. Worker count and terms are unknown.",
+    "evidence": [
+     {
+      "url": "https://workforcedirectory.com.au/vendor/yakka-app/",
+      "quote": "Companies can browse and book individually listed workers by trade and location"
+     },
+     {
+      "url": "https://yakkalabour.com.au/construction-jobs/",
+      "quote": "Choose, profiles based on skills, experience, and location."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The /find/ page shows '14 workers · page 1 of 2' for an unfiltered view, so the filtered or visible list is tiny. The first page mixed in non-construction roles (disability support, cold storage, FIFO mining). The MCP page says a list_skills tool returns worker counts, but I did not call it. The scout found no total worker count on the site. The site's '7,000+ jobs' figure is jobs, not workers.",
+    "legal": "restricted",
+    "legal_basis": "The Terms and Conditions (opened) bar any 'robot, scraper or similar device'. They bar use for commercial endeavours not expressly approved. They bar access by anyone providing similar services (competitors). Workers are told their profile may be viewed by other users and by any visitor, but the licence granted is to Yakka, for operating the app. It is not a licence for third parties to build datasets. The MCP page offers an unauthenticated endpoint for AI assistants (60 read calls per minute) and says it returns only public profile data. It frames this as a way to hire workers and offers 'higher limits' by contact. That is not a grant to harvest profiles for a separate database. The terms and privacy policy do not authorise resale or enrichment, and the people did not join to be profiled by a data vendor. I could not read the privacy policy. My fetch of robots.txt was blocked because that URL had not appeared in earlier results. Any use needs a written agreement with Yakka.",
+    "new_people": "unknown",
+    "issues": [
+     "The public list is very small, about 14 visible profiles at last look, even before filtering to in-scope roles. Even if the whole network were open, this is not a 10K-scale source for this brief.",
+     "Many listed workers are labourers, FIFO or warehouse workers, not target roles. General labourers map poorly to Construction Supervisor, Inspector, Estimator or Paint Operator. The first page did include one estimator and a few trade roles.",
+     "There is no verifiable credential. Skills are self-declared and ticket photos are not public.",
+     "Some profiles show only 'Australia' as the location, which fails the brief's city/state requirement.",
+     "The terms prohibit scrapers and competitor access. The MCP endpoint is aimed at hirers' assistants, not data collection.",
+     "Overlap with Dotcnx and with state licence registers is likely for the licensed trades.",
+     "I did not call the MCP list_skills tool, so I have no confirmed worker count. Asking Yakka by email for counts and a licence is the only low-risk next step."
+    ],
+    "decision": "reject",
+    "score": 22,
+    "rationale": "The terms bar scrapers and unapproved commercial use, the visible directory had about 14 profiles, and skills are self-declared with no credential shown. It is not a credential source at this scale.",
+    "gate_failed": "legally restricted",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c2",
+    "name": "TradieVerify – unified Australian tradesperson licence search",
+    "url": "https://tradieverify.com.au/",
+    "publisher": "TradieVerify Australia (independent publisher, Sydney; operated by one person)",
+    "source_type": "platform",
+    "region": "national (QLD, VIC, NSW, WA, SA, ACT live; TAS and NT not yet loaded)",
+    "roles": [
+     "Builder",
+     "Electrician",
+     "Plumber",
+     "Painter",
+     "Carpenter",
+     "Roofer",
+     "Tiler",
+     "Scaffolder",
+     "Waterproofer",
+     "Demolisher"
+    ],
+    "access": "lookup only",
+    "why": "It is a secondary mirror of QBCC, NSW, VBA, WA, SA and ACT open data, so it adds no new people beyond those registers. Its bulk scraping is banned. Its data-sources page confirms which upstream open feeds exist, including WA DEMIRS, SA CBS and ACT Access Canberra.",
+    "evidence": [
+     {
+      "url": "https://tradieverify.com.au/terms/",
+      "quote": "Use automated tools, bots, or scrapers to extract data in bulk from our website"
+     },
+     {
+      "url": "https://tradieverify.com.au/data-sources/",
+      "quote": "We only use data the regulators themselves publish"
+     },
+     {
+      "url": "https://tradieverify.com.au/about/",
+      "quote": "Search 394,000+ licensed tradesperson records."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I saw the 394,000+ figure on the Data Sources page footer and Terms page. I did not open the About page.",
+    "legal": "restricted",
+    "legal_basis": "The Terms of Use bar bots and scrapers for bulk extraction, and bar reproduction and redistribution of its content without consent. It says the underlying government data stays under its own open-data licences.",
+    "new_people": "0. It mirrors state registers.",
+    "issues": [
+     "Upstream sources it names: QBCC (data.qld.gov.au), VBA (discover.data.vic.gov.au; a dead end per the brief), NSW Fair Trading trades API (api.nsw.gov.au), DEMIRS 'licence register extracts' (WA), SA CBS occupational licence register data, Access Canberra public register data.",
+     "TAS and NT are not yet loaded."
+    ],
+    "decision": "reject",
+    "score": 16,
+    "rationale": "It is a one-person mirror of state open data whose terms ban bulk scraping, so it adds no new people. Its data-sources page confirms that upstream SA CBS and ACT feeds exist.",
+    "gate_failed": "legally restricted",
+    "harvest": null
+   }
+  ],
+  "recommendation": "First, send the four unprofiled brief leads to analysts straight away: QBCC open data, the NSW Trades API, the NSW Home Building extract and ESV inspectors. QBCC and NSW are the only plausible 10K+ lawful bulk sources, and this run did not assess them. Second, resolve the ACT de4w-gbt3 needs_info by opening its landing page to check the licence and counting active individual builders and surveyors; if it is CC BY, shortlist it as a small but clean ACT source. Third, write to WA Building and Energy for reuse permission covering all four registers (builders first). Then scout the upstream sources WorkClear maps (SA CBS, TAS CBOS, NT licensing boards) for open bulk files.",
+  "partners": [
+   {
+    "name": "WA Building Services public registers (builders, painters, building surveyors, building engineers)",
+    "holder": "WA Dept of Local Government, Industry Regulation and Safety, Building and Energy",
+    "people": "1050",
+    "why": "Ask Building and Energy for written permission under the wa.gov.au terms, or a licensed Form 72 certified extract, to reuse the individual registrant names, registration class and suburb/state from the daily registers, with no phone numbers and no sanctions text."
+   }
+  ],
+  "searches": [
+   "find a certified builder register of individual members Australia",
+   "Australian Institute of Building Surveyors register of certified building surveyors list names",
+   "National Engineering Register Australia public search engineers",
+   "high risk work licence rigging dogging public register Australia open data",
+   "Australian Institute of Quantity Surveyors find a certified quantity surveyor directory",
+   "Australian Institute of Building National Building Professionals Register search members",
+   "Master Painters Australia find a painter member directory",
+   "Housing Industry Association find a builder member directory individual HIA",
+   "Australian Institute of Building Surveyors find a member directory AIBS",
+   "WorkSafe ACT public register high risk work licence asbestos search",
+   "Australia tradies marketplace public tradesperson profiles licence number verified",
+   "hipages tradie profiles directory find a tradie",
+   "Australia construction white card worker verification platform induction database workers",
+   "Australia construction labour hire worker profiles app tradies jobs marketplace number of workers",
+   "hipages terms of use scraping data mining prohibited",
+   "Australia construction worker credential passport digital licence wallet tickets platform workers registered",
+   "Australian tradesperson licence database list purchase builders electricians plumbers data vendor",
+   "Airtasker OR ServiceSeeking OR Oneflare tradie profiles licence number public profile number of tradies",
+   "hipages find tradies directory builders painters near me profile"
+  ],
+  "rejected_on_sight": [
+   {
+    "name": "Corelist 'Australian Builders Database' (42,034 builders)",
+    "reason": "Commercial resale of state register data bundled with phone and email. Per-record paid data with no bulk option, and it contains contact details we must not collect."
+   },
+   {
+    "name": "AIBS Find a Building Surveyor",
+    "reason": "Opt-in members only (about 1,000 members). Page needs a state or postcode query and shows contact details, so it is lookup-style and the net-new count is small."
+   },
+   {
+    "name": "Master Painters directories (QLD, WA, NSW/ACT, TAS, SA)",
+    "reason": "Lists painting businesses, not individuals. The QLD page is a Google map; the WA and TAS lists are mostly phone- and email-bearing company entries."
+   },
+   {
+    "name": "Master Painters & Decorators WA 'Painter Search'",
+    "reason": "Business trading names with phone and email, so a company list."
+   },
+   {
+    "name": "HIA and Master Builders member directories",
+    "reason": "Member lists are company or business based. I found no public individual listing; the page I opened only has member stories."
+   },
+   {
+    "name": "AIQS 'Find a Quantity Surveying Firm'",
+    "reason": "Paid commercial listings of firms. Individuals are on the Member Search (see industry-c4)."
+   },
+   {
+    "name": "SA Accredited Professionals Register",
+    "reason": "Seen in search results only, not opened. It is a government register of named building surveyors, but a regulator route, so left for other scouts. It also shows contact details on the page."
+   },
+   {
+    "name": "Portable long service leave, Cbus and training-fund worker registers",
+    "reason": "No public named list found. Construction induction (white card) and long-service-leave schemes are held privately by the scheme operators."
+   },
+   {
+    "name": "Tradie / platform directories (Always Check Your Builder, buildstreet and similar)",
+    "reason": "Aggregators that redirect to state registers one search at a time."
+   },
+   {
+    "name": "MyPass Global Skills Passport",
+    "reason": "Worker-controlled private credential wallets. Employers see them only with the worker's grant. No public list and no worker count, so partnership only and not a list source."
+   },
+   {
+    "name": "ComPassport (Victorian construction credential wallet)",
+    "reason": "Seen in search results only. Credentials are issued into private wallets, and QR scan verifies one worker at a time (lookup only)."
+   },
+   {
+    "name": "Tradie Pass, BuildPass, CertVault, CertLister (compliance and ticket-wallet software)",
+    "reason": "Seen in search results only. Worker documents sit in private employer-managed accounts, with no public listing."
+   },
+   {
+    "name": "Crew365 passport network",
+    "reason": "The opened page returned only a summary. Worker passports are described as private by default, and the public directory is of businesses."
+   },
+   {
+    "name": "hipages",
+    "reason": "Seen in search results only; terms page could not be fetched. The 33,000+ tradie figure refers to businesses, profiles are business listings with contact leads, and its terms were not verified."
+   },
+   {
+    "name": "Airtasker / ServiceSeeking / Oneflare",
+    "reason": "Seen in search results only. Airtasker taskers are mostly non-construction. ServiceSeeking lists businesses. Oneflare closed on 30 June 2026."
+   },
+   {
+    "name": "TradieDex and Verified Tradies Australia",
+    "reason": "TradieDex is a pre-launch waitlist. Verified Tradies shows 56 profiles with scrambled names (opened both pages). Neither is large enough to add new people."
+   },
+   {
+    "name": "Tradie Jobs, Seek, Indeed (job boards)",
+    "reason": "Job postings, which the brief rejects. The '100,000 tradies' figure is an email audience, not a public list."
+   },
+   {
+    "name": "State white card databases (WorkSafe WA and others)",
+    "reason": "Opened. Lookup by card number or name plus date of birth, one record at a time. The brief rejects this."
+   },
+   {
+    "name": "data.gov.au Trade Licensing (Tasmania Dept of Justice extracts)",
+    "reason": "Seen in search results only. Counts are aggregated by gender and suburb with no names, and the extracts date from 2016 to 2017."
+   }
+  ],
+  "cost_usd": 9.24,
+  "finished": "2026-12-17 21:05",
+  "saved": false,
+  "problems": [
+   "2 of 4 scouts gave no usable answer (gov, local); the run went on with the others."
+  ]
+ }
+}

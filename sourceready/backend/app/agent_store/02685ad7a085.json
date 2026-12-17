@@ -1,0 +1,1065 @@
+{
+ "id": "02685ad7a085",
+ "country": "United States of America",
+ "family": "Facility Cleaning",
+ "deep": true,
+ "stage": "done",
+ "started": "2026-12-17 21:06:45",
+ "finished": "2026-12-17 21:12:40",
+ "error": null,
+ "candidates": 22,
+ "cost": {
+  "usd": 7.6,
+  "calls": 9,
+  "searches": 47,
+  "fetches": 102
+ },
+ "result": {
+  "key": "SR-united-states-of-facility-cleaning-2026-12-17",
+  "country": "United States of America",
+  "family": "Facility Cleaning",
+  "deep": true,
+  "counts": {
+   "searches": 26,
+   "candidates": 22,
+   "rejected_on_sight": 28,
+   "profiled": 22,
+   "shortlisted": 1,
+   "hold": 2,
+   "rejected": 16,
+   "harvestable": 3
+  },
+  "sources": [
+   {
+    "id": "gov-c2",
+    "name": "California DCA licensee public-information files – Structural Pest Control Board (Operators, Field Representatives, Applicators)",
+    "url": "https://www.dca.ca.gov/consumers/public_info/index.html",
+    "publisher": "California Department of Consumer Affairs",
+    "source_type": "government registry",
+    "region": "California",
+    "roles": [
+     "Pest Control Technician (Field Representative)",
+     "Applicator",
+     "Operator"
+    ],
+    "access": "bulk file",
+    "why": "This is a monthly bulk file of named individuals with licence type, city, county, expiry and status. It is a different regulator from the California DPR lead, so it adds structural pest technicians.",
+    "evidence": [
+     {
+      "url": "https://www.dca.ca.gov/consumers/public_info/index.html",
+      "quote": "Data is refreshed automatically at the beginning of each month."
+     },
+     {
+      "url": "https://opengovus.com/california-license/8400FR-61910",
+      "quote": "Structural Pest Control Board ... Field Representative ... Licensee Type Individual (search result only, not…"
+     }
+    ],
+    "people_in_scope": "about 28,600 individual licences: 16,145 Field Representatives, 4,562 Operators and 7,912 Applicators, per the Oct 2023 board meeting packet. A person holding two licence types would be counted twice. Treat as an upper bound.",
+    "records_basis": "Record layout opened on the DCA page. Counts come from the pestboard.ca.gov board meeting PDF in a search result only. Three other sources agree on order of magnitude: 24,813 active licences at 30 Jun 2022 (Assembly background paper), about 24,200 professionals (board ISOR), and 6,639 applicators, 14,109 field reps and 4,065 operators for FY2021-22 (compareexterminator.com). The Box file itself was not opened (JavaScript required).",
+    "legal": "verify",
+    "legal_basis": "DCA states the files are provided under the Information Practices Act (Civil Code 1798.61) and B&P Code 161, and hold data 'suitable for disclosure'. I did not find a reuse licence or a bar on commercial use. Confirm that bulk reuse for a people database is allowed, and check for a use-restriction statement on the Box download page. Do not open or keep the other 150 licence types. Address lines may be home addresses. The layout has no phone or email fields.",
+    "new_people": "about 24,800 (28,600 x 0.865). A proxy only. It is likely lower after de-duplicating people with several licences, and some are already in Draup via the CA DPR lead, which may overlap on Field Representatives and Operators, who count as certified applicators under 3 CCR 6000 (search result only).",
+    "issues": [
+     "Box folder not opened, so the pest board folder name, file format and size are unconfirmed.",
+     "The same file also holds Operators who own companies, and Applicators who are entry-level. Operators are included in scope only if the brief's 'Pest Control Technician' is read broadly.",
+     "Delinquent and inactive licences are in the file, so filter to Current.",
+     "Branch 1 (fumigation) people are included too.",
+     "Overlap risk with the California DPR lead (gov lead 1)."
+    ],
+    "decision": "shortlist",
+    "score": 74,
+    "rationale": "This is a free monthly bulk file from a state agency. Its record layout has an Indiv/Org flag, split name fields, city and county, issue and expiry dates and status, with no phone or email fields. Source documents put the individual pest licences at about 25K–28.6K, but I saw those counts in search results only, so confirm the row count on the Box file and drop address lines.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "harvestable with conditions",
+     "download_url": "https://dca.box.com/s/oss6hf8jys2bmgxqd2gdz7w4oepm2il9",
+     "format": "Per-agency folders on Box, linked from the DCA page. File type inside the Structural Pest Control Board folder is unconfirmed; the DCA page does not say. A CSV or similar flat file is likely, but I did not see it.",
+     "pattern": "bulk file",
+     "effort": "M",
+     "conditions": [
+      "Open the Box folder in a real browser, or via a Box shared-link API call. The fetch tool cannot render it. Download only the Structural Pest Control Board folder and ignore the other 150+ licence types.",
+      "Confirm the file name, format, row count and header on a 5-row sample before loading.",
+      "Drop Address Line 1 and Address Line 2 (home address risk). Keep City, County, State and Zip only. Individual addresses may already be blank: the DCA licence-lookup pages for individual pest licensees show 'Address not disclosed' (search result only). The bulk file may do the same, so check.",
+      "The record layout has no phone or email columns. If any appear in the real file, drop them.",
+      "Keep Individual rows with status Current only, and de-duplicate people who hold more than one licence type.",
+      "Overlap risk with the California DPR lead: the same person may appear as an Operator or Field Representative in both. De-duplicate on name plus city.",
+      "Have counsel confirm that building a people database from this file is consistent with the Information Practices Act. The DCA page grants no explicit commercial-reuse right."
+     ]
+    }
+   },
+   {
+    "id": "gov-c1",
+    "name": "Texas Dept of Agriculture – Structural Pest Control Service current licence CSVs (certified applicators, technicians, apprentices)",
+    "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+    "publisher": "Texas Department of Agriculture (SPCS)",
+    "source_type": "government registry",
+    "region": "Texas",
+    "roles": [
+     "Pest Control Technician",
+     "Certified Applicator",
+     "Apprentice"
+    ],
+    "access": "bulk file",
+    "why": "This is a free direct-download list of named, state-licensed pest control technicians, applicators and apprentices. It is separate from the TDLR licences. A third-party guide (not opened) says the files carry licence number, categories and expiry. City or county needs checking on a sample.",
+    "evidence": [
+     {
+      "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+      "quote": "businesses and individuals who hold active Structural Pesticide Control licenses"
+     },
+     {
+      "url": "https://texasagriculture.gov/Portals/0/Reports/PIR/spcs_technicians.csv",
+      "quote": "fetch refused: file exceeds size limit (not sampled)"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened the page. It links five CSVs: commercial business, noncommercial business, applicators, technicians and apprentices. The last three are individual-level. Fetching spcs_certified_applicator.csv and spcs_apprentices.csv failed on size. That fits large files but gives no count. The only counts I found are a 1991 Sunset report (4,215 technicians and 5,774 certified applicators in FY1988). That is too old to use, and I saw it in a search result only.",
+    "legal": "verify",
+    "legal_basis": "TDA publishes the files itself as public reports and I saw no use restriction on the page. I did not open the Site Policies page or sample a file. The two business CSVs must be excluded. Check whether the rows carry home addresses before any use. Never collect phone or email columns if they exist. The page only gives a pub.info email for further requests.",
+    "new_people": "unknown. Proxy only: individuals_in_scope x 0.865, with coverage of 13.5%. The size is unmeasured, so ask for a row count or sample the CSV by streaming the first lines. It is likely one of the largest single-state pest lists, but that is unverified.",
+    "issues": [
+     "Technician, applicator and apprentice files not sampled because of fetch size limits.",
+     "Page text covers business and individual files together, so the business CSVs must be excluded.",
+     "Texas is in the open region list, so the new-people count has no overlap with the brief's loaded sources.",
+     "Does not overlap with TDLR trades, because pest control sits with TDA. This is my reading and I did not check the TDLR list.",
+     "Apprentice registrations are entry-level and may churn quickly."
+    ],
+    "decision": "hold",
+    "score": 69,
+    "rationale": "The state links free direct CSVs that are split by individual tier (applicators, technicians, apprentices), apart from the two business files, and TDLR does not hold them. Size and columns are unmeasured (about 14K in 2004, not opened). The deciding check is to stream only the header and a row count of spcs_technicians.csv to confirm a city or county column and at least 10K individuals.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "harvestable with conditions",
+     "download_url": "https://texasagriculture.gov/Portals/0/Reports/PIR/spcs_technicians.csv (also spcs_certified_applicator.csv and spcs_apprentices.csv, same folder)",
+     "format": "CSV, one direct file per tier. The 'Current Licenses' page links them, and a second TDA 'Structural Pest Control Service Reports' page links the same three as 'Licensed Report (csv)' via LinkClick download tickets. Skip spcs_commercial_business.csv and spcs_noncommercial_business.csv, which are business lists.",
+     "pattern": "bulk file",
+     "effort": "S",
+     "conditions": [
+      "Stream only the header and 5 rows of each of the three individual CSVs, with a ranged request or head, to confirm columns and a city or county field. The whole file is too large for the fetch tool. Do not download a full file for review.",
+      "Exclude both business CSVs.",
+      "Drop any phone, email and street address columns found in the header.",
+      "If no city or county column exists, the file fails the brief's must-have (name, credential and a place). In that case send a written request to [email removed] for a version with city or county.",
+      "Apprentice registrations are entry-level and churn fast. Technicians are the best fit for the Pest Control Technician role.",
+      "Check the Security and Privacy Policy page before first load.",
+      "Texas public-records law has confidentiality exemptions for some licence holders (e.g. certain officials). Counsel should confirm none apply to this file."
+     ]
+    }
+   },
+   {
+    "id": "industry-c4",
+    "name": "Virginia VDACS – Certified Commercial Applicators and Registered Technicians list",
+    "url": "https://www.vdacs.virginia.gov/pesticides.shtml",
+    "publisher": "Virginia Dept. of Agriculture and Consumer Services, Office of Pesticide Services",
+    "source_type": "government registry",
+    "region": "Virginia",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "bulk file",
+    "why": "Registered Technicians are the entry-level pest control workers. Virginia publishes them as a downloadable statewide list that is described as real-time. The page also offers a janitorial/cleaning provider guidance PDF. I did not check fields or terms.",
+    "evidence": [
+     {
+      "url": "https://www.vdacs.virginia.gov/pesticides.shtml",
+      "quote": "Virginia Certified Commercial/Registered Technician Applicators (Download)"
+     },
+     {
+      "url": "https://www.vdacs.virginia.gov/pesticides.shtml",
+      "quote": "real time data and is the most current information available"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "No count on the opened page. VDACS press release (search result only): about 21,000 certified pesticide applicators in 2025, private ones included. A 2006 state register (search result only) said 7,162 commercial applicators and 5,908 registered technicians (about 13K).",
+    "legal": "verify",
+    "legal_basis": "A state agency publishes the list for download with no stated licence terms on the opened page. The download links are script-driven and the report endpoint would not open for me. I did not open the Web Policy page or check Virginia's rules on using public records. Virginia's consumer privacy law generally exempts public records, but confirm that. Use only name, credential, category, employer, locality and expiry.",
+    "new_people": "Proxy only: about 11K if in-scope people are about 13K (the 2006 count) x 86.5%. Unverified and probably out of date.",
+    "issues": [
+     "The Download links are scripted, and the report URL returned an error when I fetched it. Fields come from a search snippet only.",
+     "The list covers all commercial categories (ag, turf, aquatic), so filter for general pest and structural categories.",
+     "The separate private-applicator list is mostly farmers and out of scope.",
+     "The same URL appears as local-c2, so count it once.",
+     "The page also links a janitorial/cleaning service PDF. It is guidance, not a list of people."
+    ],
+    "decision": "hold",
+    "score": 69,
+    "rationale": "The state publishes a statewide real-time list that includes the Registered Technician tier (entry-level pest workers). Snippet fields include employer and locality, which is strong for mapping, but the Download links are script-driven and the report endpoint would not open. The deciding check is whether the Download button in a real browser returns one full statewide file, plus its row count for structural and general pest categories.",
+    "gate_failed": null,
+    "harvest": {
+     "verdict": "harvestable with conditions",
+     "download_url": "https://online.vdacs.virginia.gov/Common/Report/CertifiedCommercialApplicatorsReport",
+     "format": "CSV. The VDACS Online Services home page (opened) lists 'Certified Commercial Applicator Report (CSV)' under Public Reports. The link target on both that page and www.vdacs.virginia.gov/pesticides.shtml is scripted ('#'). The endpoint URL is known from a VPMA trade-association notice and a search result; my fetch of it failed.",
+     "pattern": "bulk file",
+     "effort": "M",
+     "conditions": [
+      "Get the CSV from a real browser or headless run, because the download link is scripted. Take only a 5-row sample to confirm headers and row count. If the endpoint blocks automated access, ask Office of Pesticide Services ([email removed]) for a file under Virginia FOIA. VDACS says it generally does not charge for routine requests.",
+      "Drop street address 1 and 2 (snippet rows show home-style street addresses). Keep city, state, zip and locality.",
+      "Do not collect phone or email if the real file has them. None appeared in the snippet.",
+      "Filter to Registered Technician (category 60) and general pest or structural categories. The list also holds agricultural, turf and aquatic categories, and the separate private-applicator list is mostly farmers, so leave it out.",
+      "The list is a snapshot of people currently certified. Re-pull after the 30 June renewal cycle. This is a different list from the Virginia pest-control business list.",
+      "Counsel should confirm reuse against the Web Policy wording on disclosure to third parties, and against the Virginia Consumer Data Protection Act exemption for public records."
+     ]
+    }
+   },
+   {
+    "id": "gov-c3",
+    "name": "Ohio Dept of Agriculture – Pesticide Applicator Search (downloadable CSV of commercial and private applicators)",
+    "url": "https://agri.ohio.gov/divisions/plant-health/pesticides/online/pest-app-search",
+    "publisher": "Ohio Department of Agriculture",
+    "source_type": "government registry",
+    "region": "Ohio",
+    "roles": [
+     "Pest Control Technician",
+     "Commercial Applicator",
+     "Private Applicator"
+    ],
+    "access": "bulk file",
+    "why": "The state offers a free CSV of named applicators with county. It is not limited to structural pest control, so the analyst should filter to commercial categories such as 7A, 7B and 8. Rows carry street addresses, which are probably home addresses, so address handling under Ohio and CCPA-style law needs a check.",
+    "evidence": [
+     {
+      "url": "https://agri.ohio.gov/divisions/plant-health/pesticides/online/pest-app-search",
+      "quote": "Searchable list of licensed Commercial and Private Pesticide Applicators in the state of Ohio (search…"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "My fetch of the page failed. The columns come from the CSV text shown in a web search result. That result shows Commercial and Private applicator rows. The number of rows is not shown. Private applicators are mostly farmers and are out of scope. Commercial categories need filtering (the scout suggests 7A, 7B and 8, which I could not confirm).",
+    "legal": "verify",
+    "legal_basis": "Ohio publishes the list openly for public use. Fetch failed, so I read no terms. Street addresses are likely home addresses for sole operators. Check the Ohio privacy rules and keep only name, city/county and category if address handling is a concern.",
+    "new_people": "unknown. Proxy only: commercial in-scope count x 0.865. No count was seen.",
+    "issues": [
+     "Page fetch failed (could not access), so the evidence is search-result only.",
+     "Mixed commercial and private applicators.",
+     "Freshness conflict between snippet date and age tag.",
+     "Sister files exist (a fertilizer applicator list and a business list), which should not be mixed in."
+    ],
+    "decision": "needs_info",
+    "score": 68,
+    "rationale": "Search results show a free state CSV with name, licence number, city, county, expiry, type and category codes such as 10A, 10B and 12. Old figures give about 12,500 commercial applicators. Neither the analysts nor I could open the page, so the evidence gate is not yet met. Exact question: does the 'Download file (.CSV)' open in a browser, and how many COMMERCIAL APPLICATOR rows carry categories 7, 10A–10D or 12?",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c5",
+    "name": "Connecticut eLicense – State Licenses and Credentials (data.ct.gov, includes DEEP pesticide operator and applicator certifications)",
+    "url": "https://data.ct.gov/Business/Weekly-Count-of-Active-State-Licenses-and-Credenti/i74x-g8x3",
+    "publisher": "Connecticut Department of Consumer Protection / DEEP via data.ct.gov",
+    "source_type": "open data portal",
+    "region": "Connecticut",
+    "roles": [
+     "Pest Control Technician (Pesticide Commercial Operator / Applicator certifications)"
+    ],
+    "access": "API",
+    "why": "This is a Socrata dataset with named holders of Connecticut pesticide certifications, with address and issue date. The parent dataset is ngch-56tr (the 'State Licenses and Credentials' list that the weekly-count page links to). Analyst should filter by credential type to pest-related ones.",
+    "evidence": [
+     {
+      "url": "https://data.ct.gov/Business/Weekly-Count-of-Active-State-Licenses-and-Credenti/i74x-g8x3",
+      "quote": "constructed from the individual level license and credentials list (search result only; page fetch returned…"
+     },
+     {
+      "url": "https://opengovus.com/connecticut-license?city=PROSPECT",
+      "quote": "Pesticide Commercial Operator Certification (search result only)"
+     }
+    ],
+    "people_in_scope": "unknown. The pesticide subset size was not seen, and the weekly-count page I opened is only a shell.",
+    "records_basis": "The page I opened (i74x-g8x3) returned only a page shell. Dataset facts come from search results for the parent ngch-56tr: updated daily, with CSV, JSON and XML download links, and 21 to 22 columns. Rows are marked INDIVIDUAL or a business type. Pesticide credentials were seen only through a mirror snippet.",
+    "legal": "verify",
+    "legal_basis": "State open-data portal. The derived Pharmacies dataset is shown as Public Domain (search result only). The parent's licence was not seen. Individuals' addresses may be personal. I could not open the Socrata metadata page, so check the licence tag and the privacy of address fields.",
+    "new_people": "unknown. Proxy only: in-scope CT pesticide individuals x 0.865. Draw the count with one Socrata count query filtered to the pesticide credential codes (not run here).",
+    "issues": [
+     "Pesticide credential codes were not identified, so the in-scope subset is unmeasured.",
+     "Mix of individuals and organisations, so filter on type.",
+     "Address column samples show agency or business addresses mixed with people.",
+     "Large parent file: only sample with filtered queries, never download in full.",
+     "Many CT pest technicians may also need DCP/DEEP pesticide credentials that are listed elsewhere."
+    ],
+    "decision": "needs_info",
+    "score": 63,
+    "rationale": "A daily Socrata dataset with an INDIVIDUAL type flag would be ideal to harvest. However, nobody opened the parent dataset, and the size of the pesticide subset is unknown and probably small in Connecticut. Exact question: what does a single SODA count query on ngch-56tr return for type=INDIVIDUAL and active pesticide operator or applicator credential codes, and what licence tag does the dataset carry?",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c6",
+    "name": "Michigan MDARD – Certified Pesticide Applicators table (Power BI)",
+    "url": "https://app.powerbigov.us/view?r=eyJrIjoiMWQzYzdjOWQtZGJjOC00NTBkLTgzNmMtNWQ1NWZmYWM2YWQyIiwidCI6ImQ1ZmI3MDg3LTM3NzctNDJhZC05NjZhLTg5MmVmNDcyMjVkMSJ9",
+    "publisher": "Michigan Department of Agriculture and Rural Development (presumed)",
+    "source_type": "government registry",
+    "region": "Michigan",
+    "roles": [
+     "Pest Control Technician (Registered / Commercial / Private applicators)"
+    ],
+    "access": "browsable list",
+    "why": "This is a public table of named Michigan applicators, including the 'Registered' tier, which is the technician level. The analyst should confirm that MDARD owns it and whether it can be exported.",
+    "evidence": [
+     {
+      "url": "https://app.powerbigov.us/view?r=eyJrIjoiMWQzYzdjOWQtZGJjOC00NTBkLTgzNmMtNWQ1NWZmYWM2YWQyIiwidCI6ImQ1ZmI3MDg3LTM3NzctNDJhZC05NjZhLTg5MmVmNDcyMjVkMSJ9",
+      "quote": "Certified Pesticide Applicators in Michigan (search result only)"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The Power BI page was not fetched directly. The search result shows the column list and sample rows. I opened MDARD's Compliance Assistance Library (michigan.gov), which links this exact Power BI report and describes it as 'Search for currently certified and registered pesticide applicators'. That confirms MDARD as publisher. No row count is shown anywhere. The Registered tier is the technician level, and categories 7A/7F (structural) would need to be filtered, but I did not verify the category meanings.",
+    "legal": "verify",
+    "legal_basis": "State agency report posted publicly, with no terms seen. Power BI tables often block export or cap rows, so a bulk pull may not be possible. Rows include street addresses, so check privacy rules before keeping them. MDARD FOIA is the fallback: ask for the applicator list.",
+    "new_people": "unknown. Proxy only: in-scope MI commercial/registered applicators x 0.865.",
+    "issues": [
+     "Browsable report only. Export and row limits were not tested.",
+     "Sample rows appear to show two addresses merged, which suggests data layout quirks.",
+     "Includes private (farm) applicators, which are out of scope.",
+     "Michigan has a registered-applicator tier for technicians, which is useful for the Pest Control Technician role."
+    ],
+    "decision": "needs_info",
+    "score": 55,
+    "rationale": "MDARD publishes a named applicator table with city, county and a Registered (technician) tier, but it is a Power BI view with no confirmed export, so a bulk pull is not established. Exact question: will MDARD supply the current Commercial and Registered applicator list as a file (by FOIA or a data request), and how many rows hold categories 7A or 7B?",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c1",
+    "name": "ISSA Find a Certified Professional (CMI Custodial Technician / Supervisor, GBAC-Trained Technician)",
+    "url": "https://www.issa.com/certified-verification",
+    "publisher": "ISSA (Cleaning Management Institute)",
+    "source_type": "certification body",
+    "region": "national (filter by US state)",
+    "roles": [
+     "Housekeeping Staff",
+     "Sanitation Technician",
+     "Sanitation Supervisor",
+     "Sanitation Specialist"
+    ],
+    "access": "lookup only",
+    "why": "This is the main US credential for frontline custodial technicians and supervisors, and it can be filtered by US state. The page is a keyword/filter search with no bulk file, so it is probably lookup only and would need a partnership or request. The page is marked noindex/nofollow. Check robots.txt and terms before any use. Verification pages for individual people exist (e.g. issa.com/certification-verification/<name>), seen in search results only.",
+    "evidence": [
+     {
+      "url": "https://access.issa.com/certified-verification",
+      "quote": "includes all ISSA-member Individuals who have completed the designated training and courses to receive cleaning…"
+     },
+     {
+      "url": "https://cmi.issa.com/",
+      "quote": "over 500,000 professionals certified worldwide"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The search page I opened gives no count. It states it covers ISSA-member individuals only, so it is a subset of all CMI certificate holders. The page is marked noindex, nofollow.",
+    "legal": "restricted",
+    "legal_basis": "The page is noindex/nofollow, runs as a keyword/filter search with no bulk file, and covers members who may not have agreed to broad reuse. I could not read robots.txt (the tool refused). I did not read ISSA terms. Collecting by looped searches would be scraping a lookup. Any use should start with an approach to ISSA/CMI for a data-sharing agreement.",
+    "new_people": "unknown. If a partnership gave a US file, the proxy would be US in-scope holders x 0.865. No US count is available.",
+    "issues": [
+     "Lookup only, so this fails the brief's access rules as it stands.",
+     "Members-only coverage, not all certified people.",
+     "Global population, so US share is unknown.",
+     "A partnership or request route is the only plausible one."
+    ],
+    "decision": "reject",
+    "score": 57,
+    "rationale": "This is the only large credential pool for custodial and housekeeping staff (the biggest part of the gap), but it is a keyword search marked noindex and covers members only. It goes to partnership_targets instead.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "local-c4",
+    "name": "Washington State Dept of Agriculture – Pesticide and Structural Pest Inspector (SPI) License Lists",
+    "url": "https://agr.wa.gov/services/licenses-permits-and-certificates/pesticide-license-and-recertification/pesticide-and-spi-licensing/license-lists",
+    "publisher": "Washington State Department of Agriculture",
+    "source_type": "government registry",
+    "region": "Washington",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "browsable list",
+    "why": "The list generator exports named individual structural pest inspectors by county. Its size and fit to the target roles are unverified, and I expect it to be small.",
+    "evidence": [
+     {
+      "url": "https://agr.wa.gov/services/licenses-permits-and-certificates/pesticide-license-and-recertification/pesticide-and-spi-licensing/license-lists",
+      "quote": "Structural Pest Inspectors (SPI) - Use this search to find individuals who are licensed"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page gives no counts. I opened the form and it has no sample output. I did not run it, so I cannot confirm the export columns or row count. SPI is individuals only. The page describes the Commercial Applicator list as companies. The Private Applicator list is mostly agricultural and has only name and licence number. Expect a small in-scope pool.",
+    "legal": "verify",
+    "legal_basis": "The page is an official state licensing list with a spreadsheet-export tick box, so the state offers it for public use. It says the Private Applicator list is limited to name and licence number 'due to public disclosure laws'. I did not see a licence or terms statement for the exported data. robots.txt could not be fetched (tool restriction). The Private Applicator list has no location, so Draup should not use it. Confirm reuse terms with WSDA ([email removed]) before collecting.",
+    "new_people": "unknown. The SPI pool is likely a few hundred to low thousands (my judgement, not from the page). Even at 1,000 people, the proxy is about 865 (1,000 x (1 - 0.135)). This is a proxy only, and these people probably overlap with the Commercial Applicator and pest-control technician pool in other state lists.",
+    "issues": [
+     "No counts anywhere on the page.",
+     "SPI inspectors are wood-destroying-organism inspectors, only part of the Pest Control Technician role.",
+     "The Commercial Applicator list is described as companies, so check whether the export includes individual applicator names. If it does not, it fails the individuals-only rule.",
+     "The Private Applicator list is agricultural, has no location, and is out of scope.",
+     "A search that returns one person at a time would be lookup-only. This page generates county lists, so it is not lookup-only.",
+     "Export columns were not verified, because I did not submit the form (samples only)."
+    ],
+    "decision": "reject",
+    "score": 49,
+    "rationale": "The only list confirmed to contain individuals is Structural Pest Inspectors, which is likely a few hundred people. The commercial applicator list is described as companies, and the private list has no location. Fresh and official, but low value.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c6",
+    "name": "Ohio Dept. of Agriculture – Licensed Pesticide Applicator List (CSV)",
+    "url": "https://agri.ohio.gov/divisions/plant-health/pesticides/online/pest-app-search",
+    "publisher": "Ohio Department of Agriculture",
+    "source_type": "government registry",
+    "region": "Ohio",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "bulk file",
+    "why": "This is a free CSV that is updated and includes commercial applicators. I did NOT open it (both fetch attempts failed), so it is seen in a search result only. Private applicators are mostly farmers, so the commercial rows would need filtering. The sample rows included street addresses, so check privacy rules before use.",
+    "evidence": [
+     {
+      "url": "https://agri.ohio.gov/divisions/plant-health/pesticides/online/pest-app-search",
+      "quote": "Searchable list of licensed Commercial and Private Pesticide Applicators in the state of Ohio"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "Both fetches failed and no count appears in the snippets.",
+    "legal": "verify",
+    "legal_basis": "Ohio publishes a free searchable list with a CSV download. I could not open the page, so any terms are unseen. Rows contain street addresses, so keep only name, licence type, category, city and county, and check Ohio public-records and privacy rules.",
+    "new_people": "unknown. Only the commercial-applicator rows in pest categories would count, and the count has not been seen.",
+    "issues": [
+     "Not opened: fields are inferred from search snippets only.",
+     "The list mixes private applicators (mostly farmers, out of scope) with commercial ones.",
+     "Commercial rows cover many categories (ag, turf, aquatic), so filter by category code, which would need the Ohio code table.",
+     "The result is dated and its freshness is not verified."
+    ],
+    "decision": "reject",
+    "score": 42,
+    "rationale": "This duplicates gov-c3. Track it under gov-c3 only.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c2",
+    "name": "Virginia VDACS – List of Certified Pesticide Applicators (Commercial/Registered Technician)",
+    "url": "https://www.vdacs.virginia.gov/pesticides.shtml",
+    "publisher": "Virginia Dept of Agriculture and Consumer Services, Office of Pesticide Services",
+    "source_type": "government registry",
+    "region": "Virginia",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "bulk file",
+    "why": "This is a state-published downloadable list of named commercial applicators and registered technicians. The page describes the lists as real-time data.",
+    "evidence": [
+     {
+      "url": "https://www.vdacs.virginia.gov/pesticides.shtml",
+      "quote": "Virginia Certified Commercial/Registered Technician Applicators (Download)"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "See industry-c4. This is a duplicate of that candidate, so count it only once.",
+    "legal": "verify",
+    "legal_basis": "See industry-c4.",
+    "new_people": "0 additional. It is a duplicate of industry-c4.",
+    "issues": [
+     "Duplicate of industry-c4.",
+     "The scout's 2022 PDF was not opened."
+    ],
+    "decision": "reject",
+    "score": 42,
+    "rationale": "This duplicates industry-c4. It adds no new people.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c5",
+    "name": "Ohio Dept of Agriculture – Pesticide Applicator Search (CSV of commercial and private applicators)",
+    "url": "https://agri.ohio.gov/divisions/plant-health/pesticides/online/pest-app-search",
+    "publisher": "Ohio Department of Agriculture, Plant Health",
+    "source_type": "government registry",
+    "region": "Ohio",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "bulk file",
+    "why": "This is a free state CSV of named licensed applicators with county and category. The analyst must re-open it, because I could not.",
+    "evidence": [
+     {
+      "url": "https://agri.ohio.gov/divisions/plant-health/pesticides/online/pest-app-search",
+      "quote": "Searchable list of licensed Commercial and Private Pesticide Applicators in the state of Ohio"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "web_fetch failed twice on the page URL, so I did not open it directly. Everything below is from search-result text only. The result shows 'Updated August 10, 2026' with a CSV download link and rows of name, licence number, address, county, expiry, type and categories. An older OSU/NIFA project page (undated, not verified as current) says Ohio has 15,500 private and 12,500 commercial applicators. The commercial figure is an upper bound for pest-related people. The share holding 10a, 10b, 10c, 10d, 12 or 7 is not known.",
+    "legal": "verify",
+    "legal_basis": "This is a state agency page that offers a public CSV download. I could not open the page, so I did not see any terms or licence text. I did not check Ohio's public-records law. The sample rows carry street addresses that look like home addresses for individuals. Draup should keep only name, licence number, category, county and city, and drop street addresses. Open the page in a browser and confirm the terms before collecting.",
+    "new_people": "unknown. Rough ceiling: about 10,800 (12,500 x 0.865). That is the old NIFA commercial total, so it overstates the pest-control share. Filtering to the pest categories above would give a lower number. This is a proxy only. Commercial applicators in this file overlap with the Ohio business and technician lists, and with ESA ACE and CIT holders who work in Ohio.",
+    "issues": [
+     "Page not opened by me. All field and freshness claims come from search results.",
+     "The file mixes private (farm) and commercial applicators. Only commercial rows with pest categories are in scope.",
+     "The commercial file also includes lawn, ornamental, aquatic and right-of-way applicators, who are not facility cleaning.",
+     "Street addresses appear in the file, and these may be home addresses.",
+     "The exact CSV file URL was not seen. Find it from the page's Download button.",
+     "The brief says to skip nothing for Ohio. It is not on the loaded or dead-end lists."
+    ],
+    "decision": "reject",
+    "score": 42,
+    "rationale": "This duplicates gov-c3, although it adds a useful category-code reading (10A–10D, 12, 7). Track it under gov-c3 only.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "gov-c4",
+    "name": "Oregon Dept of Agriculture – Pesticide Applicator License Search (Socrata)",
+    "url": "https://data.oregon.gov/Natural-Resources/ODA-Pesticide-Applicator-License-Search/x4qy-c7na/data",
+    "publisher": "Oregon Department of Agriculture via data.oregon.gov",
+    "source_type": "open data portal",
+    "region": "Oregon",
+    "roles": [
+     "Pest Control Technician",
+     "Pesticide Applicator (all types)"
+    ],
+    "access": "unknown",
+    "why": "This is a Socrata dataset of persons holding Oregon pesticide applicator licences, so it could be pulled through the API. Fields, whether it is current, and whether it is individuals only or also businesses all need checking.",
+    "evidence": [
+     {
+      "url": "https://data.oregon.gov/Natural-Resources/ODA-Pesticide-Applicator-License-Search/x4qy-c7na/data",
+      "quote": "Status information for persons holding any type of pesticide applicator license (search result only)"
+     }
+    ],
+    "people_in_scope": "about 5,600 (Commercial Applicator + Apprentice + Immediately Supervised Trainee). Public applicators (1,937) are government workers and may be in scope for building pest control. Private applicators are farmers and out of scope.",
+    "records_basis": "Counts from the mylicense.oda.state.or.us page, which I opened. The count page has no date. The Socrata dataset page appears in search only. It is marked 'Publishing to the public requires approval' and 'SODA2 Only', so it may be a non-public or derived view. A 2015 AmeriGEOSS mirror points to a different dataset id (mhc4-47kq), with data last updated 30 Jan 2015 and licence not specified (search result only).",
+    "legal": "verify",
+    "legal_basis": "Socrata permissions say 'Public' but the same page says 'Publishing to the public requires approval', and the 2015 mirror gives no licence. I read no terms. The ODA mylicense search shows one licence type at a time and may be lookup-style. I would ask ODA for the file before relying on it.",
+    "new_people": "about 4,800 (5,591 x 0.865) if a bulk file is confirmed, and unknown otherwise. A proxy only.",
+    "issues": [
+     "Dataset may be unpublished or stale.",
+     "'Persons' wording but the CPO (operator) type is likely businesses.",
+     "Count sums licence types and may double-count people.",
+     "Below the 10K target either way."
+    ],
+    "decision": "reject",
+    "score": 41,
+    "rationale": "The Socrata view could not be opened and may be unpublished or stale (the mirror shows a 2015 dataset), so a bulk route is not shown. Even if it were, the analyst's ODA counts give only about 5,600 people in scope, well below the target.",
+    "gate_failed": "no opened evidence for key claims",
+    "harvest": null
+   },
+   {
+    "id": "industry-c3",
+    "name": "Texas Department of Agriculture – Structural Pest Control Service: Technicians, Applicators and Apprentices (current licences CSV)",
+    "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+    "publisher": "Texas Department of Agriculture",
+    "source_type": "government registry",
+    "region": "Texas",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "bulk file",
+    "why": "Texas has separate CSVs for technicians, applicators and apprentices (spcs_technicians.csv, spcs_certified_applicator.csv, spcs_apprentices.csv). These cover pest control workers, and TDLR does not hold them. They are free and public. Fields and licence terms are not confirmed.",
+    "evidence": [
+     {
+      "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+      "quote": "reports of businesses and individuals who hold active Structural Pesticide Control licenses"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page gives no counts. A 2007 Sunset report (search result only) gave 8,351 certified applicators, 3,460 technicians and 2,411 apprentices for 2004, about 14.2K in all. That figure is old and only an order-of-magnitude guide.",
+    "legal": "verify",
+    "legal_basis": "The page publishes free CSVs of active licences from a state agency and shows no licence or use restriction. It offers [email removed] for extra requests. I did not open the TDA Site Policies page, and the CSV columns may include street addresses. Draup should keep only name, credential, category, city/county/state and expiry. This is a first read, not legal advice.",
+    "new_people": "Proxy only: about 12K if in-scope people are about 14K (the 2004 count) x 86.5%. This is unverified; the count must be confirmed from a sample or header check.",
+    "issues": [
+     "The Technicians CSV and the technician side of the Apprentices CSV are the clearest pest-control workers.",
+     "Certified applicators are partly lawn/ornamental or fumigation, so filter by category.",
+     "Not in TDLR, so it is not an overlap with the model source.",
+     "The same URL appears as local-c1, so count it once.",
+     "Applicator, technician and apprentice files are separate tiers, so one person can appear in more than one. Dedupe on licence number."
+    ],
+    "decision": "reject",
+    "score": 41,
+    "rationale": "This is the same URL and files as gov-c1. Score and decide it there only, so the count is not doubled.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c1",
+    "name": "Texas Dept of Agriculture – Structural Pest Control Service current licence CSVs (applicators, technicians, apprentices)",
+    "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+    "publisher": "Texas Department of Agriculture",
+    "source_type": "government registry",
+    "region": "Texas",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "bulk file",
+    "why": "This is a TDLR-style free CSV of active individual structural pest control licences, and it is separate from the TDLR trades.",
+    "evidence": [
+     {
+      "url": "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Reports-Current-Licenses",
+      "quote": "Applicators (csv) Technicians (csv) Apprentices (csv)"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "See industry-c3. This is a duplicate of that candidate, so count it only once.",
+    "legal": "verify",
+    "legal_basis": "See industry-c3: free state CSVs with no stated terms on the page, and the site policies are not read.",
+    "new_people": "0 additional. It is a duplicate of industry-c3, so do not add the proxy twice.",
+    "issues": [
+     "Duplicate of industry-c3."
+    ],
+    "decision": "reject",
+    "score": 41,
+    "rationale": "This duplicates gov-c1. It adds no new people.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "local-c3",
+    "name": "New Mexico Dept of Agriculture – USAPlants pesticide applicator/technician search with full Excel export",
+    "url": "https://nmdeptag.nmsu.edu/pesticides/pesticide-license-search.html",
+    "publisher": "New Mexico Department of Agriculture",
+    "source_type": "government registry",
+    "region": "New Mexico",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "browsable list",
+    "why": "This is a full export of named commercial applicators and technicians. The page's Public Records Act notice forbids commercial use and solicitation without written approval, so the analyst must check lawful use before collecting.",
+    "evidence": [
+     {
+      "url": "https://nmdeptag.nmsu.edu/pesticides/pesticide-license-search.html",
+      "quote": "Export to Excel button to view the complete list of applicators/businesses"
+     }
+    ],
+    "people_in_scope": "unknown (a small state; probably in the low thousands at most)",
+    "records_basis": "The page gives no counts. Search shows the first 500 records and the Excel export gives the full list per program type.",
+    "legal": "restricted",
+    "legal_basis": "The opened page says anyone getting electronic data must not make unauthorized copies. They must not use it for commercial or political purposes without written NMDA approval. They must not use names, addresses or phones for solicitation or advertisement. They must also not allow others access, and may owe a royalty. Misuse can be a misdemeanor under NMSA 14-3-15.1. Using it for Draup's database would need written NMDA approval first.",
+    "new_people": "unknown; not collectable without NMDA written approval",
+    "issues": [
+     "The terms are explicit and restrictive, which blocks collection until approval is obtained.",
+     "The export requires clicking through to USAPlants, and the page says the user 'agrees' to the terms.",
+     "Small state, so low expected value even if approved."
+    ],
+    "decision": "reject",
+    "score": 35,
+    "rationale": "The page's notice bars commercial use without written NMDA approval, and misuse is a misdemeanour (NMSA 14-3-15.1). It is also a small state.",
+    "gate_failed": "legally restricted",
+    "harvest": null
+   },
+   {
+    "id": "gov-c7",
+    "name": "Wisconsin DATCP MyDATCP – Commercial/Reciprocal Applicator search (CSV export)",
+    "url": "https://mydatcp.wi.gov/Search",
+    "publisher": "Wisconsin Dept of Agriculture, Trade and Consumer Protection",
+    "source_type": "government registry",
+    "region": "Wisconsin",
+    "roles": [
+     "Pest Control Technician",
+     "Commercial Applicator"
+    ],
+    "access": "lookup only",
+    "why": "The state offers a search with CSV export of licensed commercial applicators. It is only useful if the export covers names with city or county at scale. Check whether it is a form-driven search, which the brief treats as lookup only.",
+    "evidence": [
+     {
+      "url": "https://mydatcp.wi.gov/Search",
+      "quote": "search for licensed commercial and reciprocal pesticide applicators"
+     },
+     {
+      "url": "https://mydatcp.wi.gov/Search",
+      "quote": "The data may be exported into .csv format."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The opened page only lists the search link for licensed commercial and reciprocal pesticide applicators and says results can be exported to CSV. No count or columns shown. The same page shows a separate whole-database CSV link for storage tanks, but none for applicators, so applicator export seems to come from a search report (form-driven).",
+    "legal": "verify",
+    "legal_basis": "State registry with a 'Legal/Acceptable Use' link in the footer that I did not read. The search page requires JavaScript and a form-driven search, which is lookup-style under the brief's rules unless an all-records export is allowed. The brief rejects one-at-a-time lookups.",
+    "new_people": "unknown. Not countable until a no-filter export is shown to work.",
+    "issues": [
+     "Cannot confirm whether a blank search returns the whole list.",
+     "Lookup-style access may fall under the reject rule.",
+     "Mixes commercial and reciprocal (out-of-state) applicators."
+    ],
+    "decision": "reject",
+    "score": 34,
+    "rationale": "This is a form-driven search, and nobody showed that it exports all records, so it counts as lookup only under the brief. Fields and size were never seen.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "local-c6",
+    "name": "Michigan MDARD – Certified Pesticide Applicators in Michigan (Power BI table)",
+    "url": "https://app.powerbigov.us/view?r=eyJrIjoiMWQzYzdjOWQtZGJjOC00NTBkLTgzNmMtNWQ1NWZmYWM2YWQyIiwidCI6ImQ1ZmI3MDg3LTM3NzctNDJhZC05NjZhLTg5MmVmNDcyMjVkMSJ9",
+    "publisher": "Michigan Department of Agriculture and Rural Development",
+    "source_type": "government registry",
+    "region": "Michigan",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "browsable list",
+    "why": "This is a state-published table of named certified applicators with city and county, with a general pest category. Whether the Power BI table can be exported or paged is unverified.",
+    "evidence": [
+     {
+      "url": "https://app.powerbigov.us/view?r=eyJrIjoiMWQzYzdjOWQtZGJjOC00NTBkLTgzNmMtNWQ1NWZmYWM2YWQyIiwidCI6ImQ1ZmI3MDg3LTM3NzctNDJhZC05NjZhLTg5MmVmNDcyMjVkMSJ9",
+      "quote": "Certified Pesticide Applicators in Michigan"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened the page. It rendered only a Power BI loading spinner, so I saw no data or row counts. The field list above comes from the search-result text of the same URL, which shows a table with these columns and a category key. No counts are published. The Michigan certified and registered applicator pool is likely in the thousands (my judgement), but I could not verify it.",
+    "legal": "verify",
+    "legal_basis": "This is a state-published Power BI view on a government Power BI domain. I saw no terms, no download or export statement, and no API. Power BI public embeds are hard to collect cleanly. The better route is a records request or data-file request to MDARD for the applicator list. Do not scrape the report until MDARD confirms how it may be reused.",
+    "new_people": "unknown. If the 7A and 7B pest pool were around 5,000 (a guess, not a measured number), the proxy would be about 4,300. This is a proxy only, and it overlaps with Michigan business and operator lists, and with ESA ACE and CIT holders.",
+    "issues": [
+     "The report did not render in web_fetch, so I could not confirm paging, export or row counts.",
+     "It includes 'Registered' technicians, which is useful because they are closest to the Pest Control Technician role. It also includes agricultural, turf and mosquito categories that are out of scope.",
+     "Street addresses are in the table. Collect city and county only.",
+     "Lookup versus list is unverified. The table is a list, so it does not look like lookup-only."
+    ],
+    "decision": "reject",
+    "score": 33,
+    "rationale": "This duplicates gov-c6. Track it under gov-c6 only.",
+    "gate_failed": null,
+    "harvest": null
+   },
+   {
+    "id": "industry-c2",
+    "name": "NPMA / QualityPro Certificate Search (pre-2019 certificates)",
+    "url": "http://www.npmaqualitypro.org/certificate",
+    "publisher": "National Pest Management Association (QualityPro)",
+    "source_type": "association",
+    "region": "national",
+    "roles": [
+     "Pest Control Technician"
+    ],
+    "access": "lookup only",
+    "why": "This is the only industry-wide pest technician certificate archive in the US. It is searched by name, so it is lookup only unless NPMA agrees to share data. A partnership approach is the realistic route. The 2023 article called the archive 'search and download' and said it is updated weekly. The page I opened now says pre-2019 only.",
+    "evidence": [
+     {
+      "url": "http://www.npmaqualitypro.org/certificate",
+      "quote": "Search using your first and/or last name as they appeared on your original certificate."
+     },
+     {
+      "url": "https://www.mypmp.net/2023/03/24/qualitypro-certificates-now-available-online/",
+      "quote": "122,000 certificates have been earned"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "Certificates count exams passed, not unique people. The opened page shows only a first/last name form and gives no counts.",
+    "legal": "restricted",
+    "legal_basis": "The page is a one-name-at-a-time lookup meant for people to find their own certificates. I found no bulk or API route and no terms on the page. Scraping name searches would break the lookup-only rule. The only realistic route is a data-sharing agreement with NPMA.",
+    "new_people": "unknown (not collectable without a partnership; the scouted 122K certificates are not people)",
+    "issues": [
+     "Lookup only, so it fails the 'one record at a time' rule.",
+     "The page now says pre-2019 only, which conflicts with the scout's 'search and download' claim.",
+     "The page shows no location, and the certificate has no licence authority behind it.",
+     "The pest-technician population would overlap heavily with state pesticide lists such as TX, VA and OH."
+    ],
+    "decision": "reject",
+    "score": 32,
+    "rationale": "This is a search by first and last name covering certificates earned before 2019 only, with no location shown. It is a partnership target only.",
+    "gate_failed": "no lawful bulk route (lookup only)",
+    "harvest": null
+   },
+   {
+    "id": "industry-c5",
+    "name": "IEHA Certified Members (CEH / REH / MREH holders)",
+    "url": "https://www.ieha.org/certifiedmembers.php",
+    "publisher": "International Executive Housekeepers Association (division of ISSA)",
+    "source_type": "association",
+    "region": "national",
+    "roles": [
+     "Sanitation Supervisor",
+     "Housekeeping Staff (executive/management level)"
+    ],
+    "access": "browsable list",
+    "why": "This is a browsable list of named certificate holders with expiry dates. It covers management-level housekeeping and environmental services only, so the count is probably small. I could not open ieha.org (fetch failed), so this rests on the 2016 Facility Executive article I opened. The URL and the current state of the list need checking.",
+    "evidence": [
+     {
+      "url": "https://facilityexecutive.com/ieha-certified-member-search-tool/",
+      "quote": "find an up-to-date list of individuals who currently hold IEHA's CEH, REH or MREH designation"
+     }
+    ],
+    "people_in_scope": "unknown (probably hundreds)",
+    "records_basis": "I could not open the page (fetch failed). The count is not published in anything I saw. The scout cites about 3,800 IEHA members in 2009, and certificate holders are a small subset.",
+    "legal": "verify",
+    "legal_basis": "Not opened, so the page's terms are unseen. The list was created so employers can find and verify holders, which supports public listing, but there is no evidence either way for bulk reuse. Needs a terms check.",
+    "new_people": "unknown; likely under 1,000, so low value",
+    "issues": [
+     "The page could not be opened by the scout or by me. Evidence comes only from 2016 articles, and the URL may have changed.",
+     "The credentials are management level (Sanitation Supervisor at most), so few frontline workers.",
+     "Might overlap with the Draup profiles of facility managers, not the cleaning workforce."
+    ],
+    "decision": "reject",
+    "score": 32,
+    "rationale": "Neither the scout nor the analyst could open the page; the only evidence is 2016 trade press. The pool covers management level and is probably under 1,000 people.",
+    "gate_failed": "no opened evidence for key claims",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c1",
+    "name": "Housekeeper.com (CareGuide) independent cleaner and housekeeper profiles, USA",
+    "url": "https://housekeeper.com/individuals/usa",
+    "publisher": "CareGuide Inc. (Housekeeper.com)",
+    "source_type": "platform",
+    "region": "national (profiles carry city and state)",
+    "roles": [
+     "Housekeeping Staff",
+     "House cleaners (independent)"
+    ],
+    "access": "browsable list",
+    "why": "This is a large public list of individual cleaners and housekeepers with a name shown as first name plus last initial, city, state, hourly rate and years of experience, and the paged result list ('?page=2', '?page=3') can be browsed. Caveats: the profiles carry no licence or certificate (self-described only), and some entries look like business owners. The terms of service page could not be opened, so the scraping and reuse terms are unverified. robots.txt was not fetchable because it was not in a prior result. Draup should treat this as a profile-matching source, not a credential source, until the terms are read and legal sign-off is given. Contact details were seen only as gated and were not collected.",
+    "evidence": [
+     {
+      "url": "https://housekeeper.com/individuals/usa",
+      "quote": "More than 10,000 Individuals Found"
+     },
+     {
+      "url": "https://housekeeper.com/individuals/usa",
+      "quote": "Create a profile today and let others reach out to you directly."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The page header says 'More than 10,000 Individuals Found'. The filter sidebar prints an 'Individuals' count of '1110k', which is ambiguous. Page text also says 'Over 1 million people use Housekeeper.com'. Pages are paged with ?page=2 and so on. None of these numbers are verified. The page shows only 10 profiles per page in my fetch.",
+    "legal": "restricted",
+    "legal_basis": "I opened the Terms of Service. The licence is personal and non-commercial only, and no other rights are granted. The site's database and intellectual property rights are reserved. Draup collecting this at scale would not fit those terms. I could not fetch robots.txt (tool restriction). Profiles carry no licence or certificate, so they fail the brief's 'job credential' must-have. The terms are governed by Ontario law, and the US state privacy position was not checked.",
+    "new_people": "Not usable. For reference only, the page's own 10,000+ wording would give a floor of about 8,650 (10,000 x 0.865), but the data cannot lawfully be collected and has no credential. Treat as 0 for planning. This is a proxy only.",
+    "issues": [
+     "No credential, so it does not meet the must-have.",
+     "Names are first name plus last initial, which is weak for matching.",
+     "Many entries look like business owners or agencies, so not all are individual workers.",
+     "Contact details are gated and were not collected.",
+     "Terms prohibit use beyond personal, non-commercial viewing.",
+     "The 1110k count conflicts with '10,000+', and neither is verified."
+    ],
+    "decision": "reject",
+    "score": 32,
+    "rationale": "The terms of service grant a personal, non-commercial licence only. The profiles carry no credential and show only partial names, so they fail the must-have.",
+    "gate_failed": "legally restricted",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c2",
+    "name": "ESA Certification Corporation roster (ACE, CIT, PHE, BCE credential holders) via Credly directory",
+    "url": "https://entocert.org/roster",
+    "publisher": "Entomological Society of America (ESA Certification Corporation)",
+    "source_type": "certification body",
+    "region": "national (searchable by location)",
+    "roles": [
+     "Pest Control Technician (ACE and Certified IPM Technician holders)"
+    ],
+    "access": "browsable list",
+    "why": "Named, credentialed pest management professionals (ACE and CIT) are searchable by location, name and credential type, and ACE renewal requires a current pesticide applicator licence. Caveats: BCE and PHE holders are mostly entomologists, who are excluded from the brief, and the total is probably only hundreds to low thousands. Credly's terms and API (https://www.credly.com/docs/web_service_api) need review before any collection.",
+    "evidence": [
+     {
+      "url": "https://entocert.org/roster",
+      "quote": "All ESA credential holders are searchable through our directory."
+     },
+     {
+      "url": "https://entocert.org/roster",
+      "quote": "They must be qualified to apply pesticides in their jurisdiction."
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "The roster page has no counts. I also opened the Credly directory URL, which returned only a JavaScript-disabled shell with no listings. The page says ACE holders 'generally specialize in pest control'. CIT holders must be qualified to apply pesticides. BCE and PHE holders are mostly entomologists, who the brief excludes. My judgement is that the in-scope pool is hundreds to low thousands. I could not verify this.",
+    "legal": "verify",
+    "legal_basis": "The roster is a public directory offered by ESA. I did not open the Credly terms (info.credly.com/legal) or its API docs, so I cannot say whether collection is allowed. The roster page says holders can be messaged through the digital credential. Draup must not collect any contact details. Credly is a third-party platform with its own terms, and these are unreviewed.",
+    "new_people": "unknown. If the pest-control-relevant ACE and CIT pool were about 1,500 (a guess), the proxy would be about 1,300. This is a proxy only. These people are likely to also appear in state applicator lists such as Ohio, Michigan and Washington, so the net new count is lower.",
+    "issues": [
+     "Directory is JavaScript-only and did not render.",
+     "The size is small.",
+     "BCE and PHE holders are mostly entomologists, which the brief excludes.",
+     "Credly terms and API access are unreviewed.",
+     "Overlap with state licence files is likely."
+    ],
+    "decision": "reject",
+    "score": 31,
+    "rationale": "The Credly directory never rendered, so no listings were seen. The pool is hundreds to low thousands and overlaps state lists, and BCE and PHE holders are excluded entomologists.",
+    "gate_failed": "no opened evidence for key claims",
+    "harvest": null
+   },
+   {
+    "id": "platforms-c3",
+    "name": "IICRC Global Locator (certified technicians and certified firms)",
+    "url": "https://iicrc.org/iicrcgloballocator/",
+    "publisher": "Institute of Inspection, Cleaning and Restoration Certification (IICRC)",
+    "source_type": "certification body",
+    "region": "national (global locator)",
+    "roles": [
+     "House Cleaning Technician (HCT)",
+     "Carpet and upholstery cleaning technicians",
+     "Odor control and restoration technicians"
+    ],
+    "access": "lookup only",
+    "why": "IICRC is the national certifier for house, carpet and odour-control cleaning technicians. Its locator page is JavaScript-driven, so I could not confirm whether named individual technicians can be browsed or only looked up one at a time. If it is lookup only, it fails the brief's own rule and should be dropped; the analyst should confirm. The page also says it is a listing-owner contact form, which suggests firm-level listings.",
+    "evidence": [
+     {
+      "url": "https://iicrc.org/iicrcgloballocator/",
+      "quote": "connects consumers (homeowners/business owners) with certified firms and technicians"
+     }
+    ],
+    "people_in_scope": "unknown",
+    "records_basis": "I opened the page. It has no list, counts or dataset. It says the locator connects consumers with 'certified firms and technicians'. A separate search-result note (not opened) put firms at about 6,500 worldwide with one contact per firm. The locator seems to be a business-directory plugin, so listings look firm-level.",
+    "legal": "restricted",
+    "legal_basis": "The locator appears to be a one-at-a-time consumer search of firms. The brief rejects lookup-only sources and lists of businesses. I saw no bulk, API or roster of named technicians, and I did not read the IICRC terms.",
+    "new_people": "0 for planning (no named individual list found). This is a proxy only.",
+    "issues": [
+     "Firm-level listings, not people.",
+     "Lookup only.",
+     "Contact-form fields on the page must not be collected.",
+     "Drop unless IICRC offers a named technician roster by request."
+    ],
+    "decision": "reject",
+    "score": 19,
+    "rationale": "The locator appears to list firms and works as a one-at-a-time consumer lookup. No roster of named technicians was found.",
+    "gate_failed": "no individual people",
+    "harvest": null
+   }
+  ],
+  "recommendation": "First, pull the California SPCB folder from the DCA Box files (filter to Indiv/Org = Individual and status Current), confirm the row count, and keep name, licence type, city, county and expiry only. Next, settle the Texas TDA hold by streaming only the header and a row count of the technician, applicator and apprentice CSVs. In parallel, open the Virginia VDACS and Ohio ODA downloads in a real browser and run a filtered count on Connecticut's ngch-56tr. Then open partnership talks with ISSA/CMI, which is the only route to housekeeping and janitorial staff (most of the 2.8M gap), and with NPMA, and send a file request to Michigan MDARD.",
+  "partners": [
+   {
+    "name": "ISSA / CMI certified cleaning professionals (CMI Custodial Technician/Supervisor, GBAC-Trained Technician)",
+    "holder": "ISSA – Cleaning Management Institute",
+    "people": "500000",
+    "why": "Ask ISSA/CMI for a consented US extract of certificate holders (name, credential, state, city) under a data-sharing agreement. This is the only credential pool for the housekeeping and janitorial majority of the gap."
+   },
+   {
+    "name": "NPMA QualityPro / NPMATraining certificate holders",
+    "holder": "National Pest Management Association",
+    "people": "122000",
+    "why": "Ask NPMA for a deduplicated US list of technicians with state and employer, especially after 2019, to fill states with no open pesticide file."
+   }
+  ],
+  "searches": [
+   "pest control applicator licenses data.gov open data portal dataset individual licensees",
+   "Washington State Department of Agriculture pesticide license holders dataset data.wa.gov",
+   "Texas Structural Pest Control licensed technicians list download TDLR",
+   "certified pesticide applicators list download CSV state department of agriculture",
+   "Structural Pest Control Board California licensed operators field representatives applicators data download",
+   "data.ct.gov pesticide applicator license individuals dataset Connecticut DEEP",
+   "Florida FDACS pest control employee identification card operator list download public records",
+   "data.ca.gov Department of Consumer Affairs license data Structural Pest Control Board individual licensees dataset",
+   "pest control technician license roster open data Socrata Maryland OR Michigan OR Kentucky OR Colorado certified applicators",
+   "Florida DBPR OR FDACS pest control certified operators downloadable licensee list public records",
+   "certified pest control technician directory NPMA QualityPro individual technicians list",
+   "IEHA Certified Executive Housekeeper CEH directory certified members",
+   "ISSA CIMS certified custodial technician registry list of certified individuals",
+   "pesticide applicator licensed list download csv structural pest control technicians state open data",
+   "pest control technician license list download open data state",
+   "certified pesticide applicators data portal Socrata structural pest control",
+   "licensed pest control applicators list Excel download department of agriculture",
+   "lista de aplicadores de pesticidas certificados descargar estado",
+   "Florida FDACS pest control employee identification card list download certified operators",
+   "house cleaner profiles marketplace independent cleaners public profiles United States",
+   "certified pest control technician directory search individuals",
+   "janitorial certified professionals directory CIMS ISSA certified individuals list",
+   "housekeeping staffing app Instawork Wonolo worker profiles terms of use scraping",
+   "IICRC certified technician locator find a certified cleaner individual",
+   "Thumbtack OR Angi OR Care.com house cleaner profiles terms prohibit scraping",
+   "Care.com housekeeper profiles members number of caregivers cleaners terms of use automated collection"
+  ],
+  "rejected_on_sight": [
+   {
+    "name": "Washington State Dept of Agriculture – Pesticide and SPI license lists",
+    "reason": "Opened. The Commercial Applicator list is of companies. The Private Applicator list gives name and licence number only, and those are mostly agricultural. Only the Structural Pest Inspector list is individuals, and it is small. The person search is lookup only."
+   },
+   {
+    "name": "Florida FDACS pest control database (individual licences and ID cards)",
+    "reason": "Search result only (the site blocked fetch). Described as a public database search to check a company or individual, so it is lookup only. No bulk file found. Could be pursued through a public-records request."
+   },
+   {
+    "name": "Maryland Dept of Agriculture – Searchable Pesticide Database (applicators)",
+    "reason": "Search result only. Search by last name, number, category or area, so it is lookup only. The Maryland open-data fertiliser applicator list is not in this family."
+   },
+   {
+    "name": "Colorado Dept of Agriculture pesticide applicator licensing portal",
+    "reason": "Opened. It is a licensing and renewal portal. A third-party guide says the search returns current valid licences only, so lookup only. No public list found."
+   },
+   {
+    "name": "Taiwan MOENV Pest Control Operator License dataset",
+    "reason": "Wrong country (Taiwan), and it lists companies."
+   },
+   {
+    "name": "Connecticut opengovus.com and datagovus.com mirrors",
+    "reason": "Third-party mirrors, not government sources. Use data.ct.gov directly. The business registration type shown is also a company list."
+   },
+   {
+    "name": "NY DEC Current Certified Pesticide Applicators and California DPR licensee lists",
+    "reason": "Already in the brief's leads. I did not add them as new candidates. The NY and DPR pages were seen in search results only, not opened (the DPR page is dated about 957 days ago, so check it is current)."
+   },
+   {
+    "name": "PestWorld (NPMA) Find-a-Pro",
+    "reason": "Lists pest control companies, not individuals. It also shows phone numbers."
+   },
+   {
+    "name": "ISSA CIMS Directory",
+    "reason": "Lists certified organisations (companies and in-house departments), not people."
+   },
+   {
+    "name": "QualityPro featured companies / board of directors",
+    "reason": "Company list. The board page names about ten executives only."
+   },
+   {
+    "name": "ISSA CMI Meet Our Trainers",
+    "reason": "A handful of trainer bios. Too small to count."
+   },
+   {
+    "name": "ISSA GBAC STAR Directory",
+    "reason": "Lists accredited facilities, not individuals (seen in a link on the ISSA page only)."
+   },
+   {
+    "name": "Apify Pest Control License Scraper (16 states)",
+    "reason": "Commercial reseller of business licences. It is not individual-level and is not a primary source."
+   },
+   {
+    "name": "PestPin US Pest Control Licensed Business Roster (Datarade)",
+    "reason": "Paid, business-level (23,038 business licences), and includes phones. It is not a people list."
+   },
+   {
+    "name": "AAPCO state URL list for applicator lookups (2017 PDF)",
+    "reason": "Outdated directory of lookup links, not a named-person list. Many of the links are dead or lookup-only."
+   },
+   {
+    "name": "Georgia Dept of Agriculture – Search Licenses",
+    "reason": "Search results show only a one-at-a-time lookup, with no bulk or list export seen."
+   },
+   {
+    "name": "Florida FDACS pest control employee ID cards",
+    "reason": "This is an application form only. I found no public list of cardholders."
+   },
+   {
+    "name": "New York DEC Current Certified Pesticide Applicators (c7db-kwpj)",
+    "reason": "Already in the brief's leads (known lead), so not a new find. I did not re-verify it."
+   },
+   {
+    "name": "California DPR Lists of DPR Licensees",
+    "reason": "Already in the brief's leads (known lead), so not a new find. The page itself says structural pest control for hire is licensed by the California Structural Pest Control Board, not DPR."
+   },
+   {
+    "name": "Sweeppa cleaner marketplace",
+    "reason": "Public profiles with first name, last initial, city and state, but only 25 cleaners listed (opened page). Too small to add many people, and it has no licence data. The terms (opened) do not mention scraping."
+   },
+   {
+    "name": "Instawork / Wonolo (on-demand staffing apps)",
+    "reason": "Worker profiles are visible only to businesses in a logged-in dashboard, not public. The Instawork terms seen in a search result copy (not opened directly) ban scraping or compiling data on users. Not lawful to collect."
+   },
+   {
+    "name": "Thumbtack and Angi / Handy house-cleaning pros",
+    "reason": "The page could not be opened. Information from search results only: pro listings are mostly businesses, and third-party scraper pages (Apify, scraperly) say Angi's terms carry a $100-per-record damages clause for automated collection. Do not collect without a partnership."
+   },
+   {
+    "name": "Care.com US housekeeper profiles",
+    "reason": "Seen in search results only (US page not opened). Profiles are public and show first name, city and age. Help text says caregiver profiles are publicly visible. Third-party Apify scrapers exist, but the Care.com terms were not read. Would need a legal review or partnership. Not credentialed."
+   },
+   {
+    "name": "ZoomInfo 'licensed pest control technician' people search",
+    "reason": "Paid commercial contact data with phone and email, which are out of bounds. The data is job-title based, not a licence list. Seen in search results only."
+   },
+   {
+    "name": "ISSA CIMS Directory",
+    "reason": "Lists certified cleaning organisations (companies) only. The CIMS assessors page names a few individuals, not a worker list. Seen in search results only."
+   },
+   {
+    "name": "Cleaning Profiles, Cleanforcash, Spotless Showcase (small cleaner directories)",
+    "reason": "Seen in search results only. The directories are tiny (Cleaning Profiles says 29 cleaners), mostly business names, and publish phone numbers, so they add few people."
+   },
+   {
+    "name": "NPMA Find a Pro (PestWorld)",
+    "reason": "Directory of member companies, not individuals. Seen in search results only."
+   },
+   {
+    "name": "TechnicianPro Academy certificate holders directory",
+    "reason": "Seen in search results only. It lists 1 certificate holder, labelled illustrative, and is not a state licence."
+   }
+  ],
+  "cost_usd": 7.6,
+  "finished": "2026-12-17 21:12",
+  "saved": false,
+  "problems": []
+ }
+}
