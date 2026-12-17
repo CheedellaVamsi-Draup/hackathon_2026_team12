@@ -29,11 +29,12 @@ def _set(run_id: str, **change):
         _runs[run_id].update(change)
 
 
-def start(country: str, family: str, deep: bool = False, client_factory=ClaudeClient, wait: bool = False) -> dict:
-    """Starts a run for one family (deep: four scouts on different angles). Returns its state at once."""
+def start(country: str, family: str, client_factory=ClaudeClient, wait: bool = False) -> dict:
+    """Starts a run for one family. Every run is a deep dive: four scouts, each on its own angle
+    (government registers, industry bodies, local named lists, platforms; prompts/angles/). Returns its state at once."""
     brief = gaps.brief(country, family)
     run_id = uuid.uuid4().hex[:12]
-    state = {"id": run_id, "country": brief["country"], "family": brief["family"]["name"], "deep": deep, "stage": "starting",
+    state = {"id": run_id, "country": brief["country"], "family": brief["family"]["name"], "deep": True, "stage": "starting",
              "started": time.strftime("%Y-%m-%d %H:%M:%S"), "finished": None, "error": None, "candidates": None,
              "cost": {"usd": 0, "calls": 0, "searches": 0, "fetches": 0}, "result": None}
     with _lock:
@@ -42,7 +43,7 @@ def start(country: str, family: str, deep: bool = False, client_factory=ClaudeCl
     def work():
         try:
             from .prompts import ANGLES
-            run = Run(brief, client_factory(), angles=list(ANGLES) if deep else None,
+            run = Run(brief, client_factory(), angles=list(ANGLES),
                       status=lambda stage, cost, **kw: _set(run_id, stage=stage, cost=cost, candidates=kw.get("candidates")))
             pipeline = run.go()
             result = to_result(pipeline["briefs"][0], pipeline, saved=False)

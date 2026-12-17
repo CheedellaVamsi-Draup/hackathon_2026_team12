@@ -285,11 +285,11 @@ class GapFamilyDetail(BaseModel):
 
 
 class AgentRunRequest(BaseModel):
-    """Step 1: send the agent team to find sources for one family in one country."""
+    """Step 1: send the agent team to find sources for one family in one country. Every run is a deep
+    dive: four scouts on different angles (government, industry, local lists, platforms)."""
 
     country: str = Field(min_length=2, max_length=80)
     family: str = Field(min_length=2, max_length=120)
-    deep: bool = False  # four scouts on different angles (government, industry, local, platforms): slower, costs more
 
 
 class AgentEvidence(BaseModel):

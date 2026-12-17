@@ -53,7 +53,7 @@ export const api = {
       headers: { 'Content-Type': 'text/csv' },
     }),
   recommend: (need: string, place: string) => post<Recommendation>('/recommend', { need, place }),
-  agentStart: (country: string, family: string, deep: boolean) => post<AgentRun>('/agents/runs', { country, family, deep }),
+  agentStart: (country: string, family: string) => post<AgentRun>('/agents/runs', { country, family }),
   agentRun: (id: string) => get<AgentRun>(`/agents/runs/${encodeURIComponent(id)}`),
   agentExamples: () => get<AgentExample[]>('/agents/examples'),
   agentExample: (key: string) => get<AgentResult>(`/agents/examples/${encodeURIComponent(key)}`),

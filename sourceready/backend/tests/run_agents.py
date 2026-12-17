@@ -1,4 +1,6 @@
 """python -m tests.run_agents : Step 1's agent team with a made-up Claude, so no key and no cost."""
+import re
+
 from app.discover import gaps
 from app.discover.agents import runs
 from app.discover.agents.llm import Usage, extract_json
@@ -21,38 +23,44 @@ assert any("Connecticut" in n for n in known), "the agents are told what we alre
 
 
 class FakeClaude:
-    """Answers each agent with a made-up reply, like the real ones."""
+    """Answers each agent with a made-up reply, like the real ones. Each scout finds a bulk file (c1) and a
+    lookup (c2) for its angle; the later agents answer for whatever candidates they are given."""
 
     def __init__(self):
         self.usage, self.asked = Usage(), []
 
     def run(self, role, system, user, model):
-        self.asked.append((role, model))
+        self.asked.append((role, model, system))
         assert "Individual people only" in system, "every agent gets the shared rules"
         self.usage.calls.append({"role": role, "model": model, "searches": 2, "fetches": 3, "usd": 0.5})
+        ids = list(dict.fromkeys(re.findall(r'"id": "([^"]*c[12])"', user)))
         if role == "scout":
-            return {"searches": ["hvac licence csv"], "rejected_on_sight": [{"name": "Some directory", "url": "x", "reason": "companies"}],
+            angle = re.search(r'"angle_key": "([^"]+)"', user).group(1)
+            p, tag = ("", "") if angle == "main" else (f"{angle}-", f" ({angle})")
+            return {"searches": [f"hvac licence csv {angle}"], "rejected_on_sight": [{"name": "Some directory", "url": "x", "reason": "companies"}],
                     "candidates": [
-                        {"id": "c1", "name": "Board A", "url": "https://a.example/licences.csv", "why_relevant": "Call 512-555-0100 or a.b@mail.com",
+                        {"id": f"{p}c1", "name": f"Board A{tag}", "url": "https://a.example/licences.csv", "why_relevant": "Call 512-555-0100 or a.b@mail.com",
                          "evidence": [{"url": "https://a.example", "quote": " ".join(["word"] * 30)}], "access_hint": "bulk file"},
-                        {"id": "c2", "name": "Lookup B", "url": "https://b.example", "access_hint": "lookup only"}]}
+                        {"id": f"{p}c2", "name": f"Lookup B{tag}", "url": "https://b.example", "access_hint": "lookup only"}]}
         if role == "analyst":
-            return {"profiles": [{"id": "c1", "access": "bulk file", "records": {"individuals_in_scope": 11000}, "legal": {"verdict": "usable"}},
-                                 {"id": "c2", "access": "lookup only"}]}
+            return {"profiles": [{"id": i, "access": "bulk file", "records": {"individuals_in_scope": 11000}, "legal": {"verdict": "usable"}}
+                                 if i.endswith("c1") else {"id": i, "access": "lookup only"} for i in ids]}
         if role == "lead":
-            return {"decisions": [{"id": "c2", "decision": "reject", "gate_failed": "lookup only", "score": {"value": 1}},
-                                  {"id": "c1", "decision": "shortlist", "rationale": "Free bulk file.",
-                                   "score": {"value": 20, "uniqueness": 15, "trust": 15, "harvestability": 15, "mapping": 5, "freshness": 5, "total": 99}}],
+            return {"decisions": [{"id": i, "decision": "shortlist", "rationale": "Free bulk file.",
+                                   "score": {"value": 20, "uniqueness": 15, "trust": 15, "harvestability": 15, "mapping": 5, "freshness": 5, "total": 99}}
+                                  if i.endswith("c1") else {"id": i, "decision": "reject", "gate_failed": "lookup only", "score": {"value": 1}} for i in ids],
                     "recommendation": "Load Board A.", "partnership_targets": [{"name": "Union C", "people": 50000, "why": "Ask for a list"}]}
-        return {"reports": [{"id": "c1", "verdict": "harvestable", "download": {"url": "https://a.example/licences.csv"}, "effort": "S"}]}
+        return {"reports": [{"id": i, "verdict": "harvestable", "download": {"url": "https://a.example/licences.csv"}, "effort": "S"}
+                            for i in ids if i.endswith("c1")]}
 
 
 fake = FakeClaude()
 stages = []
 pipeline = Run(brief, fake, status=lambda stage, cost, **kw: stages.append(stage)).go()
 assert stages == ["scouts", "analyst", "team lead", "harvester"]
-assert [r for r, _ in fake.asked] == ["scout", "analyst", "lead", "harvester"]
-assert dict(fake.asked)["lead"] == "claude-opus-5-5" and dict(fake.asked)["scout"] == "claude-sonnet-5-5"
+assert [r for r, _, _ in fake.asked] == ["scout", "analyst", "lead", "harvester"]
+models = {r: m for r, m, _ in fake.asked}
+assert models["lead"] == "claude-opus-5-5" and models["scout"] == "claude-sonnet-5-5"
 
 result = to_result(pipeline["briefs"][0], pipeline, saved=False)
 AgentResult(**result)
@@ -66,10 +74,24 @@ assert result["counts"]["shortlisted"] == 1 and result["counts"]["harvestable"] 
 assert result["recommendation"] == "Load Board A." and result["partners"][0]["name"] == "Union C"
 assert pipeline["cost"]["usd"] == 2.0 and pipeline["cost"]["searches"] == 8
 
-# In the background: a run reports its stage, and keeps its result.
-done = runs.start("USA", HVAC, client_factory=FakeClaude, wait=True)
+# In the background: every run is a deep dive, one scout per angle; it reports its stage and keeps its result.
+clients = []
+
+
+def factory():
+    clients.append(FakeClaude())
+    return clients[-1]
+
+
+done = runs.start("USA", HVAC, client_factory=factory, wait=True)
 AgentRun(**done)
-assert done["stage"] == "done" and done["result"]["sources"][0]["name"] == "Board A"
+scouts = [system for role, _, system in clients[0].asked if role == "scout"]
+assert len(scouts) == 4 and all("ANGLE:" in s for s in scouts), "four scouts, each on its own angle"
+assert {s.split("ANGLE:")[1].split()[0] for s in scouts} == {"government", "industry-wide", "named-person", "worker"}
+r = done["result"]
+assert done["stage"] == "done" and done["deep"] and r["deep"]
+assert r["counts"]["candidates"] == 8 and r["counts"]["shortlisted"] == 4 and r["counts"]["searches"] == 4
+assert r["sources"][0]["name"].startswith("Board A (") and r["sources"][0]["decision"] == "shortlist"
 assert runs.get(done["id"])["stage"] == "done"
 (runs.KEPT / f"{done['id']}.json").unlink()
 

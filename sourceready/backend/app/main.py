@@ -199,9 +199,9 @@ def gap_family(country: str, family: str) -> GapFamilyDetail:
 
 @app.post("/api/agents/runs", response_model=AgentRun)
 def agent_run_start(body: AgentRunRequest) -> AgentRun:
-    """Step 1: starts the agent team on one family in one country. Runs in the background for a few minutes."""
+    """Step 1: starts the agent team (a deep dive, four scouts) on one family in one country. Runs in the background."""
     try:
-        return AgentRun(**agent_runs.start(body.country, body.family, body.deep))
+        return AgentRun(**agent_runs.start(body.country, body.family))
     except (gaps.UnknownCountry, gaps.UnknownFamily) as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 

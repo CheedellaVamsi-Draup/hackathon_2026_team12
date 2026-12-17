@@ -22,7 +22,7 @@ const DECISION: Record<string, { label: string; className: string }> = {
   found: { label: 'Found only', className: 'border-line bg-neutral-50 text-neutral-600' },
 }
 const STAGES = [
-  { id: 'scouts', label: 'Scouts search the web' },
+  { id: 'scouts', label: 'Four scouts search the web' },
   { id: 'analyst', label: 'Analyst opens each source' },
   { id: 'team lead', label: 'Team lead decides' },
   { id: 'harvester', label: 'Harvester checks collection' },
@@ -36,11 +36,10 @@ export default function AgentTeam({ country, family, run, onRun }: {
   run: string
   onRun: (run: string) => void
 }) {
-  const [deep, setDeep] = useState(false)
   const examples = useQuery({ queryKey: ['agent-examples'], queryFn: api.agentExamples, staleTime: Infinity })
   const saved = examples.data?.find((e) => e.country === country && e.family === family)
   const savedKey = run.startsWith('saved:') ? run.slice(6) : ''
-  const start = useMutation({ mutationFn: () => api.agentStart(country, family, deep), onSuccess: (r) => onRun(r.id) })
+  const start = useMutation({ mutationFn: () => api.agentStart(country, family), onSuccess: (r) => onRun(r.id) })
   const live = useQuery({
     queryKey: ['agent-run', run],
     queryFn: () => api.agentRun(run),
@@ -65,8 +64,9 @@ export default function AgentTeam({ country, family, run, onRun }: {
       <div>
         <SectionTitle>Find sources with the agent team</SectionTitle>
         <p className="-mt-1 max-w-3xl text-body text-muted">
-          For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>: scouts search the web in the local language, an analyst opens each
-          source, the team lead decides, and a harvester checks it can be collected. A run takes about 4 to 8 minutes and costs about $3 to $6.
+          For <b className="text-ink">{family}</b> in <b className="text-ink">{country}</b>: four scouts search the web in the local language, each from its own
+          angle (government registers, industry bodies, local named lists, worker platforms). An analyst opens each source, the team lead decides, and a
+          harvester checks it can be collected. A run takes about 5 to 10 minutes and costs about $10 to $15.
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-3">
@@ -78,10 +78,6 @@ export default function AgentTeam({ country, family, run, onRun }: {
             <Sparkles size={15} aria-hidden /> Open the saved run from 17 Dec
           </button>
         )}
-        <label className="inline-flex items-center gap-2 text-small font-semibold text-ink" title="Four scouts on different angles: government, industry, local lists and platforms">
-          <input type="checkbox" checked={deep} disabled={running} onChange={(e) => setDeep(e.target.checked)} className="size-4 accent-primary-500" />
-          Deep dive (four scouts, slower, costs more)
-        </label>
       </div>
 
       {start.error && <StateMessage tone="error">Could not start the team: {start.error.message}</StateMessage>}
@@ -109,8 +105,8 @@ function Progress({ run }: { run: AgentRun }) {
   return (
     <LoadingState
       title="The agent team is at work"
-      expected="3 to 8 minutes"
-      slowAfter={600}
+      expected="5 to 10 minutes"
+      slowAfter={900}
       detail={
         <div className="space-y-3">
           <ol className="flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-small">
@@ -174,7 +170,7 @@ function Result({ result }: { result: AgentResult }) {
           <ul className="space-y-2">
             {result.partners.map((p) => (
               <li key={p.name} className="rounded-md border border-line/80 bg-surface px-4 py-3 text-body shadow-low">
-                <b className="text-ink">{p.name}</b>{p.people && <span className="text-muted"> · {p.people} people</span>}
+                <b className="text-ink">{p.name}</b>{p.people && Number(p.people) !== 0 && <span className="text-muted"> · {Number(p.people) ? Number(p.people).toLocaleString('en-US') : p.people} people</span>}
                 {p.why && <p className="text-small text-muted">{p.why}</p>}
               </li>
             ))}
