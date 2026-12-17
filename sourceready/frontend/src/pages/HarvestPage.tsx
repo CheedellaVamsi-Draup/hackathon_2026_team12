@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ArrowRight, Bookmark, Bot, CalendarDays, CircleCheck, CircleX, Clock, ExternalLink, HardDrive, Hash, Link2, Minus, RefreshCw, Route, ShieldCheck, Timer, TriangleAlert, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { chip, INPUT, PRIMARY, SECONDARY } from '../components/buttons'
 import { KeyMetrics, LoadingState, NextBar, PageHeader, Panel, SectionTitle, StateMessage, Tag, type Metric } from '../components/ui'
@@ -41,9 +41,15 @@ export default function HarvestPage() {
   const checked = params.get('from') === 'extension' // the Chrome extension just checked it
   const exampleName = params.get('example') ?? ''
   const examples = useQuery({ queryKey: ['harvest-examples'], queryFn: api.harvestabilityExamples })
+  // The backend keeps every check; Check again (or checking the same link) asks for a fresh one.
+  const fresh = useRef(false)
   const live = useQuery({
     queryKey: ['harvest', url, checked],
-    queryFn: () => api.checkHarvestability(url, checked),
+    queryFn: () => {
+      const again = fresh.current
+      fresh.current = false
+      return api.checkHarvestability(url, checked, again)
+    },
     enabled: url !== '',
     staleTime: Infinity,
     retry: false,
@@ -53,7 +59,10 @@ export default function HarvestPage() {
   const shown = url ? live.data : example?.result
 
   const check = (link: string) => {
-    if (link === url && !checked) void live.refetch()
+    if (link === url && !checked) {
+      fresh.current = true
+      void live.refetch()
+    }
     else setParams({ url: link })
   }
 
@@ -204,7 +213,7 @@ function Result({ result, saved, invented, onRecheck, onCheck, example }: {
           <span className={`inline-flex items-center rounded-md border px-2.5 py-1 text-general font-semibold ${verdict.className}`}>{result.kind === 'file' && result.result === 'easy' ? 'Can download' : verdict.label}</span>
           {result.already_collected && <Tag>Already in Draup</Tag>}
           {result.needs_approval && <span className="inline-flex items-center rounded-md border border-warning-100 bg-warning-50 px-2.5 py-1 text-general font-semibold text-warning-600">Needs approval</span>}
-          <span className="ml-auto">{invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : 'Checked '}{date}</Tag>}</span>
+          <span className="ml-auto">{invented ? <Tag>Invented example</Tag> : <Tag>{saved ? 'Saved result, ' : result.saved_at ? 'Saved check, ' : 'Checked '}{date}</Tag>}</span>
         </div>
         <div className="max-w-3xl space-y-1">
           {result.who && <p className="text-h3 font-semibold text-ink-strong">{result.who}</p>}

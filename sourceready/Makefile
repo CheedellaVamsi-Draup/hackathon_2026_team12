@@ -22,6 +22,7 @@ check:
 	cd backend && .venv/bin/python -m tests.run_harvest
 	cd backend && .venv/bin/python -m tests.run_ai_mapping
 	cd backend && .venv/bin/python -m tests.run_ladder
+	cd backend && MAPPING_USE_JEV=0 .venv/bin/python -m tests.run_page_cache
 	cd backend && .venv/bin/python -m tests.run_value
 	cd backend && .venv/bin/python -m tests.run_gaps
 	cd backend && .venv/bin/python -m tests.run_agents

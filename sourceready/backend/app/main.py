@@ -5,6 +5,7 @@ LLM call, ...) is wired in. Swap the body of a route; keep its response model.
 """
 
 import csv
+import hashlib
 import json
 import time
 from functools import cache
@@ -14,6 +15,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 
+from . import page_cache
 from .ai_mapping.adapter import all_targets, map_with_ai_or_rules
 from .discover import gaps
 from .discover.catalogue import catalogue
@@ -118,14 +120,22 @@ def map_sample() -> MappingResult:
 
 
 @app.post("/api/mapping", response_model=MappingResult)
-async def map_source(request: Request, source_type: str = "profile", source_name: str = "new source") -> MappingResult:
-    """Send the CSV itself as the request body."""
+async def map_source(request: Request, source_type: str = "profile", source_name: str = "new source", fresh: bool = False) -> MappingResult:
+    """Send the CSV itself as the request body. The same file is answered from the kept mapping unless
+    fresh=true (Map again); kept on this machine only, since it shows the file's values (page_cache)."""
     body = await request.body()
     if len(body) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail="Send a sample of up to 50 MB.")
-    # The AI call takes a while, so it must not hold up other requests.
     # utf-8-sig drops a byte-order mark, which would otherwise stick to the first column's name.
-    return await run_in_threadpool(_map, body.decode("utf-8-sig", errors="replace"), source_type, source_name[:120])
+    text = body.decode("utf-8-sig", errors="replace")
+    k = page_cache.key(hashlib.sha256(text.encode("utf-8")).hexdigest(), source_type, source_name)
+    kept = None if fresh else page_cache.get("mapping", k)
+    if kept:
+        return MappingResult(**kept["value"] | {"saved_at": kept["saved_at"]})
+    # The AI call takes a while, so it must not hold up other requests.
+    result = await run_in_threadpool(_map, text, source_type, source_name[:120])
+    page_cache.put("mapping", k, result.model_dump(mode="json"), about=source_name)
+    return result
 
 
 @app.get("/api/mapping/targets", response_model=list[Target])
@@ -157,7 +167,18 @@ def create_ticket(body: TicketRequest) -> TicketResult:
 
 @app.post("/api/people", response_model=PeopleResult)
 def people_in_source(body: PeopleRequest) -> PeopleResult:
-    """How many people would we add, and who are they? Counts the whole source when it can be read."""
+    """How many people would we add, and who are they? Counts the whole source when it can be read.
+    The same question is answered from the kept count, on this machine only (page_cache)."""
+    k = page_cache.key(body.model_dump(mode="json", exclude={"fresh"}))
+    kept = None if body.fresh else page_cache.get("people", k)
+    if kept:
+        return PeopleResult(**kept["value"] | {"saved_at": kept["saved_at"]})
+    result = _people(body)
+    page_cache.put("people", k, result.model_dump(mode="json"), about=body.url or body.example or "a file")
+    return result
+
+
+def _people(body: PeopleRequest) -> PeopleResult:
     try:
         if body.example == "Texas licences":
             # The sample is invented, but the full file was counted before.
@@ -183,11 +204,19 @@ CHECKED: dict[str, tuple[float, HarvestResult]] = {}  # so the dashboard can sho
 def check_harvestability(body: HarvestRequest) -> HarvestResult:
     """Can we collect this source? Opens the link now, so it can take up to a minute."""
     url = body.url.strip()
+    # The same link is answered from the kept check until someone asks to check again (page_cache).
+    k = page_cache.key(url)
+    kept = None if body.fresh else page_cache.get("harvest", k)
+    if kept:
+        return HarvestResult(**kept["value"] | {"saved_at": kept["saved_at"]})
     if body.reuse and url in CHECKED and time.time() - CHECKED[url][0] < 3600:
         return CHECKED[url][1]
     try:
         result = HarvestResult(**check_source(url))
         CHECKED[url] = (time.time(), result)
+        data = result.model_dump(mode="json")
+        # Full on this machine; in git without the example people the page showed.
+        page_cache.put("harvest", k, data, shared=data | {"people": []}, about=url)
         return result
     except (ValueError, csv.Error) as exc:  # csv.Error: a file that is not valid CSV
         raise HTTPException(status_code=422, detail=str(exc)) from exc
@@ -205,11 +234,18 @@ def harvestability_sample(body: SampleRequest) -> Sample:
             raise HTTPException(status_code=422, detail="This saved example has no sample.")
         text = (SAMPLE_DIR / SAMPLES[body.example]).read_text()
         return Sample(csv=text, columns=sample_columns(text), rows=len(text.splitlines()) - 1, note="Invented people in the source's own layout.", invented=True)
+    # Real people's rows: kept on this machine only, never in git (page_cache).
+    k = page_cache.key(body.url.strip())
+    kept = None if body.fresh else page_cache.get("sample", k)
+    if kept:
+        return Sample(**kept["value"] | {"saved_at": kept["saved_at"]})
     try:
         if not was_checked(body.url):  # the server forgets its checks when it restarts
             check_source(body.url)
         taken = take(body.url)
-        return Sample(**taken, columns=sample_columns(taken["csv"]), invented=False)
+        sample = Sample(**taken, columns=sample_columns(taken["csv"]), invented=False)
+        page_cache.put("sample", k, sample.model_dump(mode="json"), about=body.url)
+        return sample
     except NoSample as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
@@ -223,8 +259,16 @@ def harvestability_examples() -> list[HarvestExample]:
 @app.post("/api/recommend", response_model=Recommendation)
 def recommend_sources(body: RecommendRequest) -> Recommendation:
     """Which sources could give us these people? Searches the web, so it takes about half a minute."""
+    # Found sources hold no person's details, so they are kept in git and every machine reuses them.
+    k = page_cache.key(body.need.strip().lower(), body.place.strip().lower())
+    kept = None if body.fresh else page_cache.get("recommend", k)
+    if kept:
+        return Recommendation(**kept["value"] | {"saved_at": kept["saved_at"]})
     try:
-        return Recommendation(**recommend(body.need.strip(), body.place.strip()))
+        result = Recommendation(**recommend(body.need.strip(), body.place.strip()))
+        data = result.model_dump(mode="json")
+        page_cache.put("recommend", k, data, shared=data, about=f"{body.need} | {body.place}")
+        return result
     except NoAI as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
 

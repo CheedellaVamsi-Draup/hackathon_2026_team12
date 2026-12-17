@@ -53,8 +53,9 @@ const post = <T>(path: string, body: unknown) =>
 export const api = {
   companies: (q = '') => get<CompanyList>(`/companies?q=${encodeURIComponent(q)}`),
   mappingTargets: () => get<Target[]>('/mapping/targets'),
-  mapText: (csv: string, name: string) =>
-    request<MappingResult>(`/mapping?source_name=${encodeURIComponent(name)}`, {
+  /** fresh: map it again instead of reusing the kept mapping of the same file (Map again). */
+  mapText: (csv: string, name: string, fresh = false) =>
+    request<MappingResult>(`/mapping?source_name=${encodeURIComponent(name)}${fresh ? '&fresh=true' : ''}`, {
       method: 'POST',
       body: csv,
       headers: { 'Content-Type': 'text/csv' },
@@ -78,10 +79,11 @@ export const api = {
   createTicket: (body: { approval: Approval; about: string[] }) => post<TicketResult>('/ticket', body),
   people: (body: { csv: string; columns: Record<string, string[]>; url?: string; example?: string; total?: number | null; total_estimated?: boolean; stated?: string }) =>
     post<PeopleResult>('/people', body),
-  checkHarvestability: (url: string, reuse = false) =>
+  /** fresh: check the link again instead of reusing the kept check (Check again). */
+  checkHarvestability: (url: string, reuse = false, fresh = false) =>
     request<HarvestResult>('/harvestability', {
       method: 'POST',
-      body: JSON.stringify({ url, reuse }),
+      body: JSON.stringify({ url, reuse, fresh }),
       headers: { 'Content-Type': 'application/json' },
     }),
   harvestabilityExamples: () => get<HarvestExample[]>('/harvestability/examples'),

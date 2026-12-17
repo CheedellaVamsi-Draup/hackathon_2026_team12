@@ -73,6 +73,7 @@ class MappingResult(BaseModel):
     source_summary: str = ""
     looks_like_profiles: bool | None = None
     dropped: list[str] = Field(default_factory=list, description="AI suggestions our checks removed, and why")
+    saved_at: str | None = None  # when this answer was kept (page_cache); None for a fresh one
 
 
 class Target(BaseModel):
@@ -109,6 +110,7 @@ class ApprovalResult(BaseModel):
 class HarvestRequest(BaseModel):
     url: str = Field(min_length=1, max_length=2000, examples=["https://www.tdlr.texas.gov/dbproduction2/ltlicfile.csv"])
     reuse: bool = False  # give the last answer when it is less than an hour old
+    fresh: bool = False  # skip the kept answer and ask again (Check again)
 
 
 class HarvestCheck(BaseModel):
@@ -173,6 +175,7 @@ class HarvestResult(BaseModel):
     facts: list[HarvestFact]
     checks: list[HarvestCheck]
     checked_at: datetime
+    saved_at: str | None = None  # when this answer was kept (page_cache); None for a fresh one
 
 
 class HarvestExample(BaseModel):
@@ -186,6 +189,7 @@ class HarvestExample(BaseModel):
 class RecommendRequest(BaseModel):
     need: str = Field(min_length=2, max_length=200, examples=["Licensed electricians"])
     place: str = Field(default="", max_length=80, examples=["Texas"])
+    fresh: bool = False  # skip the kept answer and ask again (Check again)
 
 
 class RecommendedSource(BaseModel):
@@ -208,6 +212,7 @@ class Recommendation(BaseModel):
     place: str
     understood: str
     sources: list[RecommendedSource]
+    saved_at: str | None = None  # when this answer was kept (page_cache); None for a fresh one
 
 
 class GapTotals(BaseModel):
@@ -549,6 +554,7 @@ class ValueResult(BaseModel):
 class SampleRequest(BaseModel):
     url: str = Field(default="", max_length=2000)  # an address that was just checked
     example: str | None = None  # or the name of a saved example
+    fresh: bool = False  # skip the kept answer and ask again (Check again)
 
 
 class SampleColumn(BaseModel):
@@ -564,6 +570,7 @@ class Sample(BaseModel):
     invented: bool
     total: int | None = None  # rows in the whole source, when only the first ones are in csv
     total_estimated: bool = False
+    saved_at: str | None = None  # when this answer was kept (page_cache); None for a fresh one
 
 
 class PeopleRequest(BaseModel):
@@ -576,6 +583,7 @@ class PeopleRequest(BaseModel):
     total: int | None = None
     total_estimated: bool = False
     stated: str = ""  # the "People" fact from the harvestability check
+    fresh: bool = False  # skip the kept answer and ask again (Check again)
 
 
 class PeopleShare(BaseModel):
@@ -606,6 +614,7 @@ class PeopleResult(BaseModel):
     places: PeopleShares
     fields: list[FieldShare]
     left_out: list[dict[str, str | int]]
+    saved_at: str | None = None  # when this answer was kept (page_cache); None for a fresh one
 
 
 class TicketRequest(BaseModel):

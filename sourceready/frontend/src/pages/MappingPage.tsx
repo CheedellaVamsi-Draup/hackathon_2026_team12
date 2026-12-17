@@ -29,9 +29,15 @@ export default function MappingPage() {
   const queryClient = useQueryClient()
   const targets = useQuery({ queryKey: ['mapping-targets'], queryFn: api.mappingTargets })
   const sample = journey?.sample
+  // The backend keeps each file's mapping; Map again asks for a fresh one.
+  const freshMap = useRef(false)
   const map = useQuery({
     queryKey: ['mapping', journey?.name, sample?.csv.length, sample?.csv.slice(0, 2000)],
-    queryFn: () => api.mapText(sample!.csv, journey!.name),
+    queryFn: () => {
+      const again = freshMap.current
+      freshMap.current = false
+      return api.mapText(sample!.csv, journey!.name, again)
+    },
     enabled: !!sample && !journey?.mapping,
     staleTime: Infinity,
     gcTime: Infinity,
@@ -65,6 +71,7 @@ export default function MappingPage() {
 
   // Maps the same file again, with today's mapper: a saved result doesn't change by itself.
   const mapAgain = () => {
+    freshMap.current = true
     queryClient.removeQueries({ queryKey: ['mapping'] })
     update({ mapping: undefined, columns: undefined, missing: undefined })
   }
@@ -95,7 +102,10 @@ export default function MappingPage() {
             <div className="font-semibold break-words text-heading">{sample.note}</div>
             {journey?.mapping?.method_note && !map.isFetching && (
               // Who decided: "Claude proposed, JEV (jev-1.14.0) decided, from 30 rows."
-              <div className="mt-0.5 text-small text-muted">{journey.mapping.method_note}</div>
+              <div className="mt-0.5 text-small text-muted">
+                {journey.mapping.method_note}
+                {journey.mapping.saved_at && ` Saved mapping from ${journey.mapping.saved_at}; Map again makes a fresh one.`}
+              </div>
             )}
           </div>
           <button

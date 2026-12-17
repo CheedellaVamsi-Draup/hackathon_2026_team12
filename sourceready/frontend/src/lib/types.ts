@@ -69,6 +69,8 @@ export interface MappingResult {
   looks_like_profiles: boolean | null
   /** AI suggestions our checks removed, and why. */
   dropped: string[]
+  /** When this answer was kept by the backend's page cache; absent for a fresh one. */
+  saved_at?: string | null
 }
 
 export interface Target {
@@ -125,6 +127,8 @@ export interface PeopleResult {
   places: PeopleShares
   fields: { label: string; pct: number }[]
   left_out: { label: string; count: number }[]
+  /** When this answer was kept by the backend's page cache; absent for a fresh one. */
+  saved_at?: string | null
 }
 
 export interface HarvestResult {
@@ -144,6 +148,8 @@ export interface HarvestResult {
   facts: { label: string; value: string }[]
   checks: { name: string; status: 'pass' | 'warn' | 'fail' | 'not_checked'; detail: string }[]
   checked_at: string
+  /** When this answer was kept by the backend's page cache; absent for a fresh one. */
+  saved_at?: string | null
 }
 
 export interface HarvestExample {
@@ -190,6 +196,8 @@ export interface Recommendation {
   place: string
   understood: string
   sources: RecommendedSource[]
+  /** When this answer was kept by the backend's page cache; absent for a fresh one. */
+  saved_at?: string | null
 }
 
 export interface SampleColumn {
@@ -374,5 +382,7 @@ export interface Sample {
   /** Rows in the whole source, when only the first ones are in csv. */
   total: number | null
   total_estimated: boolean
+  /** When this answer was kept by the backend's page cache; absent for a fresh one. */
+  saved_at?: string | null
 }
 

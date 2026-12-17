@@ -1,0 +1,89 @@
+{
+ "about": "https://www.dca.ca.gov/consumers/public_info/index.html",
+ "saved_at": "2026-12-17 21:33",
+ "value": {
+  "url": "https://www.dca.ca.gov/consumers/public_info/index.html",
+  "kind": "page",
+  "result": "medium",
+  "needs_approval": false,
+  "already_collected": false,
+  "reason": "People appear only after a search. We made one search to see which fields there are.",
+  "who": "Licensed professionals across California DCA boards and bureaus",
+  "people": [],
+  "fields": [
+   {
+    "label": "Name",
+    "example": "Smith , Shannon"
+   },
+   {
+    "label": "Current job title",
+    "example": "Executive Director"
+   },
+   {
+    "label": "Current company",
+    "example": "Legal Services of Northern California"
+   },
+   {
+    "label": "Location",
+    "example": "243 Meadowlark Dr, San Clemente, CA 92672, USA"
+   }
+  ],
+  "route": {
+   "title": "Harvest by searching",
+   "owner": "Harvester team",
+   "steps": [
+    "Make a list of words to search for, such as universities or cities. Our Google Scholar harvester searches by university.",
+    "The harvester puts each word in the site's search link, and goes through every page of results.",
+    "It saves the link of each person, then opens each person's page once."
+   ],
+   "link": null
+  },
+  "alternatives": [
+   {
+    "name": "Contractors State License Board Data Portal",
+    "url": "https://cslb.ca.gov/onlineservices/dataportal/",
+    "kind": "official_file",
+    "why": "Covers contractors, which are left out of the DCA files",
+    "opens": true,
+    "already_collected": false
+   }
+  ],
+  "similar_to": null,
+  "read_by": "ai",
+  "facts": [],
+  "checks": [
+   {
+    "name": "File or API",
+    "status": "warn",
+    "detail": "None found on this page."
+   },
+   {
+    "name": "Allowed by robots.txt",
+    "status": "pass",
+    "detail": "No rule blocks this link."
+   },
+   {
+    "name": "Opens without login",
+    "status": "pass",
+    "detail": "1 of 1 pages opened."
+   },
+   {
+    "name": "Needs a browser",
+    "status": "warn",
+    "detail": "Yes, the text loads after the page opens."
+   },
+   {
+    "name": "Our key fields",
+    "status": "pass",
+    "detail": "Found: Name, Current job title, Current company, Location."
+   },
+   {
+    "name": "Kept up to date",
+    "status": "not_checked",
+    "detail": "Pages do not give a reliable date."
+   }
+  ],
+  "checked_at": "2026-12-17T16:03:27.927228Z",
+  "saved_at": null
+ }
+}
