@@ -1,15 +1,14 @@
 # API
 fastapi
 uvicorn
+python-multipart   # CSV upload on POST /map/csv
 pydantic>=2
 pyyaml
-python-dotenv
+python-dotenv      # loads .env
 
-# LLM: Draup's wrapper (reads the Anthropic key from SSM). Needs GitHub SSH access to Draup/draup-services.
-# Pinned to the draup-services main commit this was built and tested against.
-# Without SSH access, install from a local checkout instead:
-#   uv pip install "draup_packages[llm_manager] @ file:///<path>/draup-services/draup_packages"
-draup_packages[llm_manager] @ git+ssh://git@github.com/Draup/draup-services.git@4a4ff2cda74cf07db5744270194ce8b54fb8e63f#subdirectory=draup_packages
+# LLM: Anthropic key read from AWS SSM, Claude called with the Anthropic SDK
+anthropic
+boto3
 
 # Tests
 httpx

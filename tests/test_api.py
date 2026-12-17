@@ -7,11 +7,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.catalog import target_columns
+from app.csv_input import request_from_csv, request_from_csv_text
 from app.llm_mapper import MappingError, call_claude, output_schema, system_prompt, user_message
 from app.main import app, get_llm
 from app.mapper import field_paths
 from app.schemas import MapRequest
 
+CSV_PATH = Path(__file__).resolve().parent.parent / "examples" / "acme_people.csv"
 EXAMPLE = json.loads(
     (Path(__file__).resolve().parent.parent / "examples" / "acme_people_request.json").read_text()
 )
@@ -109,38 +111,65 @@ class _Obj:
         self.__dict__.update(kw)
 
 
-class FakeDraupClient:
-    """Stands in for DraupLLMManager: streams the reply in chunks like litellm does."""
+class FakeAnthropic:
+    """Stands in for anthropic.Anthropic: records the request, returns a canned response."""
 
-    def __init__(self, text, finish="stop"):
-        self.text, self.finish, self.kwargs = text, finish, None
+    def __init__(self, text, stop_reason="end_turn"):
+        self.kwargs = None
+        outer = self
 
-    def completion(self, **kwargs):
-        self.kwargs = kwargs
-        half = len(self.text) // 2
-        pieces = [self.text[:half], self.text[half:]]
-        chunks = [_Obj(model="claude-sonnet-5-5",
-                       choices=[_Obj(delta=_Obj(content=p), finish_reason=None)]) for p in pieces]
-        chunks.append(_Obj(model="claude-sonnet-5-5",
-                           choices=[_Obj(delta=_Obj(content=None), finish_reason=self.finish)]))
-        return iter(chunks)
+        class _Messages:
+            def create(self, **kwargs):
+                outer.kwargs = kwargs
+                return _Obj(model="claude-sonnet-5-5", stop_reason=stop_reason, stop_details=None,
+                            content=[_Obj(type="text", text=text)])
+
+        self.beta = _Obj(messages=_Messages())
 
 
-def test_call_claude_through_draup_client():
+def test_call_claude_request_shape():
     req = MapRequest(**EXAMPLE)
-    fake = FakeDraupClient(json.dumps({"mappings": [], "unmapped_source_fields": []}))
+    fake = FakeAnthropic(json.dumps({"mappings": [], "unmapped_source_fields": []}))
     result = call_claude(req, client=fake)
     assert result["mappings"] == [] and result["_model"] == "claude-sonnet-5-5"
     assert fake.kwargs["model"] == "claude-sonnet-5-5"
-    assert fake.kwargs["stream"] is True
-    assert fake.kwargs["response_format"]["json_schema"]["strict"] is True
-    assert [m["role"] for m in fake.kwargs["messages"]] == ["system", "user"]
+    assert fake.kwargs["output_config"]["format"]["type"] == "json_schema"
+    assert "<dpd_columns>" in fake.kwargs["system"][0]["text"]
+    assert fake.kwargs["messages"][0]["role"] == "user"
 
 
 def test_call_claude_rejects_cut_off_reply():
     req = MapRequest(**EXAMPLE)
     with pytest.raises(MappingError, match="max_tokens"):
-        call_claude(req, client=FakeDraupClient('{"mappings": [', finish="length"))
+        call_claude(req, client=FakeAnthropic('{"mappings": [', stop_reason="max_tokens"))
+
+
+def test_csv_input():
+    req = request_from_csv(str(CSV_PATH))
+    assert req.source_name == "acme_people"
+    assert len(req.sample_rows) == 20
+    assert [c.name for c in req.columns][:2] == ["person_id", "full_name"]
+    first = req.sample_rows[0]
+    assert isinstance(first["jobs"], list) and first["jobs"][0]["employer"] == "Northwind"
+    assert req.sample_rows[1]["about"] is None           # blank cell -> None
+    assert first["city"] == "Austin, Texas"                # quoted comma kept
+
+
+def test_csv_limits_rows():
+    header = "a,b\n"
+    text = header + "".join(f"{i},x\n" for i in range(30))
+    assert len(request_from_csv_text(text, "t").sample_rows) == 20
+    with pytest.raises(ValueError):
+        request_from_csv_text("a,b\n", "t")
+
+
+def test_map_csv_upload(client):
+    with open(CSV_PATH, "rb") as f:
+        resp = client.post("/map/csv", files={"file": ("acme_people.csv", f, "text/csv")})
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["source_name"] == "acme_people"
+    assert {m["dpd_column"] for m in body["mappings"]} >= {"fullName", "currentPositions"}
 
 
 def test_prompt_and_schema():

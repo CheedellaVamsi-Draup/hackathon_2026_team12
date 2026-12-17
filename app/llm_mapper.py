@@ -1,13 +1,13 @@
 """One Claude call that proposes the source -> DPD column mapping.
 
-Claude is called through DraupLLMManager from draup-services (`draup_packages[llm_manager]`),
-the wrapper Draup's ETL jobs use. It reads the Anthropic key from the SSM parameter
-/llm/<user>-api-keys and logs usage under that user and process, so this service holds no
-key of its own.
+The API key is read from the SSM parameter /llm/bigdata-api-keys (the key Draup's LLM wrapper
+uses), with the AWS credentials in .env. It is a Claude Platform on AWS key, so Claude is called
+with the SDK's AnthropicAWS client in the bigdata workspace, as the wrapper does. No gateway
+tunnel is needed.
 
 The DPD catalog goes in the system prompt; the source's columns and sample rows go in the
-user message. A strict JSON schema constrains the reply, and `dpd_column` is an enum of the
-catalog's columns, so Claude cannot invent a DPD column.
+user message. Structured outputs constrain the reply to a JSON schema, and `dpd_column` is an
+enum of the catalog's columns, so Claude cannot invent a DPD column.
 """
 
 import json
@@ -15,17 +15,21 @@ import os
 from functools import lru_cache
 from typing import List
 
+import anthropic
+import boto3
 import yaml
 
 from app.catalog import load_catalog, target_columns
 from app.schemas import MapRequest
 
-MODEL = os.environ.get("DPD_MAPPER_MODEL", "claude-sonnet-5-5")
-LLM_ENV = os.environ.get("DPD_MAPPER_LLM_ENV", "prod")      # dev | qa | prod (gateway model library + logging)
-LLM_USER = os.environ.get("DPD_MAPPER_LLM_USER", "bigdata")  # SSM key /llm/<user>-api-keys
-LLM_PROCESS = "dpd_source_mapper"
+MODEL = "claude-sonnet-5-5"
+FALLBACK_MODEL = "claude-sonnet-5"       # used only if Claude declines on policy grounds
+SSM_PARAMETER = "/llm/bigdata-api-keys"  # JSON: {env: {provider: key}}
+SSM_ENV = "prod"
+AWS_REGION = "us-east-2"
+# The bigdata workspace on Claude Platform on AWS (draup_llm_manager ANTHROPIC_AWS_WORKSPACE_IDS).
+WORKSPACE_ID = "wrkspc_01VAgd8D4v7dxjVPgmZmr9pr"
 MAX_TOKENS = 16000
-LLM_TIMEOUT = 600  # seconds without a byte from the model before the call is given up
 
 TRANSFORMS = [
     "direct", "nested_path", "array_of_struct", "struct", "split_string",
@@ -148,67 +152,60 @@ def user_message(request: MapRequest) -> str:
 
 
 @lru_cache(maxsize=1)
-def make_client():
-    """DraupLLMManager for Anthropic. Building it reads the key from SSM, so it needs AWS
-    credentials; it is built once, on the first request."""
-    from draup_packages.draup_llm_manager import DraupLLMManager
+def anthropic_key() -> str:
+    """The Anthropic key from SSM. Needs the AWS credentials in .env; read once per process."""
+    ssm = boto3.client("ssm", region_name=os.environ.get("AWS_DEFAULT_REGION", "us-east-2"))
+    value = ssm.get_parameter(Name=SSM_PARAMETER, WithDecryption=True)["Parameter"]["Value"]
+    try:
+        return json.loads(value)[SSM_ENV]["anthropic"]
+    except (KeyError, TypeError, json.JSONDecodeError) as e:
+        raise MappingError(f"No anthropic key under '{SSM_ENV}' in {SSM_PARAMETER}") from e
 
-    return DraupLLMManager(
-        env=LLM_ENV, user=LLM_USER, llm_provider="anthropic", process=LLM_PROCESS
+
+@lru_cache(maxsize=1)
+def make_client() -> anthropic.AnthropicAWS:
+    return anthropic.AnthropicAWS(
+        api_key=anthropic_key(),
+        aws_region=AWS_REGION,
+        workspace_id=WORKSPACE_ID,
+        # Server-side fallbacks are not offered on Claude Platform on AWS; this retries a
+        # policy refusal on FALLBACK_MODEL from the client instead.
+        middleware=[anthropic.BetaRefusalFallbackMiddleware([{"model": FALLBACK_MODEL}])],
     )
 
 
 def call_claude(request: MapRequest, client=None) -> dict:
-    """One call through DraupLLMManager; returns the parsed JSON reply.
-
-    Streamed, as other DraupLLMManager callers do, so a long answer does not leave the
-    connection silent long enough to be dropped. The pieces are joined here."""
+    """One Messages API call; returns the parsed JSON reply."""
     client = client or make_client()
-    stream = client.completion(
+    response = client.beta.messages.create(
         model=MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt()},
-            {"role": "user", "content": user_message(request)},
-        ],
         max_tokens=MAX_TOKENS,
-        thinking={"type": "adaptive"},
-        response_format={
-            "type": "json_schema",
-            "json_schema": {
-                "name": "dpd_mapping",
-                "schema": output_schema(list(target_columns())),
-                "strict": True,
-            },
+        output_config={
+            "format": {"type": "json_schema", "schema": output_schema(list(target_columns()))},
         },
-        stream=True,
-        stream_options={"include_usage": True},
-        timeout=LLM_TIMEOUT,
-        # The sample rows are source data, not user instructions; the guardrail scanners are
-        # built for user text and can block a record that merely reads like an instruction.
-        metadata={"guardrails": {"skip": True}},
+        system=[{
+            "type": "text",
+            "text": system_prompt(),
+            "cache_control": {"type": "ephemeral"},  # the catalog is the same on every call
+        }],
+        messages=[{"role": "user", "content": user_message(request)}],
     )
 
-    parts, finish, model = [], None, None
-    for chunk in stream:
-        model = getattr(chunk, "model", None) or model
-        for choice in getattr(chunk, "choices", None) or []:
-            finish = getattr(choice, "finish_reason", None) or finish
-            delta = getattr(choice, "delta", None)
-            if delta is not None and getattr(delta, "content", None):
-                parts.append(delta.content)
-
-    if finish == "length":
+    if response.stop_reason == "refusal":
+        details = response.stop_details
+        raise MappingError(
+            f"Claude declined the request ({getattr(details, 'category', None)}): "
+            f"{getattr(details, 'explanation', '')}"
+        )
+    if response.stop_reason == "max_tokens":
         raise MappingError(f"Reply cut off at max_tokens={MAX_TOKENS}; send fewer or smaller rows")
-    if finish != "stop":
-        raise MappingError(f"The model stopped with finish_reason={finish!r}")
 
-    text = "".join(parts)
-    start, end = text.find("{"), text.rfind("}")
-    if start < 0 or end < start:
-        raise MappingError("No JSON object in the reply")
+    text = next((b.text for b in response.content if b.type == "text"), None)
+    if text is None:
+        raise MappingError(f"No text in the reply (stop_reason={response.stop_reason})")
     try:
-        result = json.loads(text[start:end + 1])
+        result = json.loads(text)
     except json.JSONDecodeError as e:
         raise MappingError(f"Reply is not valid JSON: {e}") from e
-    result["_model"] = model or MODEL
+    result["_model"] = response.model
     return result
