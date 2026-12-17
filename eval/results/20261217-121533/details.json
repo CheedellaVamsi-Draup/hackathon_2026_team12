@@ -1,0 +1,803 @@
+[
+  {
+    "vendor": "b2b",
+    "input_kind": "schema",
+    "input": "The raw B2B parquet record (LinkedIn vendor), names and types only",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 25,
+    "key_pairs": 25,
+    "key_fields": 67,
+    "skipped": [],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 0.9230769230769231,
+          "recall": 0.96,
+          "f1": 0.9411764705882353,
+          "sub_precision": 1.0,
+          "sub_recall": 0.8208955223880597,
+          "sub_f1": 0.9016393442622952,
+          "missed": [
+            "profiles <- link.linkedin"
+          ],
+          "wrong": [
+            "mvp_company_name <- company",
+            "twitter_handle <- link.twitter"
+          ],
+          "missed_fields": [
+            "currentPositions.endDateMonth <- profile_positions.date.end",
+            "currentPositions.endDateYear <- profile_positions.date.end",
+            "currentPositions.startDateMonth <- profile_positions.date.start",
+            "currentPositions.startDateYear <- profile_positions.date.start",
+            "education.endDateYear <- date.end",
+            "education.raw_degree <- degree_name/field_of_study",
+            "education.startDateYear <- date.start",
+            "pastPositions.endDateMonth <- profile_positions.date.end",
+            "pastPositions.endDateYear <- profile_positions.date.end",
+            "pastPositions.startDateMonth <- profile_positions.date.start",
+            "pastPositions.startDateYear <- profile_positions.date.start",
+            "profiles.url <- link.facebook/link.linkedin/link.twitter"
+          ],
+          "wrong_fields": [],
+          "seconds": 31.6
+        },
+        {
+          "precision": 0.9259259259259259,
+          "recall": 1.0,
+          "f1": 0.9615384615384615,
+          "sub_precision": 1.0,
+          "sub_recall": 0.8208955223880597,
+          "sub_f1": 0.9016393442622952,
+          "missed": [],
+          "wrong": [
+            "mvp_company_name <- company",
+            "twitter_handle <- link.twitter"
+          ],
+          "missed_fields": [
+            "currentPositions.endDateMonth <- profile_positions.date.end",
+            "currentPositions.endDateYear <- profile_positions.date.end",
+            "currentPositions.startDateMonth <- profile_positions.date.start",
+            "currentPositions.startDateYear <- profile_positions.date.start",
+            "education.endDateYear <- date.end",
+            "education.raw_degree <- degree_name/field_of_study",
+            "education.startDateYear <- date.start",
+            "pastPositions.endDateMonth <- profile_positions.date.end",
+            "pastPositions.endDateYear <- profile_positions.date.end",
+            "pastPositions.startDateMonth <- profile_positions.date.start",
+            "pastPositions.startDateYear <- profile_positions.date.start",
+            "profiles.url <- link.facebook/link.linkedin/link.twitter"
+          ],
+          "wrong_fields": [],
+          "seconds": 27.9
+        },
+        {
+          "precision": 0.9230769230769231,
+          "recall": 0.96,
+          "f1": 0.9411764705882353,
+          "sub_precision": 0.9649122807017544,
+          "sub_recall": 0.8208955223880597,
+          "sub_f1": 0.8870967741935484,
+          "missed": [
+            "profiles <- link.linkedin"
+          ],
+          "wrong": [
+            "mvp_company_name <- company",
+            "twitter_handle <- link.twitter"
+          ],
+          "missed_fields": [
+            "currentPositions.endDateMonth <- profile_positions.date.end",
+            "currentPositions.endDateYear <- profile_positions.date.end",
+            "currentPositions.startDateMonth <- profile_positions.date.start",
+            "currentPositions.startDateYear <- profile_positions.date.start",
+            "education.endDateYear <- date.end",
+            "education.raw_degree <- degree_name/field_of_study",
+            "education.startDateYear <- date.start",
+            "pastPositions.endDateMonth <- profile_positions.date.end",
+            "pastPositions.endDateYear <- profile_positions.date.end",
+            "pastPositions.startDateMonth <- profile_positions.date.start",
+            "pastPositions.startDateYear <- profile_positions.date.start",
+            "profiles.url <- link.facebook/link.linkedin/link.twitter"
+          ],
+          "wrong_fields": [
+            "profiles.network <- literal 'facebook' / 'twitter'",
+            "profiles.url <- link.facebook / link.twitter"
+          ],
+          "seconds": 28.1
+        }
+      ]
+    }
+  },
+  {
+    "vendor": "cms",
+    "input_kind": "schema",
+    "input": "The CMS national file (Doctors and Clinicians), as DPD stores it: etl-datahouse/prod/profiles/cms/doctors_clinicians/delta",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 33,
+    "key_pairs": 32,
+    "key_fields": 8,
+    "skipped": [],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 0.8,
+          "recall": 0.625,
+          "f1": 0.7017543859649122,
+          "sub_precision": 1.0,
+          "sub_recall": 0.25,
+          "sub_f1": 0.4,
+          "missed": [
+            "clinician_type <- pri_spec",
+            "currentPositions <- citytown",
+            "currentPositions <- facility_name",
+            "currentPositions <- pri_spec",
+            "currentPositions <- state",
+            "education <- cred",
+            "profile_last_refreshed_date <- source_released",
+            "skills <- pri_spec",
+            "skills <- sec_spec_1",
+            "skills <- sec_spec_2",
+            "skills <- sec_spec_3",
+            "skills <- sec_spec_4"
+          ],
+          "wrong": [
+            "location <- adr_ln_1",
+            "location <- adr_ln_2",
+            "location <- zip_code",
+            "phone_numbers <- telephone_number",
+            "profile_last_refreshed_date <- source_modified"
+          ],
+          "missed_fields": [
+            "currentPositions.companyName <- facility_name",
+            "currentPositions.location <- citytown/state",
+            "currentPositions.raw_title <- pri_spec",
+            "currentPositions.title <- pri_spec",
+            "education.i18nEndDate <- grd_yr",
+            "education.raw_degree <- cred"
+          ],
+          "wrong_fields": [],
+          "seconds": 20.6
+        },
+        {
+          "precision": 0.8,
+          "recall": 0.625,
+          "f1": 0.7017543859649122,
+          "sub_precision": 1.0,
+          "sub_recall": 0.25,
+          "sub_f1": 0.4,
+          "missed": [
+            "clinician_type <- pri_spec",
+            "currentPositions <- citytown",
+            "currentPositions <- facility_name",
+            "currentPositions <- pri_spec",
+            "currentPositions <- state",
+            "education <- cred",
+            "profile_last_refreshed_date <- source_released",
+            "skills <- pri_spec",
+            "skills <- sec_spec_1",
+            "skills <- sec_spec_2",
+            "skills <- sec_spec_3",
+            "skills <- sec_spec_4"
+          ],
+          "wrong": [
+            "location <- adr_ln_1",
+            "location <- adr_ln_2",
+            "location <- zip_code",
+            "phone_numbers <- telephone_number",
+            "profile_last_refreshed_date <- source_modified"
+          ],
+          "missed_fields": [
+            "currentPositions.companyName <- facility_name",
+            "currentPositions.location <- citytown/state",
+            "currentPositions.raw_title <- pri_spec",
+            "currentPositions.title <- pri_spec",
+            "education.i18nEndDate <- grd_yr",
+            "education.raw_degree <- cred"
+          ],
+          "wrong_fields": [],
+          "seconds": 17.7
+        },
+        {
+          "precision": 0.8,
+          "recall": 0.625,
+          "f1": 0.7017543859649122,
+          "sub_precision": 1.0,
+          "sub_recall": 0.25,
+          "sub_f1": 0.4,
+          "missed": [
+            "clinician_type <- pri_spec",
+            "currentPositions <- citytown",
+            "currentPositions <- facility_name",
+            "currentPositions <- pri_spec",
+            "currentPositions <- state",
+            "education <- cred",
+            "profile_last_refreshed_date <- source_released",
+            "skills <- pri_spec",
+            "skills <- sec_spec_1",
+            "skills <- sec_spec_2",
+            "skills <- sec_spec_3",
+            "skills <- sec_spec_4"
+          ],
+          "wrong": [
+            "location <- adr_ln_1",
+            "location <- adr_ln_2",
+            "location <- zip_code",
+            "phone_numbers <- telephone_number",
+            "profile_last_refreshed_date <- source_modified"
+          ],
+          "missed_fields": [
+            "currentPositions.companyName <- facility_name",
+            "currentPositions.location <- citytown/state",
+            "currentPositions.raw_title <- pri_spec",
+            "currentPositions.title <- pri_spec",
+            "education.i18nEndDate <- grd_yr",
+            "education.raw_degree <- cred"
+          ],
+          "wrong_fields": [],
+          "seconds": 15.9
+        }
+      ]
+    }
+  },
+  {
+    "vendor": "coresignal",
+    "input_kind": "schema",
+    "input": "Raw CoreSignal member records: coresignal-draup-deliveries/linkedin/member/<month>/*.json.gz",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 53,
+    "key_pairs": 27,
+    "key_fields": 56,
+    "skipped": [
+      "causes <- ['volunteering_cares']: not in this input"
+    ],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 0.9642857142857143,
+          "recall": 1.0,
+          "f1": 0.9818181818181818,
+          "sub_precision": 0.9298245614035088,
+          "sub_recall": 0.9464285714285714,
+          "sub_f1": 0.9380530973451328,
+          "missed": [],
+          "wrong": [
+            "logo_url <- profile_photo_url"
+          ],
+          "missed_fields": [
+            "certification.url <- issuer_url",
+            "education.degree_name <- program",
+            "education.field_of_study <- program"
+          ],
+          "wrong_fields": [
+            "certification.licenseNumber <- credential_id",
+            "certification.url <- certificate_url",
+            "currentPositions.company_linkedin_url <- company_url",
+            "pastPositions.company_linkedin_url <- company_url"
+          ],
+          "seconds": 38.2
+        },
+        {
+          "precision": 0.9642857142857143,
+          "recall": 1.0,
+          "f1": 0.9818181818181818,
+          "sub_precision": 0.9298245614035088,
+          "sub_recall": 0.9464285714285714,
+          "sub_f1": 0.9380530973451328,
+          "missed": [],
+          "wrong": [
+            "logo_url <- profile_photo_url"
+          ],
+          "missed_fields": [
+            "certification.url <- issuer_url",
+            "education.degree_name <- program",
+            "education.field_of_study <- program"
+          ],
+          "wrong_fields": [
+            "certification.licenseNumber <- credential_id",
+            "certification.url <- certificate_url",
+            "currentPositions.company_linkedin_url <- company_url",
+            "pastPositions.company_linkedin_url <- company_url"
+          ],
+          "seconds": 33.9
+        },
+        {
+          "precision": 0.9642857142857143,
+          "recall": 1.0,
+          "f1": 0.9818181818181818,
+          "sub_precision": 0.9298245614035088,
+          "sub_recall": 0.9464285714285714,
+          "sub_f1": 0.9380530973451328,
+          "missed": [],
+          "wrong": [
+            "logo_url <- profile_photo_url"
+          ],
+          "missed_fields": [
+            "certification.url <- issuer_url",
+            "education.degree_name <- program",
+            "education.field_of_study <- program"
+          ],
+          "wrong_fields": [
+            "certification.licenseNumber <- credential_id",
+            "certification.url <- certificate_url",
+            "currentPositions.company_linkedin_url <- company_url",
+            "pastPositions.company_linkedin_url <- company_url"
+          ],
+          "seconds": 35.7
+        }
+      ]
+    }
+  },
+  {
+    "vendor": "crunchbase",
+    "input_kind": "schema",
+    "input": "The merged Crunchbase people record (Mongo crunchbase_daily_sample.executive_merged_collection), names and types only",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 13,
+    "key_pairs": 19,
+    "key_fields": 23,
+    "skipped": [],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 0.6538461538461539,
+          "recall": 0.8947368421052632,
+          "f1": 0.7555555555555555,
+          "sub_precision": 0.8125,
+          "sub_recall": 0.5652173913043478,
+          "sub_f1": 0.6666666666666667,
+          "missed": [
+            "fullName <- person_overview.name",
+            "profile_last_refreshed_date <- person_overview.updated_at"
+          ],
+          "wrong": [
+            "country <- person_overview.country_code",
+            "fullName <- name",
+            "mvp_company_name <- person_overview.featured_job_organization_name",
+            "profile_created_at <- loaded_at",
+            "profile_last_refreshed_date <- updated_at",
+            "profiles <- person_overview.facebook_url",
+            "profiles <- person_overview.linkedin_url",
+            "profiles <- person_overview.twitter_url",
+            "summary <- person_overview.description"
+          ],
+          "missed_fields": [
+            "currentPositions.endDateMonth <- ended_on",
+            "currentPositions.endDateYear <- ended_on",
+            "currentPositions.startDateMonth <- started_on",
+            "currentPositions.startDateYear <- started_on",
+            "education.endDateYear <- completed_on",
+            "education.raw_degree <- subject",
+            "pastPositions.endDateMonth <- ended_on",
+            "pastPositions.endDateYear <- ended_on",
+            "pastPositions.startDateMonth <- started_on",
+            "pastPositions.startDateYear <- started_on"
+          ],
+          "wrong_fields": [
+            "currentPositions.employment_type <- job_type",
+            "education.degree_name <- degree_type",
+            "pastPositions.employment_type <- job_type"
+          ],
+          "seconds": 26.4
+        },
+        {
+          "precision": 0.68,
+          "recall": 0.8947368421052632,
+          "f1": 0.7727272727272727,
+          "sub_precision": 0.8125,
+          "sub_recall": 0.5652173913043478,
+          "sub_f1": 0.6666666666666667,
+          "missed": [
+            "fullName <- person_overview.name",
+            "profile_last_refreshed_date <- person_overview.updated_at"
+          ],
+          "wrong": [
+            "country <- person_overview.country_code",
+            "fullName <- name",
+            "mvp_company_name <- person_overview.featured_job_organization_name",
+            "profile_created_at <- loaded_at",
+            "profile_last_refreshed_date <- updated_at",
+            "profiles <- person_overview.facebook_url",
+            "profiles <- person_overview.linkedin_url",
+            "profiles <- person_overview.twitter_url"
+          ],
+          "missed_fields": [
+            "currentPositions.endDateMonth <- ended_on",
+            "currentPositions.endDateYear <- ended_on",
+            "currentPositions.startDateMonth <- started_on",
+            "currentPositions.startDateYear <- started_on",
+            "education.endDateYear <- completed_on",
+            "education.raw_degree <- subject",
+            "pastPositions.endDateMonth <- ended_on",
+            "pastPositions.endDateYear <- ended_on",
+            "pastPositions.startDateMonth <- started_on",
+            "pastPositions.startDateYear <- started_on"
+          ],
+          "wrong_fields": [
+            "currentPositions.employment_type <- job_type",
+            "education.degree_name <- degree_type",
+            "pastPositions.employment_type <- job_type"
+          ],
+          "seconds": 20.7
+        },
+        {
+          "precision": 0.6538461538461539,
+          "recall": 0.8947368421052632,
+          "f1": 0.7555555555555555,
+          "sub_precision": 0.8125,
+          "sub_recall": 0.5652173913043478,
+          "sub_f1": 0.6666666666666667,
+          "missed": [
+            "fullName <- person_overview.name",
+            "profile_last_refreshed_date <- person_overview.updated_at"
+          ],
+          "wrong": [
+            "country <- person_overview.country_code",
+            "fullName <- name",
+            "mvp_company_name <- person_overview.featured_job_organization_name",
+            "profile_created_at <- loaded_at",
+            "profile_last_refreshed_date <- updated_at",
+            "profiles <- person_overview.facebook_url",
+            "profiles <- person_overview.linkedin_url",
+            "profiles <- person_overview.twitter_url",
+            "summary <- person_overview.description"
+          ],
+          "missed_fields": [
+            "currentPositions.endDateMonth <- ended_on",
+            "currentPositions.endDateYear <- ended_on",
+            "currentPositions.startDateMonth <- started_on",
+            "currentPositions.startDateYear <- started_on",
+            "education.endDateYear <- completed_on",
+            "education.raw_degree <- subject",
+            "pastPositions.endDateMonth <- ended_on",
+            "pastPositions.endDateYear <- ended_on",
+            "pastPositions.startDateMonth <- started_on",
+            "pastPositions.startDateYear <- started_on"
+          ],
+          "wrong_fields": [
+            "currentPositions.employment_type <- job_type",
+            "education.degree_name <- degree_type",
+            "pastPositions.employment_type <- job_type"
+          ],
+          "seconds": 22.8
+        }
+      ]
+    }
+  },
+  {
+    "vendor": "doximity",
+    "input_kind": "schema",
+    "input": "The raw Doximity harvest record (Mongo executives.doximity_v1), names and types only",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 3,
+    "key_pairs": 30,
+    "key_fields": 22,
+    "skipped": [],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "f1": 0.7272727272727272,
+          "sub_precision": 0.9333333333333333,
+          "sub_recall": 0.6363636363636364,
+          "sub_f1": 0.7567567567567568,
+          "missed": [
+            "clinician_type <- professional_details.specialty",
+            "currentPositions <- professional_details.city",
+            "currentPositions <- professional_details.country",
+            "currentPositions <- professional_details.specialty",
+            "currentPositions <- professional_details.state",
+            "headline <- professional_details.user_job_title",
+            "news <- professional_details.press_mentions",
+            "publications <- professional_details.abstract_posters",
+            "publications <- professional_details.lectures",
+            "title <- professional_details.specialty"
+          ],
+          "wrong": [
+            "country <- professional_details.country",
+            "headline <- professional_details.specialty",
+            "primary_specialties <- professional_details.specialty",
+            "profile_last_refreshed_date <- updated_at",
+            "title <- professional_details.user_job_title"
+          ],
+          "missed_fields": [
+            "currentPositions.location <- professional_details.city/professional_details.country/professional_details.state",
+            "currentPositions.raw_title <- professional_details.specialty",
+            "currentPositions.title <- professional_details.specialty",
+            "education.i18nEndDate <- end_year",
+            "education.i18nStartDate <- start_year",
+            "education.raw_degree <- other_details",
+            "news.posted_on <- value",
+            "news.title <- title"
+          ],
+          "wrong_fields": [
+            "education.summary <- other_details"
+          ],
+          "seconds": 22.9
+        },
+        {
+          "precision": 0.7407407407407407,
+          "recall": 0.6666666666666666,
+          "f1": 0.7017543859649122,
+          "sub_precision": 0.9285714285714286,
+          "sub_recall": 0.5909090909090909,
+          "sub_f1": 0.7222222222222223,
+          "missed": [
+            "clinician_type <- professional_details.specialty",
+            "currentPositions <- professional_details.city",
+            "currentPositions <- professional_details.country",
+            "currentPositions <- professional_details.specialty",
+            "currentPositions <- professional_details.state",
+            "headline <- professional_details.user_job_title",
+            "news <- professional_details.press_mentions",
+            "publications <- professional_details.abstract_posters",
+            "publications <- professional_details.lectures",
+            "title <- professional_details.specialty"
+          ],
+          "wrong": [
+            "country <- professional_details.country",
+            "headline <- professional_details.specialty",
+            "languages <- professional_details.main_language",
+            "organizations <- professional_details.professional_memberships",
+            "primary_specialties <- professional_details.specialty",
+            "profile_last_refreshed_date <- updated_at",
+            "title <- professional_details.user_job_title"
+          ],
+          "missed_fields": [
+            "currentPositions.location <- professional_details.city/professional_details.country/professional_details.state",
+            "currentPositions.raw_title <- professional_details.specialty",
+            "currentPositions.title <- professional_details.specialty",
+            "education.i18nEndDate <- end_year",
+            "education.i18nStartDate <- start_year",
+            "education.raw_degree <- other_details",
+            "languages.languageName <- language",
+            "news.posted_on <- value",
+            "news.title <- title"
+          ],
+          "wrong_fields": [
+            "education.summary <- other_details"
+          ],
+          "seconds": 21.5
+        },
+        {
+          "precision": 0.7407407407407407,
+          "recall": 0.6666666666666666,
+          "f1": 0.7017543859649122,
+          "sub_precision": 0.9285714285714286,
+          "sub_recall": 0.5909090909090909,
+          "sub_f1": 0.7222222222222223,
+          "missed": [
+            "clinician_type <- professional_details.specialty",
+            "currentPositions <- professional_details.city",
+            "currentPositions <- professional_details.country",
+            "currentPositions <- professional_details.specialty",
+            "currentPositions <- professional_details.state",
+            "headline <- professional_details.user_job_title",
+            "news <- professional_details.press_mentions",
+            "publications <- professional_details.abstract_posters",
+            "publications <- professional_details.lectures",
+            "title <- professional_details.specialty"
+          ],
+          "wrong": [
+            "country <- professional_details.country",
+            "headline <- professional_details.specialty",
+            "languages <- professional_details.main_language",
+            "organizations <- professional_details.professional_memberships",
+            "primary_specialties <- professional_details.specialty",
+            "profile_last_refreshed_date <- updated_at",
+            "title <- professional_details.user_job_title"
+          ],
+          "missed_fields": [
+            "currentPositions.location <- professional_details.city/professional_details.country/professional_details.state",
+            "currentPositions.raw_title <- professional_details.specialty",
+            "currentPositions.title <- professional_details.specialty",
+            "education.i18nEndDate <- end_year",
+            "education.i18nStartDate <- start_year",
+            "education.raw_degree <- other_details",
+            "languages.languageName <- language",
+            "news.posted_on <- value",
+            "news.title <- title"
+          ],
+          "wrong_fields": [
+            "education.summary <- other_details"
+          ],
+          "seconds": 21.4
+        }
+      ]
+    }
+  },
+  {
+    "vendor": "google_scholar",
+    "input_kind": "schema",
+    "input": "The raw Google Scholar author record (Mongo executives.google_scholar) with its papers, names and types only",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 13,
+    "key_pairs": 14,
+    "key_fields": 6,
+    "skipped": [],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 1.0,
+          "recall": 0.7857142857142857,
+          "f1": 0.88,
+          "sub_precision": 1.0,
+          "sub_recall": 0.5,
+          "sub_f1": 0.6666666666666666,
+          "missed": [
+            "currentPositions <- designation",
+            "currentPositions <- organization",
+            "skills <- author_areas"
+          ],
+          "wrong": [],
+          "missed_fields": [
+            "currentPositions.companyName <- organization",
+            "currentPositions.raw_title <- designation",
+            "currentPositions.title <- designation"
+          ],
+          "wrong_fields": [],
+          "seconds": 10.3
+        },
+        {
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.923076923076923,
+          "sub_precision": 1.0,
+          "sub_recall": 0.5,
+          "sub_f1": 0.6666666666666666,
+          "missed": [
+            "currentPositions <- designation",
+            "currentPositions <- organization"
+          ],
+          "wrong": [],
+          "missed_fields": [
+            "currentPositions.companyName <- organization",
+            "currentPositions.raw_title <- designation",
+            "currentPositions.title <- designation"
+          ],
+          "wrong_fields": [],
+          "seconds": 10.7
+        },
+        {
+          "precision": 1.0,
+          "recall": 0.8571428571428571,
+          "f1": 0.923076923076923,
+          "sub_precision": 1.0,
+          "sub_recall": 0.5,
+          "sub_f1": 0.6666666666666666,
+          "missed": [
+            "currentPositions <- designation",
+            "currentPositions <- organization"
+          ],
+          "wrong": [],
+          "missed_fields": [
+            "currentPositions.companyName <- organization",
+            "currentPositions.raw_title <- designation",
+            "currentPositions.title <- designation"
+          ],
+          "wrong_fields": [],
+          "seconds": 9.8
+        }
+      ]
+    }
+  },
+  {
+    "vendor": "healthgrades",
+    "input_kind": "schema",
+    "input": "The raw Healthgrades harvest record (Mongo executives.healthgrades_v1), names and types only",
+    "rows_in_file": null,
+    "sample_rows": 0,
+    "columns": 8,
+    "key_pairs": 21,
+    "key_fields": 5,
+    "skipped": [],
+    "modes": {
+      "ai (hide)": [
+        {
+          "precision": 0.9230769230769231,
+          "recall": 0.5714285714285714,
+          "f1": 0.7058823529411765,
+          "sub_precision": 0.0,
+          "sub_recall": 0.0,
+          "sub_f1": 0.0,
+          "missed": [
+            "clinician_type <- primary_specialty",
+            "currentPositions <- details.affiliated_hospitals",
+            "currentPositions <- details.bio",
+            "currentPositions <- details.office_locations",
+            "currentPositions <- primary_specialty",
+            "location <- details.office_locations",
+            "mvp_company_name <- details.affiliated_hospitals",
+            "skills <- details.procedures_list",
+            "title <- details.bio"
+          ],
+          "wrong": [
+            "primary_specialties <- primary_specialty"
+          ],
+          "missed_fields": [
+            "currentPositions.companyName <- hospital_name",
+            "currentPositions.location <- practice_address_city/practice_address_state",
+            "currentPositions.raw_title <- details.bio/primary_specialty",
+            "currentPositions.title <- details.bio/primary_specialty",
+            "languages.languageName <- details.language_spoken"
+          ],
+          "wrong_fields": [
+            "languages.languageName <- language_spoken"
+          ],
+          "seconds": 13.8
+        },
+        {
+          "precision": 0.9230769230769231,
+          "recall": 0.5714285714285714,
+          "f1": 0.7058823529411765,
+          "sub_precision": 0.0,
+          "sub_recall": 0.0,
+          "sub_f1": 0.0,
+          "missed": [
+            "clinician_type <- primary_specialty",
+            "currentPositions <- details.affiliated_hospitals",
+            "currentPositions <- details.bio",
+            "currentPositions <- details.office_locations",
+            "currentPositions <- primary_specialty",
+            "location <- details.office_locations",
+            "mvp_company_name <- details.affiliated_hospitals",
+            "skills <- details.procedures_list",
+            "title <- details.bio"
+          ],
+          "wrong": [
+            "primary_specialties <- primary_specialty"
+          ],
+          "missed_fields": [
+            "currentPositions.companyName <- hospital_name",
+            "currentPositions.location <- practice_address_city/practice_address_state",
+            "currentPositions.raw_title <- details.bio/primary_specialty",
+            "currentPositions.title <- details.bio/primary_specialty",
+            "languages.languageName <- details.language_spoken"
+          ],
+          "wrong_fields": [
+            "languages.languageName <- language_spoken"
+          ],
+          "seconds": 13.9
+        },
+        {
+          "precision": 0.9230769230769231,
+          "recall": 0.5714285714285714,
+          "f1": 0.7058823529411765,
+          "sub_precision": 0.0,
+          "sub_recall": 0.0,
+          "sub_f1": 0.0,
+          "missed": [
+            "clinician_type <- primary_specialty",
+            "currentPositions <- details.affiliated_hospitals",
+            "currentPositions <- details.bio",
+            "currentPositions <- details.office_locations",
+            "currentPositions <- primary_specialty",
+            "location <- details.office_locations",
+            "mvp_company_name <- details.affiliated_hospitals",
+            "skills <- details.procedures_list",
+            "title <- details.bio"
+          ],
+          "wrong": [
+            "primary_specialties <- primary_specialty"
+          ],
+          "missed_fields": [
+            "currentPositions.companyName <- hospital_name",
+            "currentPositions.location <- practice_address_city/practice_address_state",
+            "currentPositions.raw_title <- details.bio/primary_specialty",
+            "currentPositions.title <- details.bio/primary_specialty",
+            "languages.languageName <- details.language_spoken"
+          ],
+          "wrong_fields": [
+            "languages.languageName <- language_spoken"
+          ],
+          "seconds": 13.7
+        }
+      ]
+    }
+  }
+]
